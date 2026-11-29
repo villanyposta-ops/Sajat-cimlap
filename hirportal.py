@@ -140,6 +140,17 @@ IDOJARAS_SAJAT_HELY = True
 # A lista ABC-rendben jelenik meg, a sorrend itt mindegy.
 MERES_NYUGAT_LON = 18.6     # a mért adatok hasábjai: ettől nyugatra „Nyugat”, MERES_KELET_LON-tól keletre „Kelet”
 MERES_KELET_LON = 20.05      # (a Kékestető 20,01°, Szeged 20,09° keleti hosszúságon fekszik)
+MERES_TARTALEK_KM = 25      # ha egy állomás nem jelent, a hozzá legközelebbi, ennél nem messzebbi jelentő állomás lép a helyére
+# az állomások helye (a tartalék kereséséhez akkor is kell, amikor maga az állomás nem jelent)
+MERES_HELYEK = {
+    "Baja": (46.1797, 19.0106), "Békéscsaba": (46.6797, 21.1608), "Budapest": (47.4292, 19.1822),
+    "Debrecen": (47.4844, 21.6056), "Eger": (47.9039, 20.3889), "Győr": (47.6244, 17.8119),
+    "Kecskemét": (46.9122, 19.7597), "Kékestető": (47.8722, 20.0128), "Miskolc": (48.0947, 20.7267),
+    "Nagy-Hideg-hegy": (47.9364, 18.9217), "Nagykanizsa": (46.4561, 16.9706), "Nyíregyháza": (47.99, 21.6906),
+    "Paks": (46.5736, 18.8456), "Pécs": (45.995, 18.235), "Sármellék": (46.6942, 17.1575),
+    "Siófok": (46.9108, 18.0408), "Szécsény": (48.1067, 19.5156), "Szeged": (46.2561, 20.0906),
+    "Szolnok": (47.1172, 20.2311), "Szombathely": (47.1983, 16.6478), "Veszprém": (47.0828, 17.9706),
+}
 MERES_HEGYI_M = 500        # ennél magasabban fekvő állomásnál a név mellett a magasság is látszik
 MERES_ALLOMASOK = [
     ("Budapest", 44527),      # Pestszentlőrinc
@@ -155,7 +166,7 @@ MERES_ALLOMASOK = [
     ("Nagykanizsa", 17809),
     ("Nyíregyháza", "Nyíregyháza repülőtér (észak)", "repülőtér"),   # szám helyett név is megadható; a 3. elem a kiírt rövid név
     ("Paks", 37402),
-    ("Pécs", 39115),          # Pogány repülőtér (az Egyetem állomás 2026 novemberében elhallgatott)
+    ("Pécs", [39115, "Pécs Árpádtető"]),   # Pogány repülőtér; ha nem jelent, az Árpádtető (az Egyetem 2026 novemberében elhallgatott)
     ("Sármellék", 26514),     # repülőtér, a Balaton nyugati végénél
     ("Siófok", 36100),
     ("Szolnok", 55507),       # repülőtér (égképet nem jelent, de az Alföld közepét lefedi)
@@ -1199,6 +1210,7 @@ def hm_ikon(kod, meret=32, ejjel=False):
 def meres_lista(meresek):
     """A „Most mért” kártya: soronként település, égkép, hőmérséklet, szél, csapadék."""
     sorok, idok, helyek = [], [], []
+    listan = {sz for _, szam, *_ in MERES_ALLOMASOK for sz in (szam if isinstance(szam, list) else [szam])}
     for nev, szam, *rovid in sorted(MERES_ALLOMASOK, key=lambda x: ekezet_nelkul(x[0].lower())):
         # az állomás megadható számmal vagy névvel, vagy ezek listájával (az első jelentő számít; a tartalék
         # állomás a saját nevén jelenik meg)
@@ -1206,9 +1218,20 @@ def meres_lista(meresek):
         for i, sz in enumerate(szam if isinstance(szam, list) else [szam]):
             a = meresek.get(sz) if isinstance(sz, int) else next((v for v in meresek.values() if v["nev"] == sz), None)
             if a:
-                if i:
+                if i and not a["nev"].startswith(nev + " "):   # a tartalék a saját nevén (ha nem ugyanaz a hely)
                     nev = a["nev"]
                 break
+        if not a and nev in MERES_HELYEK:
+            # automatikus tartalék: a legközelebbi jelentő állomás, amely nincs a listán
+            # (a település neve marad, mellette kis betűvel a helyettesítő állomásé)
+            hlat, hlon = MERES_HELYEK[nev]
+            def km(v):
+                return math.hypot((v["lat"] - hlat) * 111.2, (v["lon"] - hlon) * 111.2 * math.cos(math.radians(hlat)))
+            jelolt = [v for k, v in meresek.items() if v.get("lat") and v.get("ido") and k not in listan
+                      and v["nev"] not in listan and km(v) <= MERES_TARTALEK_KM]
+            a = min(jelolt, key=km) if jelolt else None
+            if a:
+                rovid = [allomas_utotag(a["nev"], nev)]
         if not a:
             continue
         idok.append(a["ido"])
