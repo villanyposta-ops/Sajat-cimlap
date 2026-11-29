@@ -1678,12 +1678,12 @@ def fo_doboz(cs, i):
   <div class="szel-alja">{lefedettseg(cs)}{tovabbi(cs)}</div></div>
 </article>'''
     if tipus == "masod":
-        # a 2×2-es rácsban: a képen a lap, az idő és a cím; alatta fehéren a bevezető, a lapok és a lapozó
-        return f'''<article class="fo-hir masod rairt" style="--r:{rszin}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
-  <div class="kep-blokk">{kep}<div class="rcim">
+        # a 2×2-es rácsban: balra kis kép, mellette a lap, az idő, a cím és a bevezető; alatta a lapok és a lapozó
+        return f'''<article class="fo-hir masod balkep{'' if h["kep"] else ' kepnelkul'}" style="--r:{rszin}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
+  {kep}<div class="szoveg">
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
-  <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3></div></div>
-  <div class="szoveg">{lead}{sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
+  {lead}{sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
 </article>'''
     return f'''<article class="fo-hir {osztaly}" style="--r:{rszin}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
   {kep}<div class="szoveg">
@@ -2559,6 +2559,22 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .elso .top-keret .nyito{grid-column:1 / -1}
 .elso .top-keret .masod{grid-column:auto}
 /* 2×2: a képen (alsó részén, sötét átmenettel) a lap, az idő és a cím; alatta fehéren a bevezető, a lapok, a lapozó */
+/* a 2×2-es rács dobozai: balra kis 4:3-as kép, mellette sötét betűs cím – nyugodt, jól olvasható, alacsony doboz */
+.elso .top-keret .fo-racs .fo-hir.balkep{display:grid;grid-template-columns:38% minmax(0,1fr);column-gap:1rem;align-items:start;
+  padding:1rem 1.1rem;background:var(--felulet)}
+.elso .top-keret .fo-racs .fo-hir.balkep.kepnelkul{grid-template-columns:minmax(0,1fr)}
+.elso .top-keret .fo-racs .fo-hir.balkep .kep{aspect-ratio:4/3;height:auto;min-height:0;margin:0;border-radius:5px;overflow:hidden}
+.elso .top-keret .fo-racs .fo-hir.balkep .kep img{width:100%;height:100%;object-fit:cover}
+.elso .top-keret .fo-racs .fo-hir.balkep .szoveg{padding:0;min-width:0;height:100%;display:flex;flex-direction:column}
+.elso .top-keret .fo-racs .fo-hir.balkep h3{margin:.2rem 0 .35rem;font-size:1.22rem;line-height:1.22}
+.elso .top-keret .fo-racs .fo-hir.balkep .lead{-webkit-line-clamp:3;font-size:.9rem}
+.elso .top-keret .fo-racs .fo-hir.balkep .tovabbi{margin-top:auto}
+/* telefonon a kép balra úszik, a szöveg körbefolyja, a pöttyök és a lapok sora teljes szélességben alatta */
+@media (max-width:640px){.elso .top-keret .fo-racs .fo-hir.balkep{display:block}
+  .elso .top-keret .fo-racs .fo-hir.balkep .kep{float:left;width:7.5rem;margin:.15rem .8rem .3rem 0}
+  .elso .top-keret .fo-racs .fo-hir.balkep .szoveg{display:block;height:auto}
+  .elso .top-keret .fo-racs .fo-hir.balkep h3{font-size:1.1rem}.elso .top-keret .fo-racs .fo-hir.balkep .lead{-webkit-line-clamp:2}
+  .elso .top-keret .fo-racs .fo-hir.balkep .lefed{clear:both;padding-top:.3rem}}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt{background:var(--felulet)}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt .kep-blokk{position:relative;aspect-ratio:2/1;overflow:hidden;
   background:color-mix(in srgb,var(--r) 45%,#0b0f17)}
