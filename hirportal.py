@@ -2686,7 +2686,7 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .vegyes-lista li a{font-family:"Barlow Semi Condensed","Arial Narrow",var(--listabetu,inherit);font-weight:600;font-stretch:100%;font-size:1.1rem;line-height:1.28}
 .rovat.laza .doboz:not(.kiemelt) h3{font-size:1.32rem}
 .rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.26rem}
-:is(.rovat.laza,.rovat.stadion) .halom h4{font-size:1.12rem}
+:is(.rovat.laza,.rovat.stadion) .halom h4{font-size:1.24rem}
 :is(.rovat.laza,.rovat.stadion) .doboz.kepes{flex-direction:column}
 :is(.rovat.laza,.rovat.stadion) .kepfej{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;margin-bottom:.7rem;background:var(--vonal)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .kep{position:absolute;inset:0;margin:0}
