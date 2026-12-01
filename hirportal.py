@@ -2680,13 +2680,12 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .rovat.laza .doboz.kiemelt{border-radius:6px;border-bottom:0}
 .rovat.laza .doboz:not(.kiemelt) .meta .forras::before,.rovat.laza .halom .forras::before{content:"";display:inline-block;width:.55rem;height:.55rem;
   border-radius:2px;background:var(--r);margin-right:.4rem;vertical-align:.05rem}
-/* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül közös, félkeskeny betűvel (Barlow Semi Condensed) */
-:is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Barlow Semi Condensed","Arial Narrow",var(--cimbetu);font-weight:700;
-  font-stretch:100%;letter-spacing:-.005em;line-height:1.16}
-.vegyes-lista li a{font-family:"Barlow Semi Condensed","Arial Narrow",var(--listabetu,inherit);font-weight:600;font-stretch:100%;font-size:1.1rem;line-height:1.28}
-.rovat.laza .doboz:not(.kiemelt) h3{font-size:1.32rem}
-.rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.26rem}
-:is(.rovat.laza,.rovat.stadion) .halom h4{font-size:1.24rem}
+/* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
+:is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
+  font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
+.vegyes-lista li a{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:600;font-stretch:100%;font-size:1rem;line-height:1.3}
+.rovat.laza .doboz:not(.kiemelt) h3{font-size:1.2rem}
+.rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.2rem}
 :is(.rovat.laza,.rovat.stadion) .doboz.kepes{flex-direction:column}
 :is(.rovat.laza,.rovat.stadion) .kepfej{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;margin-bottom:.7rem;background:var(--vonal)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .kep{position:absolute;inset:0;margin:0}
@@ -2695,7 +2694,7 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 :is(.rovat.laza,.rovat.stadion) .kepfej .ra{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:.8rem 1rem .85rem}
 :is(.rovat.laza,.rovat.stadion) .kepfej .meta,:is(.rovat.laza,.rovat.stadion) .kepfej .meta *{color:#fff}
 :is(.rovat.laza,.rovat.stadion) .kepfej .forras::before{background:#fff}
-:is(.rovat.laza,.rovat.stadion) .kepfej h3{margin:.25rem 0 0;font-size:1.3rem;line-height:1.18}
+:is(.rovat.laza,.rovat.stadion) .kepfej h3{margin:.25rem 0 0;font-size:1.24rem;line-height:1.2}
 :is(.rovat.laza,.rovat.stadion) .kepfej h3 a{color:#fff}
 :is(.rovat.laza,.rovat.stadion) .doboz.kepes .lead{-webkit-line-clamp:3}
 /* Sport: „stadion” – a rovat sötét pályazöld sávon, fűcsíkokkal, félpályavonallal és középkörrel */
@@ -3162,10 +3161,10 @@ FEJ_JS = r"""(function(){
     if (bt.lista) { gy.setProperty('--listabetu', '"' + bt.lista + '",' + (bt.lista_tartalek || 'system-ui,sans-serif'));
       gy.setProperty('--lista-nyujt', bt.lista_nyujt || '100%'); gy.setProperty('--lista-suly', bt.lista_suly || 400); }
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
-    // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös, keskeny címbetűje
-    var bsc = 'Barlow+Semi+Condensed', lu = bt.lista_url || '';
-    if (lu.indexOf(bsc) === 0) lu = bsc + ':wght@400;500;600;700';
-    lk.href = 'https://fonts.googleapis.com/css2?family=' + bt.url + (lu ? '&family=' + lu : '') + (lu.indexOf(bsc) === 0 ? '' : '&family=' + bsc + ':wght@600;700') + '&display=swap';
+    // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös címbetűje: a Hírlap Libre Franklinje
+    var lf = 'Libre+Franklin', fu = bt.url, lu = bt.lista_url || '';
+    if (fu.indexOf(lf) === 0) fu = lf + ':wght@400;500;600;700;800';
+    lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700') + '&display=swap';
     document.head.appendChild(lk);
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
