@@ -86,7 +86,10 @@ FORRASOK = [
     {"id": "infostart", "nev": "Infostart", "szin": "#4f46e5", "feeds": ["https://infostart.hu/24ora/rss/"]},
     {"id": "euronews", "nev": "Euronews",    "szin": "#0369a1",
      "feeds": ["https://hu.euronews.com/rss?level=theme&name=news"], "alap": "kulfold",
-     "alap_elony": 2},   # a kulcsszavas pontozásban ennyi előnnyel indul az alapértelmezett rovat
+     "alap_elony": 2,    # a kulcsszavas pontozásban ennyi előnnyel indul az alapértelmezett rovat
+     # a hírfolyamban nincs címke; a cikkoldal morzsamenüjéből (Hírek › Világ › Magyarország) derül ki,
+     # ha a cikk magyarországi: ilyenkor az alapértelmezett rovat a Belföld
+     "hely_oldalrol": True},
     # BBC News Magyarul: a BBC World Service nyelvi oldalainak szokásos csatornája; ha nem létezik vagy
     # nem elérhető, a Google Hírek tartaléka lép be (ott nincs bevezető és kép)
     {"id": "bbc", "nev": "BBC News Magyarul", "rovid": "BBC", "szin": "#a21caf",
@@ -326,9 +329,9 @@ def letolt(url, probalkozas=3):
 DATUM_MINTA = re.compile(r"(20\d\d)\.\s*(" + "|".join(HONAPOK) + r")\s+(\d{1,2})\.(?:\s*(\d{1,2}):(\d\d))?")
 
 
-def oldal_letolt(url):
+def oldal_letolt(url, hatar=300_000):
     """A cikkoldal HTML-je; a HungaroMet-féle átirányító oldalaknál (meta refresh, location) egyszer továbblép."""
-    lap = letolt(url, probalkozas=1)[:300_000].decode("utf-8", "replace")
+    lap = letolt(url, probalkozas=1)[:hatar].decode("utf-8", "replace")
     m = (re.search(r'http-equiv=["\']?refresh["\']?[^>]*?url=([^"\'>\s]+)', lap, re.I)
          or re.search(r'location(?:\.href)?\s*=\s*["\']([^"\']+)', lap))
     if m and len(lap) < 5000:
@@ -336,8 +339,19 @@ def oldal_letolt(url):
         if cel.startswith("/"):
             u = urlparse(url)
             cel = f"{u.scheme}://{u.netloc}{cel}"
-        lap = letolt(cel, probalkozas=1)[:300_000].decode("utf-8", "replace")
+        lap = letolt(cel, probalkozas=1)[:hatar].decode("utf-8", "replace")
     return lap
+
+
+def oldal_hazai(lap):
+    """Magyarországi-e a cikk az oldal szerint: a cím (h1) előtti morzsamenüben a Magyarország helyoldal
+    hivatkozása áll (Euronews: Hírek › Világ › Magyarország), vagy a kulcsszavak között szerepel Magyarország.
+    A menü és a kapcsolódó cikkek helylinkjeit így nem vesszük figyelembe."""
+    for m in re.finditer(r"<h1[\s>]", lap):
+        if re.search(r'href="[^"]*/location/(?:[a-z-]+/)?magyarorszag/?"', lap[max(0, m.start() - 4000):m.start()]):
+            return True
+    m = re.search(r'<meta[^>]+name=["\'](?:news_)?keywords["\'][^>]+content=["\']([^"\']*)', lap, re.I)
+    return bool(m and re.search(r"\bmagyarorsz[aá]g\b", m.group(1), re.I))
 
 
 def oldal_kep(lap):
@@ -376,13 +390,16 @@ def oldal_adatok(hirek):
     def kell_datum(h):
         return FN.get(h["forras"], {}).get("datum_oldalrol") and not h.get("datum_kesz")
 
-    kell = [h for h in hirek if (kell_kep(h) or kell_datum(h)) and "news.google.com" not in h["link"]]
+    def kell_hely(h):
+        return FN.get(h["forras"], {}).get("hely_oldalrol") and "hazai" not in h
+
+    kell = [h for h in hirek if (kell_kep(h) or kell_datum(h) or kell_hely(h)) and "news.google.com" not in h["link"]]
     if not kell:
         return
 
     def egy(h):
         try:
-            return oldal_letolt(h["link"])
+            return oldal_letolt(h["link"], 1_500_000 if kell_hely(h) else 300_000)
         except Exception:
             return None
 
@@ -394,6 +411,10 @@ def oldal_adatok(hirek):
                 d = oldal_datum(lap)
                 if d:
                     h["ido"], h["datum_kesz"] = d, True
+            if kell_hely(h) and lap:
+                h["hazai"] = oldal_hazai(lap)
+                if h["hazai"]:
+                    print(f"  {FN[h['forras']]['nev']}: magyarországi cikk (Belföld felé) – {h['cim'][:60]}")
 
 
 def helyi(tag):
@@ -748,16 +769,18 @@ def rovat(h):
         # döntetlennél a cím és a bevezető kulcsszavai döntenek, utána a rovatok sorrendje
         sorrend = [r["id"] for r in ROVATOK]
         return ki(max(kat_pont, key=lambda r: (kat_pont[r], pontok[r], -sorrend.index(r))), 2)
+    # a lap alapértelmezett rovata; az Euronews magyarországi cikkeinél (morzsamenü) a Belföld
+    alap = "belfold" if h.get("hazai") else forras.get("alap")
     if sum(pontok.values()) > 0:
         # lapfüggő előny: pl. az Euronews cikkei a Külföld javára indulnak, hogy egy-egy belföldes szó
         # (pl. „választás”) ne vigye el őket; csak egyértelmű belpolitikai cikk kerül máshova
-        if forras.get("alap") in pontok:
-            pontok[forras["alap"]] += forras.get("alap_elony", 0)
+        if alap in pontok:
+            pontok[alap] += forras.get("alap_elony", 0)
         # döntetlennél a lap alapértelmezett rovata nyer (pl. Euronews: Külföld)
-        legjobb = max(pontok, key=lambda r: (pontok[r], r == forras.get("alap")))
+        legjobb = max(pontok, key=lambda r: (pontok[r], r == alap))
         return ki(legjobb, 1)
-    if forras.get("alap"):
-        return ki(forras["alap"], 0.5)
+    if alap:
+        return ki(alap, 0.5)
     return ki("egyeb", 0)
 
 
@@ -3346,6 +3369,8 @@ def main():
                 h["kep_probalva"] = True
             if regi.get("datum_kesz"):
                 h["ido"], h["datum_kesz"] = regi["ido"], True
+            if "hazai" in regi:
+                h["hazai"] = regi["hazai"]
         tarolt[h["id"]] = h
     oldal_adatok(uj)
     hatar = (MOST - timedelta(hours=MEGORZES_ORA)).isoformat()
