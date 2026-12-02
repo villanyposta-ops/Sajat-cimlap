@@ -227,7 +227,7 @@ DOBOZ_HELYENKENT = 4      # a helyi rovatban helyenként ennyi kiemelt (legfriss
 #            lap által megadott kategória (WordPress-lapoknál, pl. Magyar Hang, Válasz)
 #   kulcsszavak: ha sem az URL, sem a kategória nem árulkodó, a cím és a lead alapján
 ROVATOK = [
-    {"id": "belfold", "nev": "Belföld", "szin": "#1d4ed8", "dobozok": 11, "ujsag": True,
+    {"id": "belfold", "nev": "Belföld", "szin": "#1d4ed8", "dobozok": 11, "ujsag": True, "hasabos": True,
      "utvonal": ["belfold", "itthon", "kozelet", "politika", "belpol", "orszag", "kozugyek",
                  "orszagszerte", "jogallamisag", "kozpenz", "kozeleti"],
      "kulcsszavak": ["kormány", "orbán", "fidesz", "tisza párt", "magyar péter", "parlament", "országgyűlés",
@@ -1777,6 +1777,104 @@ def sor(cs, csak_ora=False, rovid=False):
             f'{elo_jel(h)}{forras_nev(h["forras"])}{cikklista(cs)}</span></li>')
 
 
+# Hasábos rovat (Belföld): balra a több lap által megírt friss hírek (kép balra), felül a kiemelt hír két hasáb
+# szélesen, alatta középen a legfrissebb hírek képpel és bevezetővel, jobbra az időben következők csak címmel
+HASAB_OSSZEVONT_ORA = 6   # a bal hasábba az ennél frissebb, több lap által megírt hírek kerülnek …
+HASAB_OSSZEVONT_MAX = 6   # … legfeljebb ennyi
+HASAB_FRISS_ORA = 2       # a középső és a jobb hasábba az ennél frissebb hírek mind beférnek
+HASAB_MIN = 6             # csendes órákban is legalább ennyi hír álljon a két hasábban (akkor régebbiek is)
+HASAB_JOBB_MOBIL = 6      # telefonon a jobb hasábból ennyi látszik, a többi gomb mögött
+# becsült magasságok (rem) a hasábok kiegyenlítéséhez
+HASAB_M_SOR, HASAB_M_JOBB = 16.5, 4.6   # egy dobozsor és egy címsor
+HASAB_SOR_MAX = 8         # legfeljebb ennyi dobozsor (a kiemelt alatt)
+
+
+def hasab_ora(c):
+    return (MOST - datetime.fromisoformat(c["fo"]["ido"])).total_seconds() / 3600
+
+
+def hasab_bal(cs):
+    """Bal hasáb: több lap által megírt hír, balra kis kép, mellette a lap, az idő, a cím és a bevezető."""
+    h = cs["fo"]
+    return f'''<article class="doboz balkep{'' if h["kep"] else ' kepnelkul'}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
+  {kep_html(h, "kep")}<div class="szoveg">
+  <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
+  <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
+  {f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] else ''}
+  {sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+</article>'''
+
+
+def hasab_jobb(cs, rejtett=False):
+    """Jobb hasáb: csak cím – előtte színesen a lap, a végén kicsiben az idő (mint a Top jobb hasábja)."""
+    h = cs["fo"]
+    return (f'<article class="hb-sor{" rejtett" if rejtett else ""}" data-srcs="{" ".join(cs["forrasok"])}"{alt_adat(cs, lead=False)}>'
+            f'<h4>{elo_jel(h)}{forras_nev(h["forras"])}<a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a>'
+            f' <time class="fs-ido">{ido_szoveg(h["ido"])}</time></h4>'
+            + (f'{lefedettseg(cs)}{tovabbi(cs)}' if len(cs["forrasok"]) > 1 else (cikklista(cs) if len(cs["hirek"]) > 1 else ""))
+            + '</article>')
+
+
+def hasabos_racs(cs):
+    """A hasábos rovat rácsa. Visszaadja a HTML-t és a megjelenített témákat (a többi a rovat aljára kerül)."""
+    friss = [c for c in cs if hasab_ora(c) < FRISS_ORA]
+    if not friss:
+        return "", []
+    # kiemelt: ugyanaz a mérce, mint a többi rovatban (sok lap, frissen; a régi téma lassan veszít)
+    jelolt = [c for c in friss if not OSSZEFOGLALO.search(c["fo"]["cim"])] or friss
+    k = max(jelolt, key=lambda c: (round(friss_lapok(c) - c["kor_ora"] / KIEMELT_ORA
+                                         - (0 if c["fo"]["kep"] or (c["fo"].get("lead") or "").strip() else 1.5), 1),
+                                   bool(c["fo"]["kep"]), c["pont"]))
+    maradek = [c for c in friss if c is not k]
+    bal = [c for c in maradek if len(c["forrasok"]) >= TOBBLAP and hasab_ora(c) < HASAB_OSSZEVONT_ORA][:HASAB_OSSZEVONT_MAX]
+    maradek = [c for c in maradek if not any(c is x for x in bal)]
+    sor_ = [c for c in maradek if hasab_ora(c) < HASAB_FRISS_ORA]
+    if len(sor_) < HASAB_MIN:
+        sor_ = maradek[:HASAB_MIN]
+    keszlet = [c for c in maradek if not any(c is x for x in sor_)]
+
+    def bal_potlo():
+        # a bal hasáb kiegészítése: régebbi összevont hír, ha nincs, képes hír (a még fel nem használtakból)
+        jo = [c for c in keszlet if len(c["forrasok"]) >= TOBBLAP] or [c for c in keszlet if c["fo"]["kep"]]
+        if jo:
+            keszlet.remove(jo[0])
+            return jo[0]
+        return None
+
+    # sorok: az első sorban a bal hasáb első doboza a kiemelt mellett, utána soronként egy összevont hír
+    # balra és egy friss hír középen; a sorok száma annyi, hogy a jobb oldali címlista elférjen mellettük
+    while len(bal) < 2 and (p_ := bal_potlo()):
+        bal.append(p_)
+    sorok = max(len(bal) - 1, 1)
+    while len(sor_) - sorok > sorok * HASAB_M_SOR / HASAB_M_JOBB + 1 and sorok < HASAB_SOR_MAX:
+        p_ = bal_potlo()
+        if p_ is None:
+            break
+        bal.append(p_)
+        sorok += 1
+    # ha kevés a friss hír, a középső hasáb időrendben a következőkkel telik meg
+    while len(sor_) < sorok and keszlet:
+        sor_.append(keszlet.pop(0))
+    kozep, jobb = sor_[:sorok], sor_[sorok:]
+    # a jobb hasáb (csak címek) időrendben a következő hírekkel ér le a sorok aljáig
+    while keszlet and (len(jobb) + 1) * HASAB_M_JOBB <= sorok * HASAB_M_SOR:
+        jobb.append(keszlet.pop(0))
+    gomb = (f'<button type="button" class="hb-tobb" onclick="this.parentNode.classList.add(\'nyitva\');this.remove()">'
+            f'még {len(jobb) - HASAB_JOBB_MOBIL} hír ▾</button>' if len(jobb) > HASAB_JOBB_MOBIL else "")
+    # rácshelyek: asztali gépen (--d) a bal hasáb az 1. sortól, a középső a 2.-tól; tableten (--t) a kiemelt
+    # teljes szélességű, alatta párban a bal és a középső, a címlista legalul
+    t_sorok = max(len(bal), len(kozep))
+    cellak = [f'<div class="hb-kiem">{doboz(k, kiemelt=True)}</div>']
+    cellak += [f'<div class="hb-cella hb-bal{" hb-fej" if i == 0 else ""}{" utolso" if i == len(bal) - 1 else ""}" '
+               f'style="--d:{i + 1};--t:{i + 2}">{hasab_bal(c)}</div>' for i, c in enumerate(bal)]
+    cellak += [f'<div class="hb-cella hb-kozep{" utolso" if i == len(kozep) - 1 else ""}" '
+               f'style="--d:{i + 2};--t:{i + 2}">{doboz(c)}</div>' for i, c in enumerate(kozep)]
+    cellak.append(f'<div class="hb-jobb" style="--n:{max(len(bal) - 1, len(kozep), 1)};--t:{t_sorok + 2}">'
+                  f'{"".join(hasab_jobb(c, i >= HASAB_JOBB_MOBIL) for i, c in enumerate(jobb))}{gomb}</div>')
+    html_ = f'<div class="racs hasabos">{"".join(cellak)}</div>'
+    return html_, [k] + bal + kozep + jobb
+
+
 def friss_racs(lista):
     """Újságos rovatokban a dobozokból kiszorult friss hírek a rács folytatásaként: négy hasáb (a fenti háromtól
     eltérő ritmus jelzi, hogy ez ideiglenes rövidhír-zóna), halvány
@@ -2048,8 +2146,11 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
                     key=lambda c: c["fo"]["ido"], reverse=True)
         if cs:
             dobozok = [c for c in cs if c["kor_ora"] < FRISS_ORA][:r.get("dobozok", DOBOZ_ROVATONKENT)]
-            lista = [c for c in cs if c not in dobozok]
-            kiem = sum(1 for c in dobozok if not OSSZEFOGLALO.search(c["fo"]["cim"])) >= 3   # van-e kiemelt (dupla) kártya
+            racs_html = None
+            if r.get("hasabos"):
+                racs_html, dobozok = hasabos_racs(cs)
+            lista = [c for c in cs if not any(c is x for x in dobozok)]
+            kiem = (not r.get("hasabos")) and sum(1 for c in dobozok if not OSSZEFOGLALO.search(c["fo"]["cim"])) >= 3   # van-e kiemelt (dupla) kártya
             if kiem:
                 # kiemelt: amelyikről a legtöbb lap írt az utóbbi KIEMELT_ABLAK órában, a legfrissebb cikk
                 # korával csökkenő súllyal (KIEMELT_ORA óránként egy lappal kevesebbet ér); így a napközben
@@ -2059,7 +2160,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
                                                 bool(c["fo"]["kep"]), c["pont"]))
                 dobozok = [k] + [c for c in dobozok if c is not k]
             elr, szines = "bal-szeles", False
-            if ROVAT_VALTOZATOS and kiem:
+            if ROVAT_VALTOZATOS and kiem and not r.get("hasabos"):
                 # annyi doboz, hogy a három oszlopos rács tele legyen (2, 5, 8 vagy 11); a többi a listába kerül
                 teli = max(x for x in (2, 5, 8, 11) if x <= len(dobozok))
                 lista = dobozok[teli:] + lista
@@ -2113,7 +2214,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
             reszek.append(f'''<section class="rovat{' ujsag' if r.get('ujsag') else ''}{' laza' if r['id'] in LAZA_ROVATOK else ''}{' egyszeru' if r.get('egyszeru') else ''}{' stadion' if r.get('stadion') else ''}" id="{r["id"]}" style="--r:{r["szin"]}">
   {rovatfej(r["id"], r["nev"], r["szin"], len(cs))}
   <div class="tartalom">
-  {f'<div class="racs elr-{elr}">{"".join(halom(halmok[i]) if i in halmok else doboz(c, kiemelt=(i == 0 and kiem), extra=(extra if i == 0 and kiem else ""), magazin=r["id"] in MAGAZIN_ROVATOK, laza=r["id"] in KEPES_ROVATOK) for i, c in enumerate(dobozok))}</div>' if dobozok else ''}
+  {racs_html if racs_html is not None else f'<div class="racs elr-{elr}">{"".join(halom(halmok[i]) if i in halmok else doboz(c, kiemelt=(i == 0 and kiem), extra=(extra if i == 0 and kiem else ""), magazin=r["id"] in MAGAZIN_ROVATOK, laza=r["id"] in KEPES_ROVATOK) for i, c in enumerate(dobozok))}</div>' if dobozok else ''}
   {vegyes_lista(sav) if r.get("egyszeru") else friss_racs(sav) if rovidhir else friss_sav(sav)}{korabban(lista, nyitva=not dobozok and not sav, cimke="Korábbi hírek" if sav and rovidhir else "További hírek")}
   </div>
 </section>''')
@@ -2937,6 +3038,41 @@ summary:hover{color:var(--tinta)}
 .elso .hibak ul{margin:.3rem 0 0;padding:0;list-style:none;opacity:.9}
 .elso-sotet .hibak{color:var(--sav-halvany)}
 .rejtett{display:none!important}
+/* hasábos rovat (Belföld): felül két hasáb szélesen a kiemelt, mellette és alatta balra az összevont hírek
+   (kép balra), középen a legfrissebbek – a bal és a középső hasáb dobozai közös sorokban –, jobbra a következők
+   csak címmel, a kiemelt alól a rovat aljáig */
+.rovat.ujsag .racs.hasabos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-items:stretch}
+.hasabos .hb-kiem{grid-column:2/span 2;grid-row:1;min-width:0}
+.hasabos .hb-kiem .doboz.kiemelt{height:100%;box-sizing:border-box}
+.hasabos .hb-cella{min-width:0;border-bottom:1px solid var(--vonal)}
+.hasabos .hb-cella.utolso{border-bottom:0}
+.hasabos .hb-cella .doboz{border-bottom:0!important;height:100%;box-sizing:border-box}
+.hasabos .hb-bal{grid-column:1;grid-row:var(--d)}
+.hasabos .hb-kozep{grid-column:2;grid-row:var(--d)}
+.hasabos .hb-jobb{grid-column:3;grid-row:2/span var(--n);min-width:0;padding:.2rem 0 .6rem}
+/* hasábfej: a bal hasáb tetején egyetlen rovatszínű, jobbra elhalványuló vonal */
+.hasabos .hb-fej{position:relative}
+.hasabos .hb-fej::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;z-index:1;
+  background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent)}
+.hasabos .hb-kozep .doboz.tobblap::before{display:none}
+/* bal hasáb: kis kép balra, mellette a szöveg */
+.hasabos .doboz.balkep{display:grid;grid-template-columns:34% minmax(0,1fr);column-gap:.9rem;align-items:start}
+.hasabos .doboz.balkep.kepnelkul{display:block}
+.hasabos .doboz.balkep .kep{aspect-ratio:4/3;border-radius:3px;overflow:hidden;background:var(--vonal);margin-top:.15rem}
+.hasabos .doboz.balkep .kep img{width:100%;height:100%;object-fit:cover;display:block}
+.hasabos .doboz.balkep .szoveg{min-width:0}
+.hasabos .doboz.balkep h3{font-size:1.14rem;line-height:1.22}
+.hasabos .doboz.balkep .lead{-webkit-line-clamp:2;font-size:.92rem}
+/* jobb hasáb: címlista, rövidebb választóvonalakkal */
+.hasabos .hb-sor{position:relative;padding:.75rem 1.2rem .7rem}
+.hasabos .hb-sor + .hb-sor::before{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:1px;background:var(--vonal)}
+.hasabos .hb-sor h4{margin:0;font-family:var(--cimbetu);font-stretch:var(--cim-nyujt,100%);font-weight:var(--cim-suly,700);
+  font-size:1.02rem;line-height:1.28;letter-spacing:-.005em}
+.hasabos .hb-sor h4 .forras{font:inherit;margin-right:.3rem}
+.hasabos .hb-sor h4 a{color:var(--tinta);text-decoration:none}.hasabos .hb-sor h4 a:hover{text-decoration:underline}
+.hasabos .hb-sor .fs-ido{font-size:.76rem;color:var(--halvany);margin-left:.3rem;white-space:nowrap}
+.hasabos .hb-sor .lefed{margin-top:.4rem}
+.hasabos .hb-tobb{display:none}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
 
 @media (max-width:1000px){
@@ -2948,7 +3084,12 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
   .rovat.ujsag .racs{background-image:linear-gradient(var(--vonal),var(--vonal));background-position:50% 0}
   .elr-bal-szeles .doboz.kiemelt,.elr-jobb-szeles .doboz.kiemelt{grid-column:1/-1;grid-row:auto}
   .elr-bal-magas .doboz.kiemelt{grid-column:1;grid-row:1/span 2}
-  .elr-jobb-magas .doboz.kiemelt{grid-column:2;grid-row:1/span 2}}
+  .elr-jobb-magas .doboz.kiemelt{grid-column:2;grid-row:1/span 2}
+  .rovat.ujsag .racs.hasabos{grid-template-columns:repeat(2,minmax(0,1fr));background-position:50% 0}
+  .hasabos .hb-kiem{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--vonal)}
+  .hasabos .hb-bal{grid-row:var(--t)}.hasabos .hb-kozep{grid-row:var(--t)}
+  .hasabos .hb-jobb{grid-column:1/-1;grid-row:var(--t);border-top:1px solid var(--vonal);column-count:2;column-gap:0;background:var(--felulet)}
+  .hasabos .hb-sor{break-inside:avoid}}
 @media (max-width:640px){
   .fejsor{padding:.9rem 1rem .8rem}
   .logo{height:3.4rem}
@@ -2962,6 +3103,18 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
   .nyito .szoveg{padding:1.1rem}
   .belyeg{width:64px;height:64px}
   .racs{grid-template-columns:1fr}.racs .doboz.kiemelt{grid-column:auto;grid-row:auto;flex-direction:column}
+  .rovat.ujsag .racs.hasabos{grid-template-columns:1fr}
+  .hasabos .hb-kiem,.hasabos .hb-bal,.hasabos .hb-kozep,.hasabos .hb-jobb{grid-column:1;grid-row:auto}
+  .hasabos .hb-cella.utolso{border-bottom:1px solid var(--vonal)}
+  .hasabos .hb-jobb{column-count:1}
+  .hasabos .hb-sor{padding-left:1rem;padding-right:1rem}
+  .hasabos .hb-sor + .hb-sor::before{left:1rem;right:1rem}
+  .hasabos .doboz.balkep{display:block}
+  .hasabos .doboz.balkep .kep{float:left;width:7.5rem;margin:.2rem .9rem .3rem 0}
+  .hasabos .doboz.balkep .lefed{clear:both}
+  .hasabos .hb-sor.rejtett{display:none}
+  .hasabos .hb-jobb.nyitva .hb-sor.rejtett{display:block}
+  .hasabos .hb-tobb{display:block;margin:.4rem 1rem .6rem;background:none;border:1px solid var(--vonal);border-radius:4px;padding:.35rem .8rem;color:var(--halvany);font:inherit;font-size:.85rem;cursor:pointer}
   .kiemelt-kep{width:100%}
   .lista .cikkek li{flex-direction:column;gap:0}
   .lista time{min-width:4.6rem}
