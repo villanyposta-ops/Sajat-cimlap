@@ -1811,7 +1811,9 @@ def hasab_jobb(cs, rejtett=False):
     return (f'<article class="hb-sor{" rejtett" if rejtett else ""}" data-srcs="{" ".join(cs["forrasok"])}"{alt_adat(cs, lead=False)}>'
             f'<h4>{elo_jel(h)}{forras_nev(h["forras"])}<a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a>'
             f' <time class="fs-ido">{ido_szoveg(h["ido"])}</time></h4>'
-            + (f'{lefedettseg(cs)}{tovabbi(cs)}' if len(cs["forrasok"]) > 1 else (cikklista(cs) if len(cs["hirek"]) > 1 else ""))
+            # több lap írt róla: pöttyök és lapozó, mint a Top jobb hasábjában; egy lap több cikkét a címlistában
+            # nem bontjuk ki (a legördülő lista a keskeny hasábban szétfeszítené a sort)
+            + (f'{lefedettseg(cs)}{tovabbi(cs)}' if len(cs["forrasok"]) > 1 else "")
             + '</article>')
 
 
@@ -3135,9 +3137,9 @@ function csere(el){
   const alt=JSON.parse(el.dataset.alt), l=alt.filter(a=>!rejtettForras.has(a.f));
   if(!l.length) return;
   const u=l[0];
-  const fs=el.querySelector('.meta .forras, .sor-cim .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
+  const fs=el.querySelector('.meta .forras, .sor-cim .forras, h4 > .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
   const t=el.querySelector('time'); if(t) t.textContent=u.t;
-  const a=el.querySelector('h3 a, .sor-cim a'); if(a){a.textContent=u.c;a.href=u.l;}
+  const a=el.querySelector('h3 a, .sor-cim a, h4 > a'); if(a){a.textContent=u.c;a.href=u.l;}
   const ld=el.querySelector('.lead'); if(ld){ld.textContent=u.d||'';lat(ld,u.d);}
   const img=el.querySelector('.kep img, .belyeg img, .kiemelt-kep img');
   if(img){if(u.k&&img.getAttribute('src')!==u.k)img.src=u.k;lat(img.parentNode,u.k);}
@@ -3158,15 +3160,15 @@ function mutat(el,u){
     // a cím és a bevezető legfeljebb az eredeti sorszámot foglalhatja, a fejléc és a lapsor magassága fix
     el.dataset.rogzitve='1';
     el.querySelectorAll('.meta').forEach(x=>{ x.style.height=x.getBoundingClientRect().height+'px'; });
-    el.querySelectorAll('h3, .lead').forEach(x=>{
+    el.querySelectorAll('h3, h4, .lead').forEach(x=>{
       const sm=parseFloat(getComputedStyle(x).lineHeight)||x.offsetHeight;
       const mag=x.getBoundingClientRect().height, sor=Math.max(1,Math.round(mag/sm));
       Object.assign(x.style,{display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:String(sor),overflow:'hidden',height:mag+'px'});
     });
   }
-  const fs=el.querySelector('.meta .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
-  const t=el.querySelector('.meta time'); if(t) t.textContent=u.t;
-  const h=el.querySelector('h3 a'); if(h){h.textContent=u.c;h.href=u.l;}
+  const fs=el.querySelector('.meta .forras, h4 > .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
+  const t=el.querySelector('.meta time, h4 > time'); if(t) t.textContent=u.t;
+  const h=el.querySelector('h3 a, h4 > a'); if(h){h.textContent=u.c;h.href=u.l;}
   const ld=el.querySelector('.lead'); if(ld) ld.textContent=u.d||'';
   // kép nélküli cikknél a kép helyén a rovat színe és diszkréten a lap aktuális fejléce
   const img=el.querySelector('.kep img, .belyeg img, .kiemelt-kep img');
@@ -3182,7 +3184,7 @@ function mutat(el,u){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest&&ev.target.closest('.lapoz'); if(!b) return;
   const el=b.closest('article[data-alt]'); if(!el) return;
-  const l=lathatoLapok(el), most=l.findIndex(x=>x.l===(el.querySelector('h3 a')||{}).getAttribute?.('href'));
+  const l=lathatoLapok(el), most=l.findIndex(x=>x.l===(el.querySelector('h3 a, h4 > a')||{}).getAttribute?.('href'));
   const k=((most<0?0:most)+(+b.dataset.irany)+l.length)%l.length;
   mutat(el,l[k]);
 });
