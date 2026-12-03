@@ -3531,6 +3531,15 @@ def main():
             if "hazai" in regi:
                 h["hazai"] = regi["hazai"]
         tarolt[h["id"]] = h
+    # ha a lap utólag átsorolta a cikket (pl. a Telex a /kulfold/ címről /belfold/-re javította), a hírfolyamban
+    # új címmel jelenik meg; a régi, már nem szereplő változatot töröljük, hogy ne maradjon rossz rovatban
+    def csonk(link):
+        d = [x for x in urlparse(link).path.split("/") if x]
+        return d[-1] if d and len(d[-1]) >= 20 else None
+    friss_id = {h["id"] for h in uj}
+    friss_csonk = {(h["forras"], csonk(h["link"])) for h in uj if csonk(h["link"])}
+    for hid in [i for i, h in tarolt.items() if i not in friss_id and (h["forras"], csonk(h["link"])) in friss_csonk]:
+        del tarolt[hid]
     oldal_adatok(uj)
     hatar = (MOST - timedelta(hours=MEGORZES_ORA)).isoformat()
     # a megbízhatatlan dátumú hírfolyamok (datum_oldalrol) lejárt cikkeit 30 napig még megjegyezzük, így ha
