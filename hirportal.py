@@ -1796,7 +1796,8 @@ def hasab_ora(c):
 def hasab_bal(cs):
     """Bal hasáb: több lap által megírt hír, balra kis kép, mellette a lap, az idő, a cím és a bevezető."""
     h = cs["fo"]
-    return f'''<article class="doboz balkep{'' if h["kep"] else ' kepnelkul'}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
+    tobb = " tobblap" if len(cs["forrasok"]) >= TOBBLAP else ""
+    return f'''<article class="doboz balkep{tobb}{'' if h["kep"] else ' kepnelkul'}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
   {kep_html(h, "kep")}<div class="szoveg">
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
@@ -1808,7 +1809,8 @@ def hasab_bal(cs):
 def hasab_jobb(cs, rejtett=False):
     """Jobb hasáb: csak cím – előtte színesen a lap, a végén kicsiben az idő (mint a Top jobb hasábja)."""
     h = cs["fo"]
-    return (f'<article class="hb-sor{" rejtett" if rejtett else ""}" data-srcs="{" ".join(cs["forrasok"])}"{alt_adat(cs, lead=False)}>'
+    tobb = " tobblap" if len(cs["forrasok"]) >= TOBBLAP else ""
+    return (f'<article class="hb-sor{tobb}{" mobil-rejt" if rejtett else ""}" data-srcs="{" ".join(cs["forrasok"])}"{alt_adat(cs, lead=False)}>'
             f'<h4>{elo_jel(h)}{forras_nev(h["forras"])}<a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a>'
             f' <time class="fs-ido">{ido_szoveg(h["ido"])}</time></h4>'
             # több lap írt róla: pöttyök és lapozó, mint a Top jobb hasábjában; egy lap több cikkét a címlistában
@@ -1867,7 +1869,7 @@ def hasabos_racs(cs):
     # teljes szélességű, alatta párban a bal és a középső, a címlista legalul
     t_sorok = max(len(bal), len(kozep))
     cellak = [f'<div class="hb-kiem">{doboz(k, kiemelt=True)}</div>']
-    cellak += [f'<div class="hb-cella hb-bal{" hb-fej" if i == 0 else ""}{" utolso" if i == len(bal) - 1 else ""}" '
+    cellak += [f'<div class="hb-cella hb-bal{" utolso" if i == len(bal) - 1 else ""}" '
                f'style="--d:{i + 1};--t:{i + 2}">{hasab_bal(c)}</div>' for i, c in enumerate(bal)]
     cellak += [f'<div class="hb-cella hb-kozep{" utolso" if i == len(kozep) - 1 else ""}" '
                f'style="--d:{i + 2};--t:{i + 2}">{doboz(c)}</div>' for i, c in enumerate(kozep)]
@@ -3052,11 +3054,10 @@ summary:hover{color:var(--tinta)}
 .hasabos .hb-bal{grid-column:1;grid-row:var(--d)}
 .hasabos .hb-kozep{grid-column:2;grid-row:var(--d)}
 .hasabos .hb-jobb{grid-column:3;grid-row:2/span var(--n);min-width:0;padding:.2rem 0 .6rem}
-/* hasábfej: a bal hasáb tetején egyetlen rovatszínű, jobbra elhalványuló vonal */
-.hasabos .hb-fej{position:relative}
-.hasabos .hb-fej::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;z-index:1;
+/* az összevont hírek jele itt is a doboz tetején futó, jobbra elhalványuló rovatszínű vonal – a címlistában
+   a választóvonalakhoz igazodva rövidebb */
+.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:4px;border-radius:2px;
   background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent)}
-.hasabos .hb-kozep .doboz.tobblap::before{display:none}
 /* bal hasáb: kis kép balra, mellette a szöveg */
 .hasabos .doboz.balkep{display:grid;grid-template-columns:34% minmax(0,1fr);column-gap:.9rem;align-items:start}
 .hasabos .doboz.balkep.kepnelkul{display:block}
@@ -3110,12 +3111,12 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
   .hasabos .hb-cella.utolso{border-bottom:1px solid var(--vonal)}
   .hasabos .hb-jobb{column-count:1}
   .hasabos .hb-sor{padding-left:1rem;padding-right:1rem}
-  .hasabos .hb-sor + .hb-sor::before{left:1rem;right:1rem}
+  .hasabos .hb-sor + .hb-sor::before,.hasabos .hb-sor.tobblap::after{left:1rem;right:1rem}
   .hasabos .doboz.balkep{display:block}
   .hasabos .doboz.balkep .kep{float:left;width:7.5rem;margin:.2rem .9rem .3rem 0}
   .hasabos .doboz.balkep .lefed{clear:both}
-  .hasabos .hb-sor.rejtett{display:none}
-  .hasabos .hb-jobb.nyitva .hb-sor.rejtett{display:block}
+  .hasabos .hb-sor.mobil-rejt{display:none}
+  .hasabos .hb-jobb.nyitva .hb-sor.mobil-rejt:not(.rejtett){display:block}
   .hasabos .hb-tobb{display:block;margin:.4rem 1rem .6rem;background:none;border:1px solid var(--vonal);border-radius:4px;padding:.35rem .8rem;color:var(--halvany);font:inherit;font-size:.85rem;cursor:pointer}
   .kiemelt-kep{width:100%}
   .lista .cikkek li{flex-direction:column;gap:0}
