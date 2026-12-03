@@ -1779,7 +1779,7 @@ def sor(cs, csak_ora=False, rovid=False):
 
 # Hasábos rovat (Belföld): balra a több lap által megírt friss hírek (kép balra), felül a kiemelt hír két hasáb
 # szélesen, alatta középen a legfrissebb hírek képpel és bevezetővel, jobbra az időben következők csak címmel
-HASAB_OSSZEVONT_ORA = 6   # a bal hasábba az ennél frissebb, több lap által megírt hírek kerülnek …
+HASAB_OSSZEVONT_ORA = 8   # a bal hasábba csak az ennél frissebb, több lap által megírt hírek kerülnek …
 HASAB_OSSZEVONT_MAX = 6   # … legfeljebb ennyi
 HASAB_FRISS_ORA = 2       # a középső és a jobb hasábba az ennél frissebb hírek mind beférnek
 HASAB_MIN = 6             # csendes órákban is legalább ennyi hír álljon a két hasábban (akkor régebbiek is)
@@ -1838,8 +1838,11 @@ def hasabos_racs(cs):
     keszlet = [c for c in maradek if not any(c is x for x in sor_)]
 
     def bal_potlo():
-        # a bal hasáb kiegészítése: régebbi összevont hír, ha nincs, képes hír (a még fel nem használtakból)
-        jo = [c for c in keszlet if len(c["forrasok"]) >= TOBBLAP] or [c for c in keszlet if c["fo"]["kep"]]
+        # a bal hasáb kiegészítése a még fel nem használt hírekből: ha van, egy 8 óránál frissebb összevont hír,
+        # különben időrendben a következő friss hír (a következő háromból lehetőleg képes) – ez vonal nélkül
+        jo = [c for c in keszlet if len(c["forrasok"]) >= TOBBLAP and hasab_ora(c) < HASAB_OSSZEVONT_ORA]
+        if not jo:
+            jo = [c for c in keszlet[:3] if c["fo"]["kep"]] or keszlet[:1]
         if jo:
             keszlet.remove(jo[0])
             return jo[0]
