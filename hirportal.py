@@ -3536,9 +3536,18 @@ def main():
     def csonk(link):
         d = [x for x in urlparse(link).path.split("/") if x]
         return d[-1] if d and len(d[-1]) >= 20 else None
+    # (a hírfolyam néha mindkét változatot tovább hozza: ilyenkor a később felbukkant, javított marad meg)
     friss_id = {h["id"] for h in uj}
-    friss_csonk = {(h["forras"], csonk(h["link"])) for h in uj if csonk(h["link"])}
-    for hid in [i for i, h in tarolt.items() if i not in friss_id and (h["forras"], csonk(h["link"])) in friss_csonk]:
+    marad = {}
+    for i, h in tarolt.items():
+        k = (h["forras"], csonk(h["link"]))
+        if k[1] is None:
+            continue
+        elozo = marad.get(k)
+        # az állapotfájl sorrendje a felbukkanás sorrendje: a későbbi nyer, kivéve ha csak a korábbi van a hírfolyamban
+        if elozo is None or not (elozo in friss_id and i not in friss_id):
+            marad[k] = i
+    for hid in [i for i, h in tarolt.items() if csonk(h["link"]) and marad[(h["forras"], csonk(h["link"]))] != i]:
         del tarolt[hid]
     oldal_adatok(uj)
     hatar = (MOST - timedelta(hours=MEGORZES_ORA)).isoformat()
