@@ -178,6 +178,13 @@ MERES_ALLOMASOK = [
     ("Szombathely", 15310),
     ("Veszprém", "Szentkirályszabadja repülőtér", "Szentkirályszabadja"),
 ]
+# stilizált Magyarország-térkép a mérések térképes nézetéhez (Natural Earth, közkincs; egyszerűsítve).
+# Vetítés: x = (hossz − 16.05) · cos 47,2° · 100, y = (48.62 − szél) · 100
+MT_VETITES = (16.05, 48.62, 100, 0.679441)
+MT_NEZET = "-5 -3 477 299"
+MT_ORSZAG = ("M463.9,67.3 461.1,71.8 456.1,74.5 455.3,79.2 452.1,80.3 447.6,84.8 442.5,86.3 435.1,83.3 433.1,83.7 431.2,88.4 422.8,89.6 418.4,94.6 415.3,103.4 411.0,104.9 404.8,110.3 403.5,112.7 404.4,122.6 403.0,125.4 398.8,127.0 394.9,132.3 392.3,140.5 392.0,144.7 389.3,147.9 388.2,151.5 379.3,159.7 381.9,162.7 380.4,167.7 376.4,171.1 376.0,177.2 372.8,178.5 370.5,181.5 368.3,187.7 370.6,189.7 370.4,191.6 366.0,194.6 363.2,199.4 356.8,201.6 356.1,207.3 353.0,214.3 355.4,220.4 349.6,222.2 347.8,225.7 346.1,233.6 343.1,234.4 339.8,238.4 324.1,234.8 318.6,238.3 319.0,242.8 316.6,243.2 315.9,246.4 313.5,248.2 309.2,249.0 300.2,244.6 298.6,247.3 287.6,247.6 284.9,251.2 281.2,248.0 277.8,248.4 275.1,246.5 270.8,247.7 263.6,245.6 254.1,249.1 245.9,244.7 237.8,245.6 233.6,248.6 234.4,251.1 231.3,254.2 226.2,258.6 221.3,259.3 218.3,263.9 210.5,263.6 206.4,260.1 203.8,262.7 203.7,265.7 199.2,266.9 199.2,269.8 192.7,269.0 188.8,271.4 187.2,270.6 185.2,273.7 177.0,271.2 171.5,280.3 168.5,282.9 165.2,282.9 160.0,287.8 157.4,286.2 154.1,287.3 146.8,283.5 138.0,284.8 125.0,282.8 122.8,284.8 119.5,280.6 109.2,277.5 108.4,272.8 104.7,268.4 99.3,266.6 93.5,266.3 92.1,267.6 91.0,265.7 88.0,266.4 87.5,263.5 86.8,264.8 84.3,263.5 86.1,262.2 83.3,260.8 81.4,254.0 78.7,250.3 71.4,249.2 62.8,240.9 57.0,232.8 56.1,227.7 53.5,223.8 48.9,222.4 47.9,223.8 41.4,215.6 37.0,213.7 35.8,214.9 31.6,211.8 30.6,207.5 21.6,197.7 24.5,195.2 24.1,193.3 20.9,192.1 20.9,190.4 17.9,187.7 16.9,184.4 18.7,178.1 15.1,175.6 3.0,175.7 11.8,167.9 15.3,161.6 24.8,163.1 29.6,162.1 28.4,160.2 25.5,159.6 30.1,157.1 27.5,153.8 31.2,148.2 30.4,147.0 26.1,147.4 26.6,144.3 24.6,143.3 25.2,137.7 28.8,134.3 25.4,127.5 26.1,122.3 27.6,120.8 29.3,122.8 40.1,116.7 39.9,112.7 42.6,111.0 43.4,108.2 40.8,105.3 41.2,103.4 39.4,99.8 24.3,95.9 26.4,93.0 27.5,93.8 31.5,91.4 32.7,87.7 35.2,86.6 43.5,89.0 46.2,93.4 50.8,94.5 54.4,90.7 55.4,93.3 57.9,93.8 69.7,91.2 68.0,88.9 67.3,81.9 68.3,80.8 64.8,75.7 69.1,73.8 70.5,69.7 69.6,68.8 71.1,66.4 70.4,65.0 77.1,60.0 87.5,62.1 96.6,73.1 100.3,74.8 103.5,79.0 105.6,78.6 110.5,83.1 120.6,87.0 148.5,86.6 170.0,82.7 179.6,84.2 184.6,79.8 188.0,78.7 183.4,74.9 183.8,66.8 183.0,64.9 186.5,62.7 189.5,58.0 200.2,55.4 215.6,55.9 220.4,53.2 229.5,53.4 233.2,50.9 235.4,41.6 242.8,39.3 247.1,42.3 251.8,42.0 253.0,43.4 253.2,47.0 256.3,46.2 260.5,49.0 263.5,49.0 275.5,41.7 277.5,37.3 280.0,37.6 283.9,34.9 286.9,36.8 290.4,34.0 297.0,19.1 301.1,14.1 301.1,9.4 322.8,5.1 332.6,10.1 338.8,10.5 343.8,13.1 351.3,10.1 354.1,11.7 358.2,7.2 365.2,5.9 370.3,8.5 371.8,12.0 376.5,12.7 378.0,18.0 382.4,24.8 387.9,28.6 399.5,24.7 409.6,24.4 418.0,20.2 422.7,21.7 421.7,26.3 424.6,27.1 425.2,32.6 428.5,37.7 437.0,37.7 442.0,44.3 445.4,52.3 454.9,50.4 458.7,52.9 462.3,57.3 462.8,59.2 460.8,64.1 463.9,67.3Z")
+MT_FOLYO = ("M87.5,62.1 87.9,62.5M89.6,63.9 97.3,73.7M100.3,74.8 103.4,79.0M108.0,80.1 110.5,83.1M186.3,79.3 193.5,79.6 195.5,81.7 201.4,79.1 204.7,79.4 207.7,81.7 209.2,88.4 208.0,96.6 204.1,108.0 204.8,114.2 203.6,119.4 197.2,126.3 192.4,143.0 193.4,153.0 198.3,158.7 197.3,161.5 198.2,170.3 195.7,174.3 195.4,178.5 199.4,184.4 200.6,191.1 197.2,196.4 190.8,200.5 195.0,212.1 193.1,224.2 194.5,228.9 194.7,242.5 193.9,244.7 191.8,243.7 180.1,257.5 179.5,260.1 188.4,271.4M280.5,235.9 278.1,236.8 272.5,247.5M359.9,59.4 356.6,59.6 355.6,59.4 352.4,57.3 351.5,59.1 345.7,61.3 343.5,68.2 340.2,72.9 340.1,78.1 338.3,79.7M455.1,50.5 454.9,50.4M445.4,52.3 443.6,52.5 441.8,55.0 436.0,55.6 432.8,54.6 426.4,48.7 426.4,45.7 423.2,42.9 423.1,37.5 420.8,35.3 422.7,21.6M415.0,21.8 409.7,30.8 405.0,31.3 399.4,38.0 393.8,38.8 383.2,45.2 368.7,44.3 365.4,49.0 366.4,53.8 365.7,56.9 359.4,59.4M338.3,79.7 338.0,79.9 338.4,79.2 338.3,79.7M338.3,79.7 338.6,84.0 334.9,84.7 332.4,90.1 329.0,93.6 321.0,94.8 319.3,97.7 316.6,99.2 317.0,100.4 315.2,104.2 303.2,112.3 301.3,116.1 294.4,120.0 293.9,121.8 297.9,123.7 298.4,129.2 299.8,130.3 299.0,135.2 294.7,136.5 292.3,134.7 287.4,141.4 279.8,147.4 279.6,150.2 281.5,151.1 281.7,158.1 285.8,156.8 287.7,158.7 283.7,159.6 276.0,165.8 276.0,167.4 278.8,168.9 275.8,173.1 272.4,174.0 270.9,176.6 272.3,183.0 274.4,186.3 277.5,188.1 277.5,190.3 281.2,190.8 282.6,194.0 277.9,205.0 280.5,212.8 281.7,213.5 281.2,221.0 284.0,233.0 280.5,235.9")
+MT_TO = ("M125.7,174.4 122.0,177.2 102.8,185.5 96.8,190.3 93.8,190.6 85.6,189.5 83.2,190.3 82.1,190.2 81.4,188.8 82.4,185.2 85.1,185.2 88.0,186.2 89.3,185.8 90.8,183.2 93.3,182.0 95.8,182.2 98.2,183.4 103.6,179.7 108.0,178.7 110.9,175.0 120.3,171.4 121.5,170.0 125.2,172.4 125.8,171.3 125.4,170.0 123.3,168.3 123.3,167.6 132.2,162.1 135.7,156.0 140.1,157.3 143.9,160.6 144.0,161.8 140.6,167.6 137.8,169.3 128.3,172.6 127.0,172.4 125.7,174.4Z")
 # csapadékradar: a HungaroMet kompozit radarképei (ötpercenként, PNG); az oszlopmaximum („refl2D”, CMax) változat
 RADAR_MAPPA = "https://odp.met.hu/weather/radar/composite/"
 RADAR_TIPUS = "refl2D"
@@ -1276,8 +1283,11 @@ def meres_lista(meresek):
         utotag = rovid[0] if rovid else allomas_utotag(a["nev"], nev)
         if a.get("mag") and a["mag"] >= MERES_HEGYI_M:   # hegyi állomás: a magasság is
             utotag = (utotag + " · " if utotag else "") + f'{round(a["mag"])} m'
+        # a térképes nézethez: az állomás pontos helye, magassága és teljes neve
+        terk = (f' data-lat="{a["lat"]}" data-lon="{a["lon"]}"' if a.get("lat") is not None and a.get("lon") is not None else "") \
+            + (f' data-mag="{round(a["mag"])}"' if a.get("mag") is not None else "") + f' data-allomas="{e(a["nev"])}"'
         sorok.append(
-            f'<li data-ido="{a["ido"].isoformat()}"><span class="meres-nev">{e(nev)}'
+            f'<li data-ido="{a["ido"].isoformat()}"{terk}><span class="meres-nev">{e(nev)}'
             f'<small>{e(utotag)}<i class="mi">{" · " if utotag else ""}{bp(a["ido"]):%H:%M}</i></small></span>'
             f'<span title="{e(leiras)}">{hm_ikon(kod, 28, a.get("lat") is not None and nap_magassag(a["lat"], a["lon"], a["ido"]) < -0.833)}</span>'
             f'<span class="meres-fok">{round(a["t"])}°</span>'
@@ -1295,11 +1305,18 @@ def meres_lista(meresek):
     hasabok = "".join(
         f'<div class="meres-hasab"><h4>{cim}</h4><ul class="meres-lista">{"".join(x for _, x in sorted(r))}</ul></div>'
         for cim, r in zip(("Nyugat", "Közép", "Kelet"), regiok) if r)
-    return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small></h3>'
+    terkep = (f'<div class="meres-terkep"><svg class="mt-svg" viewBox="{MT_NEZET}" role="img" '
+              f'aria-label="Magyarország térképe az állomások helyével"><path class="mt-orszag" d="{MT_ORSZAG}"/>'
+              f'<path class="mt-folyo" d="{MT_FOLYO}"/><path class="mt-to" d="{MT_TO}"/><g class="mt-pontok"></g></svg>'
+              f'<div class="mt-buborek" aria-hidden="true"></div></div>'
+              f'<script>' + MERES_TERKEP_JS.replace("__VETITES__", json.dumps(MT_VETITES)) + '</script>')
+    return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small>'
+            f'<span class="meres-valto" role="group" aria-label="Nézet"><button type="button" data-m="tabla" aria-pressed="true">Táblázat</button>'
+            f'<button type="button" data-m="terkep" aria-pressed="false">Térkép</button></span></h3>'
             f'<button class="meres-nyito" type="button" aria-expanded="false" '
             f'onclick="var k=this.parentNode;k.classList.toggle(\'nyitva\');this.setAttribute(\'aria-expanded\',k.classList.contains(\'nyitva\'))">'
             f'{len(sorok)} állomás mért adatai</button>'
-            f'<div class="meres-hasabok">{hasabok}</div>'
+            f'<div class="meres-hasabok">{hasabok}</div>{terkep}'
             f'<p class="meres-forras">Forrás: <a href="https://odp.met.hu/" target="_blank" rel="noopener">'
             f'HungaroMet Nonprofit Zrt.</a>, automata állomások</p></div>')
 
@@ -1391,6 +1408,43 @@ def radar_kartya(radar):
 
 # A radar: az építéskor ismert legutóbbi képek után a böngésző maga is megpróbálja a frissebbeket (ötpercenként),
 # így a kép akkor is friss, ha az oldal negyedóránként épül. Lejátszáskor az utolsó óra képei pörögnek.
+# a mérések térképes nézete (csak asztali gépen): a pontokat a táblázat soraiból rakja ki, ráhúzásra buborék
+MERES_TERKEP_JS = r"""
+(function(){
+const V=__VETITES__, k=document.currentScript.closest('.ido-meres'); if(!k) return;
+const t=k.querySelector('.meres-terkep'), g=t.querySelector('.mt-pontok'), bub=t.querySelector('.mt-buborek'), svg=t.querySelector('svg');
+const valto=k.querySelector('.meres-valto'), NS='http://www.w3.org/2000/svg';
+const SK=[[-15,'#4338ca'],[-8,'#2563eb'],[-2,'#0284c7'],[3,'#0891b2'],[9,'#16a34a'],[15,'#65a30d'],[20,'#ca8a04'],[25,'#ea580c'],[30,'#dc2626']];
+function szin(f){let c=SK[0][1]; for(const [h,s] of SK){ if(f>=h-2.5) c=s; } return c;}
+k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
+  const x=(parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], y=(V[1]-parseFloat(li.dataset.lat))*V[2];
+  const nev=li.querySelector('.meres-nev').firstChild.textContent.trim();
+  const fokT=li.querySelector('.meres-fok').textContent.trim(), fok=parseFloat(fokT);
+  const ik=li.querySelector('.meres-fok').previousElementSibling, eg=ik.getAttribute('title')||'';
+  const r=li.querySelector('.meres-reszlet').textContent, mag=li.dataset.mag;
+  const ido=new Date(li.dataset.ido).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+  const p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-pont');
+  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="10"/><circle class="k" cx="${x}" cy="${y}" r="3.6" fill="${isNaN(fok)?'#94a3b8':szin(fok)}"/>`+
+    `<text x="${x+6}" y="${y+3.8}">${fokT}</text>`;
+  const mutat=()=>{
+    const nevek=li.dataset.allomas&&li.dataset.allomas!==nev?`<small>${li.dataset.allomas}</small>`:'';
+    bub.innerHTML=`<b>${nev}${nevek}</b><div class="sor">${ik.innerHTML}<span class="fok">${fokT}</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
+      (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`;
+    const b=svg.getBoundingClientRect(), tb=t.getBoundingClientRect(), vb=svg.viewBox.baseVal, sc=b.width/vb.width;
+    bub.style.left=(b.left-tb.left+(x-vb.x)*sc)+'px'; bub.style.top=(b.top-tb.top+(y-vb.y)*sc)+'px';
+    bub.classList.add('lat'); p.classList.add('aktiv');};
+  p.addEventListener('mouseenter',mutat);
+  p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
+  g.appendChild(p);
+});
+function allit(m){k.classList.toggle('terkepes',m==='terkep');
+  valto.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));}
+valto.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; allit(b.dataset.m);
+  try{localStorage.setItem('hp_meres_nezet',b.dataset.m)}catch(_){}});
+let m='tabla'; try{m=localStorage.getItem('hp_meres_nezet')||'tabla'}catch(_){} allit(m);
+})();
+"""
+
 RADAR_JS = r"""
 (function(){
   var R = __RADAR__, k = document.getElementById('radar'); if (!k) return;
@@ -2980,6 +3034,34 @@ summary:hover{color:var(--tinta)}
 .meres-reszlet:empty{display:none}
 .ido-ikon-ures{display:inline-block}
 .meres-forras{font-size:.72rem;color:var(--halvany);margin:.6rem 0 0}.meres-forras a{text-decoration:underline}
+/* térképes nézet (csak asztali gépen): kapcsoló a fejlécben, stilizált országtérkép, ráhúzásra buborék */
+.meres-valto{float:right;display:none;border:1px solid var(--vonal);border-radius:6px;overflow:hidden;margin-top:-.1rem}
+.meres-valto button{all:unset;cursor:pointer;font:600 .72rem/1 system-ui,sans-serif;padding:.32rem .6rem;color:var(--halvany)}
+.meres-valto button:hover{color:var(--tinta)}
+.meres-valto button[aria-pressed=true]{background:var(--r);color:#fff}
+.meres-terkep{display:none;position:relative;margin-top:.4rem}
+.mt-svg{display:block;width:100%;max-width:34rem;height:auto;margin:0 auto;overflow:visible}
+.mt-orszag{fill:color-mix(in srgb,var(--r) 7%,var(--felulet));stroke:color-mix(in srgb,var(--r) 45%,var(--felulet));stroke-width:1.1;stroke-linejoin:round}
+.mt-to{fill:color-mix(in srgb,var(--r) 32%,var(--felulet))}
+.mt-folyo{fill:none;stroke:color-mix(in srgb,var(--r) 28%,var(--felulet));stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.mt-pont{cursor:default}
+.mt-pont circle.c{fill:transparent}
+.mt-pont circle.k{stroke:var(--felulet);stroke-width:1.3}
+.mt-pont.aktiv circle.k{stroke:var(--tinta)}
+.mt-pont text{font:750 11.5px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:3px;stroke-linejoin:round}
+.mt-buborek{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--vonal);border-radius:8px;
+  box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
+  transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
+.mt-buborek.lat{opacity:1}
+.mt-buborek b{display:block;font-size:.88rem}.mt-buborek b small{display:block;font-weight:400;color:var(--halvany);font-size:.7rem}
+.mt-buborek .sor{display:flex;align-items:center;gap:.45rem;margin:.3rem 0 .2rem}
+.mt-buborek .fok{font:750 1.45rem/1 var(--cimbetu);letter-spacing:-.02em}
+.mt-buborek .eg{color:var(--halvany)}
+.mt-buborek .r{color:var(--halvany);font-size:.72rem}
+@media (prefers-color-scheme:dark){:root:not([data-tema=vilagos]) .mt-buborek{background:#1e2533;box-shadow:0 6px 18px rgba(0,0,0,.5)}}
+:root[data-tema=sotet] .mt-buborek{background:#1e2533;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+@media (min-width:1000px){.meres-valto{display:inline-flex}
+  .ido-meres.terkepes .meres-hasabok{display:none}.ido-meres.terkepes .meres-terkep{display:block}}
 /* a hasábok száma a panel tényleges szélességéhez igazodik (nem az ablakéhoz): így a nagyított nézetű
    tableten is három hasáb marad, amíg elfér; az állomásnév kiegészítése szükség esetén „…”-ra rövidül */
 .ido-meres{container-type:inline-size}
