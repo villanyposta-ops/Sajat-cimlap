@@ -1424,8 +1424,8 @@ k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
   const r=li.querySelector('.meres-reszlet').textContent, mag=li.dataset.mag;
   const ido=new Date(li.dataset.ido).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
   const p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-pont');
-  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="10"/><circle class="k" cx="${x}" cy="${y}" r="3.6" fill="${isNaN(fok)?'#94a3b8':szin(fok)}"/>`+
-    `<text x="${x+6}" y="${y+3.8}">${fokT}</text>`;
+  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="8"/><circle class="k" cx="${x}" cy="${y}" r="2.8" fill="${isNaN(fok)?'#94a3b8':szin(fok)}"/>`+
+    `<text x="${x+4.8}" y="${y+3}">${fokT}</text>`;
   const mutat=()=>{
     const nevek=li.dataset.allomas&&li.dataset.allomas!==nev?`<small>${li.dataset.allomas}</small>`:'';
     bub.innerHTML=`<b>${nev}${nevek}</b><div class="sor">${ik.innerHTML}<span class="fok">${fokT}</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
@@ -3040,15 +3040,15 @@ summary:hover{color:var(--tinta)}
 .meres-valto button:hover{color:var(--tinta)}
 .meres-valto button[aria-pressed=true]{background:var(--r);color:#fff}
 .meres-terkep{display:none;position:relative;margin-top:.4rem}
-.mt-svg{display:block;width:100%;max-width:34rem;height:auto;margin:0 auto;overflow:visible}
-.mt-orszag{fill:color-mix(in srgb,var(--r) 7%,var(--felulet));stroke:color-mix(in srgb,var(--r) 45%,var(--felulet));stroke-width:1.1;stroke-linejoin:round}
+.mt-svg{display:block;width:100%;max-width:47rem;height:auto;margin:0 auto;overflow:visible}
+.mt-orszag{fill:color-mix(in srgb,var(--r) 7%,var(--felulet));stroke:color-mix(in srgb,var(--r) 45%,var(--felulet));stroke-width:.85;stroke-linejoin:round}
 .mt-to{fill:color-mix(in srgb,var(--r) 32%,var(--felulet))}
-.mt-folyo{fill:none;stroke:color-mix(in srgb,var(--r) 28%,var(--felulet));stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.mt-folyo{fill:none;stroke:color-mix(in srgb,var(--r) 28%,var(--felulet));stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
 .mt-pont{cursor:default}
 .mt-pont circle.c{fill:transparent}
-.mt-pont circle.k{stroke:var(--felulet);stroke-width:1.3}
+.mt-pont circle.k{stroke:var(--felulet);stroke-width:1}
 .mt-pont.aktiv circle.k{stroke:var(--tinta)}
-.mt-pont text{font:750 11.5px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:3px;stroke-linejoin:round}
+.mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
 .mt-buborek{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--vonal);border-radius:8px;
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
