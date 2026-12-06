@@ -2905,6 +2905,9 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
+/* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe is groteszk főcím – egy fokkal visszafogottabban a Top nyitóhírénél */
+:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:750;
+  font-stretch:100%;letter-spacing:-.012em}
 /* a Top nyitóhíre: kövér groteszk főcím a talpas címek fölött (mint a régi lapok főcíme) */
 .elso .nyito h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:800;font-stretch:100%;letter-spacing:-.015em}
 .vegyes-lista li a{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:600;font-stretch:100%;font-size:1rem;line-height:1.3}
@@ -3483,6 +3486,11 @@ FEJ_JS = r"""(function(){
       lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
       document.head.appendChild(lk2);
     }
+    // a rovatok kiemelt címének 750-es vastagságához a Libre Franklin változó betűként, külön hivatkozással
+    // (ha ez nem töltődne be, a böngésző a 800-as változatot használja)
+    var lk3 = document.createElement('link'); lk3.rel = 'stylesheet';
+    lk3.href = 'https://fonts.googleapis.com/css2?family=' + lf + ':wght@400..800&display=swap';
+    document.head.appendChild(lk3);
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
   // böngészőikon és mobil címsor a fejléc színében
