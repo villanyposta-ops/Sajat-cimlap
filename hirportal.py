@@ -3217,6 +3217,7 @@ summary:hover{color:var(--tinta)}
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
 .lead{text-wrap:pretty}
 .hq{margin-left:-.4em}
+.idezet{font-style:italic}
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
   :root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:560;--cim-suly-nagy:610}
@@ -3308,13 +3309,17 @@ function csere(el){
 // (lap neve, idő, cím, bevezető, kép); a doboz mérete nem változik, a cím és a bevezető legfeljebb
 // annyi sort foglal, amennyit az eredeti
 const lathatoLapok=el=>{const a=JSON.parse(el.dataset.alt);const l=a.filter(x=>!rejtettForras.has(x.f));return l.length?l:a;};
-// kilógó nyitó idézőjel: ha a cím idézőjellel kezdődik (és előtte nincs lapnév), az idézőjel a margóra kerül
+// idézettel kezdődő cím: az idézet dőlt, a nyitó idézőjel a margóra lóg (ha előtte nincs lapnév);
+// a címlistában (lapnév a cím előtt) csak a dőlt idézet
 function kilogo(a){
-  const elotte=a.previousSibling;
-  if(a.previousElementSibling||(elotte&&elotte.nodeType===3&&elotte.textContent.trim())) return;
   const t=a.textContent; if(!/^[„“"»‘']/.test(t)) return;
-  const sp=document.createElement('span'); sp.className='hq'; sp.textContent=t[0];
-  a.textContent=t.slice(1); a.prepend(sp);
+  const m=t.match(/^(.)([^”"«’]*[”"«’])([^]*)$/);
+  const elotte=a.previousSibling;
+  const lehet=!(a.previousElementSibling||(elotte&&elotte.nodeType===3&&elotte.textContent.trim()));
+  const sp=document.createElement('span'); sp.className=lehet?'hq':''; sp.textContent=t[0];
+  a.textContent='';
+  if(m){const em=document.createElement('em'); em.className='idezet'; em.append(sp, m[2]); a.append(em, m[3]);}
+  else a.append(sp, t.slice(1));
 }
 document.querySelectorAll(':is(.elso,main) :is(h3,h4) > a').forEach(kilogo);
 function mutat(el,u){
@@ -3516,9 +3521,14 @@ FEJ_JS = r"""(function(){
     }
     // a rovatok kiemelt címének 750-es vastagságához a Libre Franklin változó betűként, külön hivatkozással
     // (ha ez nem töltődne be, a böngésző a 800-as változatot használja)
+    // (a dőlt idézetekhez és a kép nélküli kiemelt címekhez a dőlt változattal együtt)
     var lk3 = document.createElement('link'); lk3.rel = 'stylesheet';
-    lk3.href = 'https://fonts.googleapis.com/css2?family=' + lf + ':wght@400..800&display=swap';
+    lk3.href = 'https://fonts.googleapis.com/css2?family=' + lf + ':ital,wght@0,400..800;1,400..800&display=swap';
     document.head.appendChild(lk3);
+    // a Roboto Serif dőlt változata csak a használt szélességben és vastagságban (dőlt idézetek, kép nélküli kiemelt)
+    var lk4 = document.createElement('link'); lk4.rel = 'stylesheet';
+    lk4.href = 'https://fonts.googleapis.com/css2?family=' + rs + ':ital,opsz,wdth,wght@1,8..144,70,500..700&display=swap';
+    document.head.appendChild(lk4);
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
   // böngészőikon és mobil címsor a fejléc színében
