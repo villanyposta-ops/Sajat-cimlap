@@ -2896,6 +2896,11 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 /* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
+/* a komoly rovatok (Belföld, Külföld, Helyi, Háttér, Gazdaság) stílustól függetlenül a Népszava stílus kövér,
+   keskenyített talpas betűjével (Roboto Serif) – ez az oldal állandó fő betűje; a fejléchez illő betű csak a Top-ban vált */
+:is(#belfold,#kulfold,#helyi,#hatter,#gazdasag){--cimbetu:"Roboto Serif",Georgia,"Times New Roman",serif;--cim-suly:700;
+  --cim-suly-nagy:750;--cim-ter:-.005em;--cim-nyujt:70%;--listabetu:"Roboto Serif",Georgia,"Times New Roman",serif;
+  --lista-nyujt:85%;--lista-suly:400}
 /* a Kultúra és a Tudomány és tech címei stílustól függetlenül a Nemzeti stílus klasszikus talpas betűjével (Merriweather) */
 :is(#kultura,#tech) :is(.doboz h3,.halom h4){font-family:"Merriweather",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.005em;line-height:1.26}
 :is(#kultura,#tech) .doboz.kiemelt h3{font-weight:900}
@@ -3461,11 +3466,18 @@ FEJ_JS = r"""(function(){
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
     // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös címbetűje: a Hírlap Libre Franklinje
     // + a Kultúra és a Tudomány és tech klasszikus címbetűje: a Nemzeti Merriweatherje
-    var lf = 'Libre+Franklin', mw = 'Merriweather', fu = bt.url, lu = bt.lista_url || '';
+    // + a komoly rovatok állandó betűje: a Népszava Roboto Serifje (a használt szélesség- és vastagságtartományban)
+    var lf = 'Libre+Franklin', mw = 'Merriweather', rs = 'Roboto+Serif', fu = bt.url, lu = bt.lista_url || '';
     if (fu.indexOf(lf) === 0) fu = lf + ':wght@400;500;600;700;800';
     lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700')
-      + (fu.indexOf(mw) === 0 ? '' : '&family=' + mw + ':wght@700;900') + '&display=swap';
+      + (fu.indexOf(mw) === 0 ? '' : '&family=' + mw + ':wght@700;900')
+      + '&display=swap';
     document.head.appendChild(lk);
+    if (fu.indexOf(rs) !== 0) {   // külön hivatkozással, ugyanazzal a betűkészlettel, amit a Népszava stílus is tölt
+      var lk2 = document.createElement('link'); lk2.rel = 'stylesheet';
+      lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
+      document.head.appendChild(lk2);
+    }
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
   // böngészőikon és mobil címsor a fejléc színében
