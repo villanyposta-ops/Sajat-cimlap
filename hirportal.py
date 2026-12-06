@@ -2898,8 +2898,8 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
 /* a komoly rovatok (Belföld, Külföld, Helyi, Háttér, Gazdaság) stílustól függetlenül a Népszava stílus kövér,
    keskenyített talpas betűjével (Roboto Serif) – ez az oldal állandó fő betűje; a fejléchez illő betű csak a Top-ban vált */
-:is(#belfold,#kulfold,#helyi,#hatter,#gazdasag){--cimbetu:"Roboto Serif",Georgia,"Times New Roman",serif;--cim-suly:700;
-  --cim-suly-nagy:750;--cim-ter:-.005em;--cim-nyujt:70%;--listabetu:"Roboto Serif",Georgia,"Times New Roman",serif;
+:is(#belfold,#kulfold,#helyi,#hatter,#gazdasag){--cimbetu:"Roboto Serif",Georgia,"Times New Roman",serif;--cim-suly:600;
+  --cim-suly-nagy:650;--cim-ter:-.005em;--cim-nyujt:70%;--listabetu:"Roboto Serif",Georgia,"Times New Roman",serif;
   --lista-nyujt:85%;--lista-suly:400}
 /* a Kultúra és a Tudomány és tech címei stílustól függetlenül a Nemzeti stílus klasszikus talpas betűjével (Merriweather) */
 :is(#kultura,#tech) :is(.doboz h3,.halom h4){font-family:"Merriweather",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.005em;line-height:1.26}
