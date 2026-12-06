@@ -3200,6 +3200,10 @@ summary:hover{color:var(--tinta)}
 .hasabos .hb-sor .fs-ido{font-size:.76rem;color:var(--halvany);margin-left:.3rem;white-space:nowrap}
 .hasabos .hb-sor .lefed{margin-top:.4rem}
 .hasabos .hb-tobb{display:none}
+/* a kis listák (További hírek, „N cikk” listák, élő sorozatok, időjárás-hírek) stílustól és rovattól függetlenül
+   a szövegbetűvel (a rendszer saját, kis méretre tervezett betűje: Segoe UI, San Francisco, Roboto) */
+.lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-stretch:100%;font-weight:400;letter-spacing:0}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
 
 @media (max-width:1000px){
