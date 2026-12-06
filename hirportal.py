@@ -2896,6 +2896,9 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 /* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
+/* a Kultúra és a Tudomány és tech címei stílustól függetlenül a Nemzeti stílus klasszikus talpas betűjével (Merriweather) */
+:is(#kultura,#tech) :is(.doboz h3,.halom h4){font-family:"Merriweather",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.005em;line-height:1.26}
+:is(#kultura,#tech) .doboz.kiemelt h3{font-weight:900}
 .vegyes-lista li a{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:600;font-stretch:100%;font-size:1rem;line-height:1.3}
 .rovat.laza .doboz:not(.kiemelt) h3{font-size:1.2rem}
 .rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.2rem}
@@ -3457,9 +3460,11 @@ FEJ_JS = r"""(function(){
       gy.setProperty('--lista-nyujt', bt.lista_nyujt || '100%'); gy.setProperty('--lista-suly', bt.lista_suly || 400); }
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
     // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös címbetűje: a Hírlap Libre Franklinje
-    var lf = 'Libre+Franklin', fu = bt.url, lu = bt.lista_url || '';
+    // + a Kultúra és a Tudomány és tech klasszikus címbetűje: a Nemzeti Merriweatherje
+    var lf = 'Libre+Franklin', mw = 'Merriweather', fu = bt.url, lu = bt.lista_url || '';
     if (fu.indexOf(lf) === 0) fu = lf + ':wght@400;500;600;700;800';
-    lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700') + '&display=swap';
+    lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700')
+      + (fu.indexOf(mw) === 0 ? '' : '&family=' + mw + ':wght@700;900') + '&display=swap';
     document.head.appendChild(lk);
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
