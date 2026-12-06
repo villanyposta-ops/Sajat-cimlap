@@ -56,7 +56,7 @@ CIMBETUK = {
                 "tartalek": "Georgia,'Times New Roman',serif",
                 "lista": "Source Serif 4", "lista_url": "Source+Serif+4:opsz,wght@8..60,400..700",
                 "lista_tartalek": "Georgia,'Times New Roman',serif"},
-    "nepszava": {"csalad": "Roboto Serif", "url": "Roboto+Serif:opsz,wdth,wght@8..144,50..150,100..900", "suly": 700, "nagy": 750,
+    "nepszava": {"csalad": "Roboto Serif", "url": "Roboto+Serif:opsz,wdth,wght@8..144,50..150,100..900", "suly": 600, "nagy": 650,
                  "ter": "-.005em", "nyujt": "70%", "tartalek": "Georgia,'Times New Roman',serif",
                  "lista": "Roboto Serif", "lista_nyujt": "85%",   # ugyanaz a család, kis méretre hangolt szélességgel
                  "lista_tartalek": "Georgia,'Times New Roman',serif"},
