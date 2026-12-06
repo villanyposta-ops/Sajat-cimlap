@@ -2576,6 +2576,8 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .csuk{all:unset;cursor:pointer;font:var(--cim-suly-nagy,750) 1.25rem/1 var(--cimbetu);font-stretch:var(--cim-nyujt,100%);color:#fff;background:var(--r);padding:.42rem .9rem .48rem;border-radius:5px;letter-spacing:-.01em}
 .csuk::after{content:"";display:inline-block;width:.42rem;height:.42rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.2rem) rotate(45deg);margin-left:.6rem;opacity:.8}
 .rovat.csukva .csuk::after{transform:translateY(-.05rem) rotate(-45deg)}
+/* rovatfej: ritkított nagybetűs felirat, mint a nyomtatott lapok rovatfeje – így elválik a hírcímektől */
+.rovatfej .csuk{text-transform:uppercase;letter-spacing:.07em;font-size:1.02rem;padding:.5rem .95rem .52rem}
 .rovat.csukva .tartalom{display:none}
 .db{font-size:.8rem;color:var(--halvany);order:4}
 .racs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;grid-auto-flow:row dense}
