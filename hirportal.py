@@ -3218,6 +3218,8 @@ summary:hover{color:var(--tinta)}
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
 .lead{text-wrap:pretty}
 .hq{margin-left:-.4em}
+/* a levágott (sorkorlátos) címeknél is látsszon a kilógó idézőjel: a cím doboza ennyivel balra nyúlik, a szöveg helye marad */
+:is(h3,h4):has(.hq){margin-left:-.4em;padding-left:.4em}
 .idezet{font-style:italic}
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
