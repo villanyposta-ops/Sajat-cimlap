@@ -2896,14 +2896,17 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 /* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
-/* a komoly rovatok (Belföld, Külföld, Helyi, Háttér, Gazdaság) stílustól függetlenül a Népszava stílus kövér,
-   keskenyített talpas betűjével (Roboto Serif) – ez az oldal állandó fő betűje; a fejléchez illő betű csak a Top-ban vált */
-:is(#belfold,#kulfold,#helyi,#hatter,#gazdasag){--cimbetu:"Roboto Serif",Georgia,"Times New Roman",serif;--cim-suly:600;
+/* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
+   Gazdaság) a keskenyített talpas Roboto Serif, a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
+   Libre Franklin; a stílus játéka a fejlécre és a menüre marad */
+:is(.elso,main){--cimbetu:"Roboto Serif",Georgia,"Times New Roman",serif;--cim-suly:600;
   --cim-suly-nagy:650;--cim-ter:-.005em;--cim-nyujt:70%;--listabetu:"Roboto Serif",Georgia,"Times New Roman",serif;
   --lista-nyujt:85%;--lista-suly:400}
-/* a Kultúra és a Tudomány és tech címei stílustól függetlenül a Nemzeti stílus klasszikus talpas betűjével (Merriweather) */
-:is(#kultura,#tech) :is(.doboz h3,.halom h4){font-family:"Merriweather",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.005em;line-height:1.26}
-:is(#kultura,#tech) .doboz.kiemelt h3{font-weight:900}
+main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
+  --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
+  --lista-nyujt:100%;--lista-suly:400}
+/* a Top nyitóhíre: kövér groteszk főcím a talpas címek fölött (mint a régi lapok főcíme) */
+.elso .nyito h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:800;font-stretch:100%;letter-spacing:-.015em}
 .vegyes-lista li a{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:600;font-stretch:100%;font-size:1rem;line-height:1.3}
 .rovat.laza .doboz:not(.kiemelt) h3{font-size:1.2rem}
 .rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.2rem}
@@ -3469,12 +3472,10 @@ FEJ_JS = r"""(function(){
       gy.setProperty('--lista-nyujt', bt.lista_nyujt || '100%'); gy.setProperty('--lista-suly', bt.lista_suly || 400); }
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
     // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös címbetűje: a Hírlap Libre Franklinje
-    // + a Kultúra és a Tudomány és tech klasszikus címbetűje: a Nemzeti Merriweatherje
     // + a komoly rovatok állandó betűje: a Népszava Roboto Serifje (a használt szélesség- és vastagságtartományban)
-    var lf = 'Libre+Franklin', mw = 'Merriweather', rs = 'Roboto+Serif', fu = bt.url, lu = bt.lista_url || '';
+    var lf = 'Libre+Franklin', rs = 'Roboto+Serif', fu = bt.url, lu = bt.lista_url || '';
     if (fu.indexOf(lf) === 0) fu = lf + ':wght@400;500;600;700;800';
-    lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700')
-      + (fu.indexOf(mw) === 0 ? '' : '&family=' + mw + ':wght@700;900')
+    lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@600;700;800')
       + '&display=swap';
     document.head.appendChild(lk);
     if (fu.indexOf(rs) !== 0) {   // külön hivatkozással, ugyanazzal a betűkészlettel, amit a Népszava stílus is tölt
