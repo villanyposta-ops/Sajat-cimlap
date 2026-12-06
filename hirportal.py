@@ -2610,7 +2610,7 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .rovat.ujsag:not(.laza) .doboz.tobblap::before{top:0;left:0;right:0;border-radius:0}
 /* „vezércikk”: kép nélküli kiemelt kártya nagy, dőlt címmel */
 .doboz.vezer .kiemelt-kep{display:none}
-.doboz.vezer h3{font-size:1.75rem;line-height:1.15;font-style:italic;letter-spacing:-.02em}
+.doboz.vezer h3{font-size:1.75rem;line-height:1.15;letter-spacing:-.02em}
 .doboz.vezer .lead{-webkit-line-clamp:7;font-size:1.02rem;border-top:1px solid var(--r);padding-top:.6rem;margin-top:.5rem}
 .doboz.vezer.szines .lead{border-top-color:rgb(255 255 255/.5)}
 /* „lapköteg”: sokat megírt sztori mögött eltolt lapok */
