@@ -2893,7 +2893,8 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 /* lazább második fél (Kultúra, Tech, Életmód): az újságos rács marad, a lapnév előtt rovatszínű négyzet,
    keskeny címbetű; az összevont hírek képes dobozok, a cím a képre írva */
 .rovat.laza .doboz.kiemelt{border-radius:6px;border-bottom:0}
-.rovat.laza .doboz:not(.kiemelt) .meta .forras::before,.rovat.laza .halom .forras::before{content:"";display:inline-block;width:.55rem;height:.55rem;
+.rovat.laza .doboz:not(.kiemelt) .meta .forras::before,.rovat.laza .halom .forras::before,
+:is(#belfold,#kulfold,#helyi,#hatter,#gazdasag) :is(.doboz:not(.kiemelt) .meta,.halom) .forras::before{content:"";display:inline-block;width:.55rem;height:.55rem;
   border-radius:2px;background:var(--r);margin-right:.4rem;vertical-align:.05rem}
 /* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
