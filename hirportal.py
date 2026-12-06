@@ -3210,6 +3210,23 @@ summary:hover{color:var(--tinta)}
    a szövegbetűvel (a rendszer saját, kis méretre tervezett betűje: Segoe UI, San Francisco, Roboto) */
 .lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-stretch:100%;font-weight:400;letter-spacing:0}
+/* tipográfiai finomítások: kiegyensúlyozott sortörés a címekben, árva szó nélküli bevezetők, kilógó nyitó
+   idézőjel, egyforma szélességű számjegyek, sötét módban egy árnyalattal vékonyabb címek */
+:is(.elso,main) :is(h3,h4){text-wrap:balance}
+.lead{text-wrap:pretty}
+.hq{margin-left:-.4em}
+:is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:560;--cim-suly-nagy:610}
+  :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
+  :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
+  :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:710}
+  :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}}
+:root[data-tema=sotet] :is(.elso,main){--cim-suly:560;--cim-suly-nagy:610}
+:root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
+:root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
+:root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:710}
+:root[data-tema=sotet] .elso .nyito h3{font-weight:760}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
 
 @media (max-width:1000px){
@@ -3289,6 +3306,15 @@ function csere(el){
 // (lap neve, idő, cím, bevezető, kép); a doboz mérete nem változik, a cím és a bevezető legfeljebb
 // annyi sort foglal, amennyit az eredeti
 const lathatoLapok=el=>{const a=JSON.parse(el.dataset.alt);const l=a.filter(x=>!rejtettForras.has(x.f));return l.length?l:a;};
+// kilógó nyitó idézőjel: ha a cím idézőjellel kezdődik (és előtte nincs lapnév), az idézőjel a margóra kerül
+function kilogo(a){
+  const elotte=a.previousSibling;
+  if(a.previousElementSibling||(elotte&&elotte.nodeType===3&&elotte.textContent.trim())) return;
+  const t=a.textContent; if(!/^[„“"»‘']/.test(t)) return;
+  const sp=document.createElement('span'); sp.className='hq'; sp.textContent=t[0];
+  a.textContent=t.slice(1); a.prepend(sp);
+}
+document.querySelectorAll(':is(.elso,main) :is(h3,h4) > a').forEach(kilogo);
 function mutat(el,u){
   if(!el.dataset.rogzitve && !el.closest('.top-szel')){
     // a dobozt magát nem rögzítjük (az a rácsban a szomszédait is átméretezhetné), csak a belső részeit:
@@ -3303,7 +3329,7 @@ function mutat(el,u){
   }
   const fs=el.querySelector('.meta .forras, h4 > .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
   const t=el.querySelector('.meta time, h4 > time'); if(t) t.textContent=u.t;
-  const h=el.querySelector('h3 a, h4 > a'); if(h){h.textContent=u.c;h.href=u.l;}
+  const h=el.querySelector('h3 a, h4 > a'); if(h){h.textContent=u.c;h.href=u.l;kilogo(h);}
   const ld=el.querySelector('.lead'); if(ld) ld.textContent=u.d||'';
   // kép nélküli cikknél a kép helyén a rovat színe és diszkréten a lap aktuális fejléce
   const img=el.querySelector('.kep img, .belyeg img, .kiemelt-kep img');
