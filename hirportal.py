@@ -180,6 +180,7 @@ MERES_ALLOMASOK = [
 ]
 # stilizált Magyarország-térkép a mérések térképes nézetéhez (Natural Earth, közkincs; egyszerűsítve).
 # Vetítés: x = (hossz − 16.05) · cos 47,2° · 100, y = (48.62 − szél) · 100
+MERES_TOBBI_PERC = 40   # a térkép kis pontjai: csak az ennél nem régebbi mérések (a legfrissebbhez képest)
 MT_VETITES = (16.05, 48.62, 100, 0.679441)
 MT_NEZET = "-5 -3 477 299"
 MT_ORSZAG = ("M463.9,67.3 461.1,71.8 456.1,74.5 455.3,79.2 452.1,80.3 447.6,84.8 442.5,86.3 435.1,83.3 433.1,83.7 431.2,88.4 422.8,89.6 418.4,94.6 415.3,103.4 411.0,104.9 404.8,110.3 403.5,112.7 404.4,122.6 403.0,125.4 398.8,127.0 394.9,132.3 392.3,140.5 392.0,144.7 389.3,147.9 388.2,151.5 379.3,159.7 381.9,162.7 380.4,167.7 376.4,171.1 376.0,177.2 372.8,178.5 370.5,181.5 368.3,187.7 370.6,189.7 370.4,191.6 366.0,194.6 363.2,199.4 356.8,201.6 356.1,207.3 353.0,214.3 355.4,220.4 349.6,222.2 347.8,225.7 346.1,233.6 343.1,234.4 339.8,238.4 324.1,234.8 318.6,238.3 319.0,242.8 316.6,243.2 315.9,246.4 313.5,248.2 309.2,249.0 300.2,244.6 298.6,247.3 287.6,247.6 284.9,251.2 281.2,248.0 277.8,248.4 275.1,246.5 270.8,247.7 263.6,245.6 254.1,249.1 245.9,244.7 237.8,245.6 233.6,248.6 234.4,251.1 231.3,254.2 226.2,258.6 221.3,259.3 218.3,263.9 210.5,263.6 206.4,260.1 203.8,262.7 203.7,265.7 199.2,266.9 199.2,269.8 192.7,269.0 188.8,271.4 187.2,270.6 185.2,273.7 177.0,271.2 171.5,280.3 168.5,282.9 165.2,282.9 160.0,287.8 157.4,286.2 154.1,287.3 146.8,283.5 138.0,284.8 125.0,282.8 122.8,284.8 119.5,280.6 109.2,277.5 108.4,272.8 104.7,268.4 99.3,266.6 93.5,266.3 92.1,267.6 91.0,265.7 88.0,266.4 87.5,263.5 86.8,264.8 84.3,263.5 86.1,262.2 83.3,260.8 81.4,254.0 78.7,250.3 71.4,249.2 62.8,240.9 57.0,232.8 56.1,227.7 53.5,223.8 48.9,222.4 47.9,223.8 41.4,215.6 37.0,213.7 35.8,214.9 31.6,211.8 30.6,207.5 21.6,197.7 24.5,195.2 24.1,193.3 20.9,192.1 20.9,190.4 17.9,187.7 16.9,184.4 18.7,178.1 15.1,175.6 3.0,175.7 11.8,167.9 15.3,161.6 24.8,163.1 29.6,162.1 28.4,160.2 25.5,159.6 30.1,157.1 27.5,153.8 31.2,148.2 30.4,147.0 26.1,147.4 26.6,144.3 24.6,143.3 25.2,137.7 28.8,134.3 25.4,127.5 26.1,122.3 27.6,120.8 29.3,122.8 40.1,116.7 39.9,112.7 42.6,111.0 43.4,108.2 40.8,105.3 41.2,103.4 39.4,99.8 24.3,95.9 26.4,93.0 27.5,93.8 31.5,91.4 32.7,87.7 35.2,86.6 43.5,89.0 46.2,93.4 50.8,94.5 54.4,90.7 55.4,93.3 57.9,93.8 69.7,91.2 68.0,88.9 67.3,81.9 68.3,80.8 64.8,75.7 69.1,73.8 70.5,69.7 69.6,68.8 71.1,66.4 70.4,65.0 77.1,60.0 87.5,62.1 96.6,73.1 100.3,74.8 103.5,79.0 105.6,78.6 110.5,83.1 120.6,87.0 148.5,86.6 170.0,82.7 179.6,84.2 184.6,79.8 188.0,78.7 183.4,74.9 183.8,66.8 183.0,64.9 186.5,62.7 189.5,58.0 200.2,55.4 215.6,55.9 220.4,53.2 229.5,53.4 233.2,50.9 235.4,41.6 242.8,39.3 247.1,42.3 251.8,42.0 253.0,43.4 253.2,47.0 256.3,46.2 260.5,49.0 263.5,49.0 275.5,41.7 277.5,37.3 280.0,37.6 283.9,34.9 286.9,36.8 290.4,34.0 297.0,19.1 301.1,14.1 301.1,9.4 322.8,5.1 332.6,10.1 338.8,10.5 343.8,13.1 351.3,10.1 354.1,11.7 358.2,7.2 365.2,5.9 370.3,8.5 371.8,12.0 376.5,12.7 378.0,18.0 382.4,24.8 387.9,28.6 399.5,24.7 409.6,24.4 418.0,20.2 422.7,21.7 421.7,26.3 424.6,27.1 425.2,32.6 428.5,37.7 437.0,37.7 442.0,44.3 445.4,52.3 454.9,50.4 458.7,52.9 462.3,57.3 462.8,59.2 460.8,64.1 463.9,67.3Z")
@@ -1237,9 +1238,27 @@ def hm_ikon(kod, meret=32, ejjel=False):
             f'{IKONOK[nev]}</svg>')
 
 
+def meres_reszlet(a):
+    """Szél (iránnyal, erős lökéssel), páratartalom, az utolsó órai csapadék – szövegrészek listája."""
+    reszlet = []
+    if a.get("szel") is not None:
+        ir = a.get("irany")
+        irany = (["É", "ÉK", "K", "DK", "D", "DNy", "Ny", "ÉNy"][round(ir / 45) % 8] + "-i ") \
+            if ir is not None and a["szel"] >= 0.5 else ""
+        sz = f'{irany}szél {round(a["szel"] * 3.6)} km/h'
+        if a.get("lokes") and a["lokes"] * 3.6 >= 40:
+            sz += f', lökés {round(a["lokes"] * 3.6)}'
+        reszlet.append(sz)
+    if a.get("para") is not None:
+        reszlet.append(f'pára {round(a["para"])}%')
+    if a.get("csap1h"):
+        reszlet.append(f'{str(a["csap1h"]).replace(".", ",")} mm/óra')
+    return reszlet
+
+
 def meres_lista(meresek):
     """A „Most mért” kártya: soronként település, égkép, hőmérséklet, szél, csapadék."""
-    sorok, idok, helyek = [], [], []
+    sorok, idok, helyek, hasznalt = [], [], [], []
     listan = {sz for _, szam, *_ in MERES_ALLOMASOK for sz in (szam if isinstance(szam, list) else [szam])}
     for nev, szam, *rovid in sorted(MERES_ALLOMASOK, key=lambda x: ekezet_nelkul(x[0].lower())):
         # az állomás megadható számmal vagy névvel, vagy ezek listájával (az első jelentő számít; a tartalék
@@ -1266,19 +1285,8 @@ def meres_lista(meresek):
             continue
         idok.append(a["ido"])
         kod = a.get("kod") if a.get("kod_ido") and a["ido"] - a["kod_ido"] <= timedelta(hours=2) else None
-        reszlet = []
-        if a.get("szel") is not None:
-            ir = a.get("irany")
-            irany = (["É", "ÉK", "K", "DK", "D", "DNy", "Ny", "ÉNy"][round(ir / 45) % 8] + "-i ") \
-                if ir is not None and a["szel"] >= 0.5 else ""
-            sz = f'{irany}szél {round(a["szel"] * 3.6)} km/h'
-            if a.get("lokes") and a["lokes"] * 3.6 >= 40:
-                sz += f', lökés {round(a["lokes"] * 3.6)}'
-            reszlet.append(sz)
-        if a.get("para") is not None:
-            reszlet.append(f'pára {round(a["para"])}%')
-        if a.get("csap1h"):
-            reszlet.append(f'{str(a["csap1h"]).replace(".", ",")} mm/óra')
+        hasznalt.append(a)
+        reszlet = meres_reszlet(a)
         leiras = HM_KODOK.get(kod, ("", ""))[0]
         utotag = rovid[0] if rovid else allomas_utotag(a["nev"], nev)
         if a.get("mag") and a["mag"] >= MERES_HEGYI_M:   # hegyi állomás: a magasság is
@@ -1305,11 +1313,18 @@ def meres_lista(meresek):
     hasabok = "".join(
         f'<div class="meres-hasab"><h4>{cim}</h4><ul class="meres-lista">{"".join(x for _, x in sorted(r))}</ul></div>'
         for cim, r in zip(("Nyugat", "Közép", "Kelet"), regiok) if r)
+    # a térkép halvány kis pontjai: a hálózat többi, hőmérsékletet mérő állomása (a friss mérésűek)
+    tobbi = [[round(v["lat"], 4), round(v["lon"], 4), round(v["t"]), e(v["nev"].strip()),
+              round(v["mag"]) if v.get("mag") is not None else None, ", ".join(meres_reszlet(v)), f'{bp(v["ido"]):%H:%M}']
+             for v in meresek.values()
+             if not any(v is x for x in hasznalt) and v.get("lat") is not None and v.get("lon") is not None
+             and v.get("t") is not None and v["ido"] >= max(idok) - timedelta(minutes=MERES_TOBBI_PERC)]
     terkep = (f'<div class="meres-terkep"><svg class="mt-svg" viewBox="{MT_NEZET}" role="img" '
               f'aria-label="Magyarország térképe az állomások helyével"><path class="mt-orszag" d="{MT_ORSZAG}"/>'
               f'<path class="mt-folyo" d="{MT_FOLYO}"/><path class="mt-to" d="{MT_TO}"/><g class="mt-pontok"></g></svg>'
               f'<div class="mt-buborek" aria-hidden="true"></div></div>'
-              f'<script>' + MERES_TERKEP_JS.replace("__VETITES__", json.dumps(MT_VETITES)) + '</script>')
+              f'<script>' + MERES_TERKEP_JS.replace("__VETITES__", json.dumps(MT_VETITES))
+              .replace("__TOBBI__", json.dumps(tobbi, ensure_ascii=False).replace("</", "<\\/")) + '</script>')
     return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small>'
             f'<span class="meres-valto" role="group" aria-label="Nézet"><button type="button" data-m="tabla" aria-pressed="true">Táblázat</button>'
             f'<button type="button" data-m="terkep" aria-pressed="false">Térkép</button></span></h3>'
@@ -1416,6 +1431,19 @@ const t=k.querySelector('.meres-terkep'), g=t.querySelector('.mt-pontok'), bub=t
 const valto=k.querySelector('.meres-valto'), NS='http://www.w3.org/2000/svg';
 const SK=[[-15,'#4338ca'],[-8,'#2563eb'],[-2,'#0284c7'],[3,'#0891b2'],[9,'#16a34a'],[15,'#65a30d'],[20,'#ca8a04'],[25,'#ea580c'],[30,'#dc2626']];
 function szin(f){let c=SK[0][1]; for(const [h,s] of SK){ if(f>=h-2.5) c=s; } return c;}
+const TOBBI=__TOBBI__, gk=document.createElementNS(NS,'g'); gk.setAttribute('class','mt-kicsik'); g.before(gk);
+function buborek(x,y,html,p){bub.innerHTML=html;
+  const b=svg.getBoundingClientRect(), tb=t.getBoundingClientRect(), vb=svg.viewBox.baseVal, sc=b.width/vb.width;
+  bub.style.left=(b.left-tb.left+(x-vb.x)*sc)+'px'; bub.style.top=(b.top-tb.top+(y-vb.y)*sc)+'px';
+  bub.classList.add('lat'); p.classList.add('aktiv');}
+TOBBI.forEach(([la,lo,f,nev,mag,r,ido])=>{
+  const x=(lo-V[0])*V[3]*V[2], y=(V[1]-la)*V[2], p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi');
+  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5" fill="${szin(f)}"/>`;
+  p.addEventListener('mouseenter',()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${f}°</span></div>`+
+    (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p));
+  p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
+  gk.appendChild(p);
+});
 k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
   const x=(parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], y=(V[1]-parseFloat(li.dataset.lat))*V[2];
   const nev=li.querySelector('.meres-nev').firstChild.textContent.trim();
@@ -3048,6 +3076,9 @@ summary:hover{color:var(--tinta)}
 .mt-pont circle.c{fill:transparent}
 .mt-pont circle.k{stroke:var(--felulet);stroke-width:1}
 .mt-pont.aktiv circle.k{stroke:var(--tinta)}
+.mt-kicsi circle.c{fill:transparent}
+.mt-kicsi circle.k{opacity:.7}
+.mt-kicsi.aktiv circle.k{opacity:1;stroke:var(--tinta);stroke-width:.6}
 .mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
 .mt-buborek{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--vonal);border-radius:8px;
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
