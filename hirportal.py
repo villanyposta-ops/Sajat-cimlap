@@ -1486,7 +1486,7 @@ t.style.cssText=T0;
 if(MIND.length>1){
   const max=MIND.reduce((a,b)=>b.f>a.f?b:a), min=MIND.reduce((a,b)=>b.f<a.f?b:a);
   const gs=document.createElementNS(NS,'g'); gs.setAttribute('class','mt-szelsok');
-  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="5.5"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="5.5"/>`;
+  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="4.6"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="4.6"/>`;
   g.before(gs);
   const d=document.createElement('div'); d.className='mt-szelso';
   d.innerHTML=`<div><span class="j meleg">▲</span>Legmelegebb <b>${tized(max.f)}°</b> ${max.nev}</div>`+
@@ -3129,11 +3129,11 @@ summary:hover{color:var(--tinta)}
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
-.mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);pointer-events:none}
-.mt-szelso b{color:var(--tinta);font-variant-numeric:tabular-nums;margin:0 .15rem}
-.mt-szelso .j{display:inline-block;width:1em;font-size:.7rem}
+.mt-szelso{position:absolute;left:0;top:0;font-size:.66rem;line-height:1.4;color:var(--halvany);pointer-events:none}
+.mt-szelso b{font-weight:600;color:var(--halvany);font-variant-numeric:tabular-nums;margin:0 .12rem}
+.mt-szelso .j{display:inline-block;width:.95em;font-size:.55rem;vertical-align:.05em;opacity:.8}
 .mt-szelso .meleg{color:#dc2626}.mt-szelso .hideg{color:#2563eb}
-.mt-szelsok circle{fill:none;stroke-width:1.1}
+.mt-szelsok circle{fill:none;stroke-width:.7;opacity:.75}
 .mt-szelsok .meleg{stroke:#dc2626}.mt-szelsok .hideg{stroke:#2563eb}
 .mt-buborek b{display:block;font-size:.88rem}.mt-buborek b small{display:block;font-weight:400;color:var(--halvany);font-size:.7rem}
 .mt-buborek .sor{display:flex;align-items:center;gap:.45rem;margin:.3rem 0 .2rem}
