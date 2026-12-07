@@ -2948,7 +2948,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
 /* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe is groteszk főcím – egy fokkal visszafogottabban a Top nyitóhírénél */
-:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:750;
+:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.012em}
 /* a Top nyitóhíre: kövér groteszk főcím a talpas címek fölött (mint a régi lapok főcíme) */
 .elso .nyito h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:800;font-stretch:100%;letter-spacing:-.015em}
@@ -3277,12 +3277,12 @@ summary:hover{color:var(--tinta)}
   :root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:560;--cim-suly-nagy:610}
   :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
   :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
-  :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:710}
+  :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
   :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}}
 :root[data-tema=sotet] :is(.elso,main){--cim-suly:560;--cim-suly-nagy:610}
 :root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
-:root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:710}
+:root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root[data-tema=sotet] .elso .nyito h3{font-weight:760}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
 
@@ -3573,11 +3573,10 @@ FEJ_JS = r"""(function(){
       lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
       document.head.appendChild(lk2);
     }
-    // a rovatok kiemelt címének 750-es vastagságához a Libre Franklin változó betűként, külön hivatkozással
-    // (ha ez nem töltődne be, a böngésző a 800-as változatot használja)
-    // (a dőlt idézetekhez és a kép nélküli kiemelt címekhez a dőlt változattal együtt)
+    // a Libre Franklin dőlt változatai (dőlt idézetek a puha félben) – rögzített vastagságokkal: a változó betűs
+    // változat kiszorította a rögzítetteket, és azzal a magyar hosszú ékezetes betűk (ő, ű) tartalékbetűvel jelentek meg
     var lk3 = document.createElement('link'); lk3.rel = 'stylesheet';
-    lk3.href = 'https://fonts.googleapis.com/css2?family=' + lf + ':ital,wght@0,400..800;1,400..800&display=swap';
+    lk3.href = 'https://fonts.googleapis.com/css2?family=' + lf + ':ital,wght@1,600;1,700;1,800&display=swap';
     document.head.appendChild(lk3);
     // a Roboto Serif dőlt változata csak a használt szélességben és vastagságban (dőlt idézetek, kép nélküli kiemelt)
     var lk4 = document.createElement('link'); lk4.rel = 'stylesheet';
