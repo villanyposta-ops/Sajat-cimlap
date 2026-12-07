@@ -1472,7 +1472,8 @@ k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
     `<text x="${x+4.8}" y="${y+3}">${fokT}</text>`;
   const mutat=()=>{
     const nevek=li.dataset.allomas&&li.dataset.allomas!==nev?`<small>${li.dataset.allomas}</small>`:'';
-    bub.innerHTML=`<b>${nev}${nevek}</b><div class="sor">${ik.innerHTML}<span class="fok">${fokT}</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
+    const fokB=li.dataset.t?tized(parseFloat(li.dataset.t))+'°':fokT;   // a buborékban tizedfok
+    bub.innerHTML=`<b>${nev}${nevek}</b><div class="sor">${ik.innerHTML}<span class="fok">${fokB}</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
       (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`;
     const b=svg.getBoundingClientRect(), tb=t.getBoundingClientRect(), vb=svg.viewBox.baseVal, sc=b.width/vb.width;
     bub.style.left=(b.left-tb.left+(x-vb.x)*sc)+'px'; bub.style.top=(b.top-tb.top+(y-vb.y)*sc)+'px';
