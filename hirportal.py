@@ -3129,9 +3129,9 @@ summary:hover{color:var(--tinta)}
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
-.mt-szelso{position:absolute;left:0;top:0;font-size:.66rem;line-height:1.4;color:var(--halvany);pointer-events:none}
-.mt-szelso b{font-weight:600;color:var(--halvany);font-variant-numeric:tabular-nums;margin:0 .12rem}
-.mt-szelso .j{display:inline-block;width:.95em;font-size:.55rem;vertical-align:.05em;opacity:.8}
+.mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);pointer-events:none}
+.mt-szelso b{color:var(--tinta);font-variant-numeric:tabular-nums;margin:0 .15rem}
+.mt-szelso .j{display:inline-block;width:1em;font-size:.7rem}
 .mt-szelso .meleg{color:#dc2626}.mt-szelso .hideg{color:#2563eb}
 .mt-szelsok circle{fill:none;stroke-width:.7;opacity:.75}
 .mt-szelsok .meleg{stroke:#dc2626}.mt-szelsok .hideg{stroke:#2563eb}
