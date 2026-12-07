@@ -1293,7 +1293,8 @@ def meres_lista(meresek):
             utotag = (utotag + " · " if utotag else "") + f'{round(a["mag"])} m'
         # a térképes nézethez: az állomás pontos helye, magassága és teljes neve
         terk = (f' data-lat="{a["lat"]}" data-lon="{a["lon"]}"' if a.get("lat") is not None and a.get("lon") is not None else "") \
-            + (f' data-mag="{round(a["mag"])}"' if a.get("mag") is not None else "") + f' data-allomas="{e(a["nev"])}"'
+            + (f' data-mag="{round(a["mag"])}"' if a.get("mag") is not None else "") + f' data-allomas="{e(a["nev"])}"' \
+            + (f' data-t="{a["t"]:.1f}"' if a.get("t") is not None else "")
         sorok.append(
             f'<li data-ido="{a["ido"].isoformat()}"{terk}><span class="meres-nev">{e(nev)}'
             f'<small>{e(utotag)}<i class="mi">{" · " if utotag else ""}{bp(a["ido"]):%H:%M}</i></small></span>'
@@ -1314,7 +1315,7 @@ def meres_lista(meresek):
         f'<div class="meres-hasab"><h4>{cim}</h4><ul class="meres-lista">{"".join(x for _, x in sorted(r))}</ul></div>'
         for cim, r in zip(("Nyugat", "Közép", "Kelet"), regiok) if r)
     # a térkép halvány kis pontjai: a hálózat többi, hőmérsékletet mérő állomása (a friss mérésűek)
-    tobbi = [[round(v["lat"], 4), round(v["lon"], 4), round(v["t"]), e(v["nev"].strip()),
+    tobbi = [[round(v["lat"], 4), round(v["lon"], 4), round(v["t"], 1), e(v["nev"].strip()),
               round(v["mag"]) if v.get("mag") is not None else None, ", ".join(meres_reszlet(v)), f'{bp(v["ido"]):%H:%M}']
              for v in meresek.values()
              if not any(v is x for x in hasznalt) and v.get("lat") is not None and v.get("lon") is not None
@@ -1432,21 +1433,36 @@ const valto=k.querySelector('.meres-valto'), NS='http://www.w3.org/2000/svg';
 const SK=[[-15,'#4338ca'],[-8,'#2563eb'],[-2,'#0284c7'],[3,'#0891b2'],[9,'#16a34a'],[15,'#65a30d'],[20,'#ca8a04'],[25,'#ea580c'],[30,'#dc2626']];
 function szin(f){let c=SK[0][1]; for(const [h,s] of SK){ if(f>=h-2.5) c=s; } return c;}
 const TOBBI=__TOBBI__, gk=document.createElementNS(NS,'g'); gk.setAttribute('class','mt-kicsik'); g.before(gk);
+// a határ menti állomás pontja a stilizált (egyszerűsített) körvonalon belülre kerüljön: ha kívül esne, az ország
+// közepe felé toljuk, amíg kb. egy km-rel bentebb nem kerül
+// (a kitöltésvizsgálathoz a térképnek megjelenítve kell lennie: amíg a pontok készülnek, láthatatlanul kirajzoljuk)
+const T0=t.style.cssText; t.style.cssText='display:block;visibility:hidden';
+const OP=svg.querySelector('.mt-orszag'); let KX=230, KY=150;
+try{const bb=OP.getBBox(); if(bb.width){KX=bb.x+bb.width/2; KY=bb.y+bb.height/2;}}catch(_){}
+function bele(x,y){
+  try{ const P=(a,b)=>OP.isPointInFill(new DOMPoint(a,b)); if(P(x,y)) return [x,y];
+    const d=Math.hypot(KX-x,KY-y), ux=(KX-x)/d, uy=(KY-y)/d;
+    for(let s=.5;s<40;s+=.5){ if(P(x+ux*s,y+uy*s)) return [x+ux*(s+1.2), y+uy*(s+1.2)]; }
+  }catch(_){}
+  return [x,y];}
+const MIND=[], tized=f=>(Math.round(f*10)/10).toFixed(1).replace('.',',').replace('-','−');
 function buborek(x,y,html,p){bub.innerHTML=html;
   const b=svg.getBoundingClientRect(), tb=t.getBoundingClientRect(), vb=svg.viewBox.baseVal, sc=b.width/vb.width;
   bub.style.left=(b.left-tb.left+(x-vb.x)*sc)+'px'; bub.style.top=(b.top-tb.top+(y-vb.y)*sc)+'px';
   bub.classList.add('lat'); p.classList.add('aktiv');}
 TOBBI.forEach(([la,lo,f,nev,mag,r,ido])=>{
-  const x=(lo-V[0])*V[3]*V[2], y=(V[1]-la)*V[2], p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi');
+  const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi');
+  MIND.push({f,nev,x,y});
   p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5" fill="${szin(f)}"/>`;
-  p.addEventListener('mouseenter',()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${f}°</span></div>`+
+  p.addEventListener('mouseenter',()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${tized(f)}°</span></div>`+
     (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p));
   p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
   gk.appendChild(p);
 });
 k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
-  const x=(parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], y=(V[1]-parseFloat(li.dataset.lat))*V[2];
+  const [x,y]=bele((parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], (V[1]-parseFloat(li.dataset.lat))*V[2]);
   const nev=li.querySelector('.meres-nev').firstChild.textContent.trim();
+  if(li.dataset.t) MIND.push({f:parseFloat(li.dataset.t),nev,x,y});
   const fokT=li.querySelector('.meres-fok').textContent.trim(), fok=parseFloat(fokT);
   const ik=li.querySelector('.meres-fok').previousElementSibling, eg=ik.getAttribute('title')||'';
   const r=li.querySelector('.meres-reszlet').textContent, mag=li.dataset.mag;
@@ -1465,6 +1481,18 @@ k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
   p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
   g.appendChild(p);
 });
+t.style.cssText=T0;
+// a legmelegebb és a leghidegebb pont: gyűrű a térképen, felirat a bal felső sarokban
+if(MIND.length>1){
+  const max=MIND.reduce((a,b)=>b.f>a.f?b:a), min=MIND.reduce((a,b)=>b.f<a.f?b:a);
+  const gs=document.createElementNS(NS,'g'); gs.setAttribute('class','mt-szelsok');
+  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="5.5"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="5.5"/>`;
+  g.before(gs);
+  const d=document.createElement('div'); d.className='mt-szelso';
+  d.innerHTML=`<div><span class="j meleg">▲</span>Legmelegebb <b>${tized(max.f)}°</b> ${max.nev}</div>`+
+              `<div><span class="j hideg">▼</span>Leghidegebb <b>${tized(min.f)}°</b> ${min.nev}</div>`;
+  t.appendChild(d);
+}
 function allit(m){k.classList.toggle('terkepes',m==='terkep');
   valto.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));}
 valto.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; allit(b.dataset.m);
@@ -3101,6 +3129,12 @@ summary:hover{color:var(--tinta)}
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
+.mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);pointer-events:none}
+.mt-szelso b{color:var(--tinta);font-variant-numeric:tabular-nums;margin:0 .15rem}
+.mt-szelso .j{display:inline-block;width:1em;font-size:.7rem}
+.mt-szelso .meleg{color:#dc2626}.mt-szelso .hideg{color:#2563eb}
+.mt-szelsok circle{fill:none;stroke-width:1.1}
+.mt-szelsok .meleg{stroke:#dc2626}.mt-szelsok .hideg{stroke:#2563eb}
 .mt-buborek b{display:block;font-size:.88rem}.mt-buborek b small{display:block;font-weight:400;color:var(--halvany);font-size:.7rem}
 .mt-buborek .sor{display:flex;align-items:center;gap:.45rem;margin:.3rem 0 .2rem}
 .mt-buborek .fok{font:750 1.45rem/1 var(--cimbetu);letter-spacing:-.02em}
