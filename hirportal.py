@@ -1486,7 +1486,7 @@ t.style.cssText=T0;
 if(MIND.length>1){
   const max=MIND.reduce((a,b)=>b.f>a.f?b:a), min=MIND.reduce((a,b)=>b.f<a.f?b:a);
   const gs=document.createElementNS(NS,'g'); gs.setAttribute('class','mt-szelsok');
-  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="4.6"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="4.6"/>`;
+  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="3.8"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="3.8"/>`;
   g.before(gs);
   const d=document.createElement('div'); d.className='mt-szelso';
   d.innerHTML=`<div><span class="j meleg">▲</span>Legmelegebb <b>${tized(max.f)}°</b> ${max.nev}</div>`+
