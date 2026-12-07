@@ -1452,17 +1452,17 @@ function buborek(x,y,html,p){bub.innerHTML=html;
   bub.classList.add('lat'); p.classList.add('aktiv');}
 TOBBI.forEach(([la,lo,f,nev,mag,r,ido])=>{
   const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi');
-  MIND.push({f,nev,x,y});
   p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5" fill="${szin(f)}"/>`;
-  p.addEventListener('mouseenter',()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${tized(f)}°</span></div>`+
-    (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p));
+  const mutat=()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${tized(f)}°</span></div>`+
+    (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p);
+  MIND.push({f,nev,x,y,mutat,p});
+  p.addEventListener('mouseenter',mutat);
   p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
   gk.appendChild(p);
 });
 k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
   const [x,y]=bele((parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], (V[1]-parseFloat(li.dataset.lat))*V[2]);
   const nev=li.querySelector('.meres-nev').firstChild.textContent.trim();
-  if(li.dataset.t) MIND.push({f:parseFloat(li.dataset.t),nev,x,y});
   const fokT=li.querySelector('.meres-fok').textContent.trim(), fok=parseFloat(fokT);
   const ik=li.querySelector('.meres-fok').previousElementSibling, eg=ik.getAttribute('title')||'';
   const r=li.querySelector('.meres-reszlet').textContent, mag=li.dataset.mag;
@@ -1478,6 +1478,7 @@ k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
     const b=svg.getBoundingClientRect(), tb=t.getBoundingClientRect(), vb=svg.viewBox.baseVal, sc=b.width/vb.width;
     bub.style.left=(b.left-tb.left+(x-vb.x)*sc)+'px'; bub.style.top=(b.top-tb.top+(y-vb.y)*sc)+'px';
     bub.classList.add('lat'); p.classList.add('aktiv');};
+  if(li.dataset.t) MIND.push({f:parseFloat(li.dataset.t),nev,x,y,mutat,p});
   p.addEventListener('mouseenter',mutat);
   p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
   g.appendChild(p);
@@ -1487,12 +1488,21 @@ t.style.cssText=T0;
 if(MIND.length>1){
   const max=MIND.reduce((a,b)=>b.f>a.f?b:a), min=MIND.reduce((a,b)=>b.f<a.f?b:a);
   const gs=document.createElementNS(NS,'g'); gs.setAttribute('class','mt-szelsok');
-  gs.innerHTML=`<circle class="meleg" cx="${max.x}" cy="${max.y}" r="3.8"/><circle class="hideg" cx="${min.x}" cy="${min.y}" r="3.8"/>`;
-  g.before(gs);
+  // a gyűrűk legfelül, a feliratos pontok és a feliratok fölött, a környezettől elválasztó szegéllyel
+  const gyuru=(o,c)=>`<g class="${c}" style="transform-origin:${o.x}px ${o.y}px"><circle class="szegely" cx="${o.x}" cy="${o.y}" r="3.8"/>`+
+    `<circle class="vonal" cx="${o.x}" cy="${o.y}" r="3.8"/></g>`;
+  gs.innerHTML=gyuru(max,'meleg')+gyuru(min,'hideg');
+  g.after(gs);
   const d=document.createElement('div'); d.className='mt-szelso';
-  d.innerHTML=`<div><span class="j meleg">▲</span>Legmelegebb <b>${tized(max.f)}°</b> ${max.nev}</div>`+
-              `<div><span class="j hideg">▼</span>Leghidegebb <b>${tized(min.f)}°</b> ${min.nev}</div>`;
+  d.innerHTML=`<div data-sz="meleg"><span class="j meleg">▲</span>Legmelegebb <b>${tized(max.f)}°</b> ${max.nev}</div>`+
+              `<div data-sz="hideg"><span class="j hideg">▼</span>Leghidegebb <b>${tized(min.f)}°</b> ${min.nev}</div>`;
   t.appendChild(d);
+  // a sarokban a sorra mutatva a térképen felvillan a gyűrű, és megnyílik az állomás buboréka
+  d.querySelectorAll('[data-sz]').forEach(sor=>{
+    const o=sor.dataset.sz==='meleg'?max:min, gy=gs.querySelector('.'+sor.dataset.sz);
+    sor.addEventListener('mouseenter',()=>{gy.classList.add('villan'); o.mutat&&o.mutat();});
+    sor.addEventListener('mouseleave',()=>{gy.classList.remove('villan'); bub.classList.remove('lat'); o.p&&o.p.classList.remove('aktiv');});
+  });
 }
 function allit(m){k.classList.toggle('terkepes',m==='terkep');
   valto.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));}
@@ -3130,12 +3140,18 @@ summary:hover{color:var(--tinta)}
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
-.mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);pointer-events:none}
+.mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);z-index:2}
+.mt-szelso [data-sz]{cursor:default}.mt-szelso [data-sz]:hover{color:var(--tinta)}
 .mt-szelso b{color:var(--tinta);font-variant-numeric:tabular-nums;margin:0 .15rem}
 .mt-szelso .j{display:inline-block;width:1em;font-size:.7rem}
 .mt-szelso .meleg{color:#dc2626}.mt-szelso .hideg{color:#2563eb}
-.mt-szelsok circle{fill:none;stroke-width:.7;opacity:.75}
-.mt-szelsok .meleg{stroke:#dc2626}.mt-szelsok .hideg{stroke:#2563eb}
+.mt-szelsok{pointer-events:none}
+.mt-szelsok circle{fill:none}
+.mt-szelsok .szegely{stroke:var(--felulet);stroke-width:2;opacity:.85}
+.mt-szelsok .vonal{stroke-width:.8}
+.mt-szelsok .meleg .vonal{stroke:#dc2626}.mt-szelsok .hideg .vonal{stroke:#2563eb}
+.mt-szelsok > g{transition:transform .25s ease}
+.mt-szelsok > g.villan{transform:scale(2.2)}
 .mt-buborek b{display:block;font-size:.88rem}.mt-buborek b small{display:block;font-weight:400;color:var(--halvany);font-size:.7rem}
 .mt-buborek .sor{display:flex;align-items:center;gap:.45rem;margin:.3rem 0 .2rem}
 .mt-buborek .fok{font:750 1.45rem/1 var(--cimbetu);letter-spacing:-.02em}
