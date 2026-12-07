@@ -1258,7 +1258,7 @@ def meres_reszlet(a):
 
 def meres_lista(meresek):
     """A „Most mért” kártya: soronként település, égkép, hőmérséklet, szél, csapadék."""
-    sorok, idok, helyek, hasznalt = [], [], [], []
+    sorok, idok, helyek, hasznalt, szelso = [], [], [], [], []
     listan = {sz for _, szam, *_ in MERES_ALLOMASOK for sz in (szam if isinstance(szam, list) else [szam])}
     for nev, szam, *rovid in sorted(MERES_ALLOMASOK, key=lambda x: ekezet_nelkul(x[0].lower())):
         # az állomás megadható számmal vagy névvel, vagy ezek listájával (az első jelentő számít; a tartalék
@@ -1286,6 +1286,8 @@ def meres_lista(meresek):
         idok.append(a["ido"])
         kod = a.get("kod") if a.get("kod_ido") and a["ido"] - a["kod_ido"] <= timedelta(hours=2) else None
         hasznalt.append(a)
+        if a.get("t") is not None:
+            szelso.append((a["t"], nev))
         reszlet = meres_reszlet(a)
         leiras = HM_KODOK.get(kod, ("", ""))[0]
         utotag = rovid[0] if rovid else allomas_utotag(a["nev"], nev)
@@ -1320,13 +1322,21 @@ def meres_lista(meresek):
              for v in meresek.values()
              if not any(v is x for x in hasznalt) and v.get("lat") is not None and v.get("lon") is not None
              and v.get("t") is not None and v["ido"] >= max(idok) - timedelta(minutes=MERES_TOBBI_PERC)]
+    # a legmelegebb és a leghidegebb mérés a teljes hálózatból (a fejlécben; a térképes nézet saját feliratot kap)
+    szelso += [(r[2], r[3]) for r in tobbi]
+    szelso_html = ""
+    if len(szelso) > 1:
+        fk = lambda f: f'{f:.1f}'.replace(".", ",").replace("-", "−")
+        mx, mn = max(szelso, key=lambda x: x[0]), min(szelso, key=lambda x: x[0])
+        szelso_html = (f'<span class="meres-szelso"><span class="sz-meleg">▲</span>{fk(mx[0])}° {mx[1]}'
+                       f'<span class="sz-hideg">▼</span>{fk(mn[0])}° {mn[1]}</span>')
     terkep = (f'<div class="meres-terkep"><svg class="mt-svg" viewBox="{MT_NEZET}" role="img" '
               f'aria-label="Magyarország térképe az állomások helyével"><path class="mt-orszag" d="{MT_ORSZAG}"/>'
               f'<path class="mt-folyo" d="{MT_FOLYO}"/><path class="mt-to" d="{MT_TO}"/><g class="mt-pontok"></g></svg>'
               f'<div class="mt-buborek" aria-hidden="true"></div></div>'
               f'<script>' + MERES_TERKEP_JS.replace("__VETITES__", json.dumps(MT_VETITES))
               .replace("__TOBBI__", json.dumps(tobbi, ensure_ascii=False).replace("</", "<\\/")) + '</script>')
-    return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small>'
+    return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small>{szelso_html}'
             f'<span class="meres-valto" role="group" aria-label="Nézet"><button type="button" data-m="tabla" aria-pressed="true">Táblázat</button>'
             f'<button type="button" data-m="terkep" aria-pressed="false">Térkép</button></span></h3>'
             f'<button class="meres-nyito" type="button" aria-expanded="false" '
@@ -3109,6 +3119,11 @@ summary:hover{color:var(--tinta)}
   padding:.3rem 0;border-bottom:1px solid var(--vonal)}
 .meres-lista li svg{width:22px;height:22px}
 .meres-nyito{display:none}
+/* a legmelegebb és a leghidegebb mérés a „Most mért” sorban (térképes nézetben a térkép saját felirata látszik) */
+.meres-szelso{font:400 .74rem/1.3 system-ui,sans-serif;color:var(--halvany);margin-left:.7rem;white-space:nowrap;letter-spacing:0}
+.meres-szelso .sz-meleg,.meres-szelso .sz-hideg{font-size:.66rem;margin:0 .2rem 0 .1rem}
+.meres-szelso .sz-hideg{margin-left:.7rem;color:#2563eb}.meres-szelso .sz-meleg{color:#dc2626}
+@media (min-width:1000px){.ido-meres.terkepes .meres-szelso{display:none}}
 .meres-nev{font-weight:650;font-size:.86rem;line-height:1.2}
 /* az állomás neve és (ha eltér) az időpont a helynév mellett, egy sorban: így egy állomás két sor */
 .meres-nev small{display:inline;margin-left:.3rem;font-weight:400;font-size:.68rem;color:var(--halvany)}
@@ -3169,6 +3184,7 @@ summary:hover{color:var(--tinta)}
 @container (max-width:579px){.meres-hasabok{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.ido-meres{grid-column:auto}.meres-hasabok{grid-template-columns:1fr;row-gap:.8rem}
   .meres-reszlet{white-space:normal}
+  .meres-szelso{display:block;margin:.3rem 0 0;white-space:normal}.meres-szelso .sz-meleg{margin-left:0}
   .meres-nyito{all:unset;display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;margin-top:.5rem;cursor:pointer;
     font:600 .88rem system-ui,sans-serif;color:var(--tinta);padding:.5rem .7rem;border:1px solid var(--vonal);border-radius:5px}
   .meres-nyito::after{content:"▾";color:var(--halvany)}.ido-meres.nyitva .meres-nyito::after{content:"▴"}
