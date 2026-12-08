@@ -54,8 +54,7 @@ CIMBETUK = {
                "lista_tartalek": "'Franklin Gothic Medium','Arial',ui-sans-serif,system-ui,sans-serif", "lista_suly": 500},
     "nemzeti": {"csalad": "Merriweather", "url": "Merriweather:wght@400;700;900", "suly": 700, "nagy": 900, "ter": "-.005em",
                 "tartalek": "Georgia,'Times New Roman',serif",
-                "lista": "Source Serif 4", "lista_url": "Source+Serif+4:opsz,wght@8..60,400..700",
-                "lista_tartalek": "Georgia,'Times New Roman',serif"},
+                "lista": "Merriweather", "lista_tartalek": "Georgia,'Times New Roman',serif"},
     "nepszava": {"csalad": "Roboto Serif", "url": "Roboto+Serif:opsz,wdth,wght@8..144,50..150,100..900", "suly": 600, "nagy": 650,
                  "ter": "-.005em", "nyujt": "70%", "tartalek": "Georgia,'Times New Roman',serif",
                  "lista": "Roboto Serif", "lista_nyujt": "85%",   # ugyanaz a család, kis méretre hangolt szélességgel
@@ -2064,19 +2063,6 @@ def vegyes_lista(csoportok):
     return f'<ul class="vegyes-lista" style="--sorok:{(len(csoportok) + 2) // 3}">{sorok}</ul>{gomb}'
 
 
-def kis_kartyak(csoportok):
-    """Az Egyéb rovat friss hírei: három hasábos rácsban kis kártyák (lap, idő, cím, kétsoros bevezető)."""
-    if not csoportok:
-        return ""
-    kartyak = "".join(
-        f'<article class="mini" data-srcs="{" ".join(c["forrasok"])}"><div class="meta">{elo_jel(c["fo"])}{forras_nev(c["fo"]["forras"])}'
-        f'<time>{ido_szoveg(c["fo"]["ido"])}</time></div>'
-        f'<h4><a href="{e(c["fo"]["link"])}" target="_blank" rel="noopener">{e(c["fo"]["cim"])}</a></h4>'
-        + (f'<p class="lead">{e(c["fo"]["lead"])}</p>' if c["fo"]["lead"] else "") + "</article>"
-        for c in csoportok)
-    return f'<div class="kis-kartyak">{kartyak}</div>'
-
-
 def halom(csoportok):
     """Egy doboz helyén több kis kártya: lap, idő és cím (bevezető és kép nélkül) – egy lapos, régebbi hírekhez."""
     kartyak = "".join(
@@ -2630,11 +2616,9 @@ article[data-alt] .tovabbi-lapok{padding-right:4.6rem}
   font:600 1.15rem/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 .12rem}
 .lapoz:hover{border-color:currentColor;color:var(--tinta,inherit)}
 .lapoz:active{transform:scale(.94)}
-.atnez{overflow:hidden}
 .kep-helyett{position:absolute;inset:0;display:grid;place-items:center;
   background:color-mix(in srgb,var(--r,#64748b) 16%,var(--felulet,#fff));color:color-mix(in srgb,var(--r,#64748b) 70%,#000)}
 .kep-helyett .logo{width:62%;max-width:11rem;height:auto;max-height:45%;opacity:.5}
-.kep-helyett .logo .arnyek{display:none}
 .belyeg,.kiemelt-kep,.kep{position:relative}.tovabbi a.mutatott{color:var(--tinta,inherit);text-decoration-color:currentColor;text-decoration-thickness:2px}
 .tovabbi a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px}
 
@@ -2697,7 +2681,6 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
    a több lapos (csíkos) dobozban marad a bélyeg, de ott is nagyobb a cím (az újságos rovatok kivételek) */
 .rovat:not(.ujsag):not(.stadion) .doboz:not(.kiemelt):not(.tobblap) .belyeg{display:none}
 .rovat:not(.ujsag) .doboz:not(.kiemelt) h3{font-size:1.24rem;line-height:1.22}
-.rovat.stadion .doboz:not(.kiemelt) h3{font-size:1.2rem}
 .rovat:not(.ujsag) .doboz.tobblap:not(.kiemelt) h3{font-size:1.2rem}
 .fo-racs .fo-hir.kis h3{font-size:1.24rem;line-height:1.22}
 .rovat.ujsag .doboz:not(.kiemelt) h3{font-size:1.2rem;line-height:1.22}
@@ -2729,7 +2712,7 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 .fs-racs .fs-ido{font-size:.76rem;color:var(--halvany);margin-left:.4rem;white-space:nowrap}
 .fs-racs h4 a{color:var(--tinta);text-decoration:none}.fs-racs h4 a:hover{text-decoration:underline}
 .fs-racs .cikkek-gomb{vertical-align:1px}
-.fs-racs .cikkek{font-family:var(--listabetu,inherit);font-weight:var(--lista-suly,400);font-size:.84rem;line-height:1.35;list-style:none;padding:0;margin:.45rem 0 0}
+.fs-racs .cikkek{font-size:.84rem;line-height:1.35;list-style:none;padding:0;margin:.45rem 0 0}
 .fs-racs .cikkek li{display:flex;gap:.5rem;padding:.2rem 0}.fs-racs .cikkek time{color:var(--halvany);flex:none}.fs-racs .cikkek .forras{margin-right:.3rem}
 .fs-tobb{display:none}
 /* a Sport zöld hátterén a rövidhír-sor fehér lapon ül */
@@ -2749,17 +2732,8 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
   .fs-tobb{display:inline-block;margin:.4rem 0 0;background:none;border:1px solid var(--vonal);border-radius:5px;
     padding:.3rem .8rem;font:inherit;font-size:.85rem;color:var(--halvany);cursor:pointer}}
 /* az Egyéb rovat friss hírei kis kártyákon, három hasábban */
-.kis-kartyak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.2rem 0 .6rem}
-.kis-kartyak .mini{background:var(--felulet);border:1px solid var(--vonal);border-radius:6px;padding:.75rem 1rem .85rem}
-.kis-kartyak .mini.rejtett{display:none}
-.kis-kartyak .mini .meta{font-size:.76rem;margin-bottom:.25rem}
-.kis-kartyak .mini h4{margin:0;font-weight:var(--cim-suly,600);letter-spacing:var(--cim-ter,0);font-size:1.06rem;line-height:1.22}
-.kis-kartyak .mini h4 a{color:var(--tinta);text-decoration:none}.kis-kartyak .mini h4 a:hover{text-decoration:underline}
-.kis-kartyak .mini .lead{margin-top:.3rem;font-size:.86rem;-webkit-line-clamp:2}
 /* széles képernyőn a kis kártyák címe nagyobb (van rá hely); keskenyebb ablakban csonkulnának, ott marad a régi méret */
-@media (min-width:1200px){.halom .mini h4,.kis-kartyak .mini h4{font-size:1.14rem;line-height:1.22}}
-@media (max-width:1000px){.kis-kartyak{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.kis-kartyak{grid-template-columns:1fr}}
+@media (min-width:1200px){.halom .mini h4{font-size:1.14rem;line-height:1.22}}
 /* a dobozokból kiszorult friss hírek sávja a rovat alján */
 .friss-sav{margin:1.2rem 0 .5rem;background:var(--felulet);border:1px solid var(--vonal);border-radius:6px;padding:.35rem 1.2rem .5rem}
 .friss-sav .lista{margin:0}
@@ -2862,8 +2836,6 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
   .elso .top-keret .fo-racs .fo-hir.balkep h3{font-size:1.1rem}.elso .top-keret .fo-racs .fo-hir.balkep .lead{-webkit-line-clamp:2}
   .elso .top-keret .fo-racs .fo-hir.balkep .lefed{clear:both;padding-top:.3rem}}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt{background:var(--felulet)}
-.elso .top-keret .fo-racs .fo-hir.rairt.rairt .kep-blokk{position:relative;aspect-ratio:2/1;overflow:hidden;
-  background:color-mix(in srgb,var(--r) 45%,#0b0f17)}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt .kep{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt .kep img{width:100%;height:100%;object-fit:cover}
 .elso .top-keret .fo-racs .fo-hir.rairt.rairt .rcim{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:3rem 1.2rem .8rem;
@@ -2906,7 +2878,7 @@ main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
 @keyframes elo-pulzus{0%,100%{box-shadow:0 0 0 0 rgb(220 38 38/.55)}60%{box-shadow:0 0 0 .38rem rgb(220 38 38/0)}}
 @media (prefers-color-scheme:dark){:root:not([data-tema="vilagos"]) .elo-jel{color:#f87171}}
 :root[data-tema="sotet"] .elo-jel{color:#f87171}
-.sorozat{margin-top:.6rem;font-size:.84rem;font-family:var(--listabetu,inherit)}
+.sorozat{margin-top:.6rem;font-size:.84rem}
 .sorozat summary{cursor:pointer;color:var(--halvany);font-weight:600;list-style:none}
 .sorozat summary::-webkit-details-marker{display:none}
 .sorozat summary::after{content:" ▾"}.sorozat[open] summary::after{content:" ▴"}
@@ -3052,7 +3024,6 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 @media (max-width:900px){.vegyes-lista{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
   .vegyes-lista:not(.nyitva) li:nth-child(n+7){display:none}
   .vegyes-tobb{all:unset;display:block;cursor:pointer;margin:.1rem 0 .3rem;font:600 .86rem system-ui,sans-serif;color:var(--halvany)}}
-.rovat.egyszeru .rovatcim{font-size:1rem;padding:.25rem .7rem}
 .rovat.egyszeru .friss-sav{background:var(--felulet);margin-top:.2rem}.rovat.egyszeru .friss-sav .lista time{min-width:5.4rem}
 .doboz.kiemelt .lead{-webkit-line-clamp:4}
 .kiemelt-kep{order:-1;width:42%;aspect-ratio:16/10;flex-shrink:0;border-radius:4px;overflow:hidden;background:var(--vonal)}
@@ -3070,7 +3041,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .nap-csoport .lista time{min-width:3rem}
 summary:hover{color:var(--tinta)}
 .lista{list-style:none;margin:.5rem 0 0;padding:0;columns:2 440px;column-gap:2.5rem}
-.lista li{font-family:var(--listabetu,inherit);font-stretch:var(--lista-nyujt,100%);font-weight:var(--lista-suly,400);break-inside:avoid;padding:.45rem 0;border-bottom:1px solid var(--vonal);font-size:.93rem;display:flex;gap:.8rem;align-items:baseline;line-height:1.35}
+.lista li{break-inside:avoid;padding:.45rem 0;border-bottom:1px solid var(--vonal);font-size:.93rem;display:flex;gap:.8rem;align-items:baseline;line-height:1.35}
 .cikkek-gomb{font:inherit;font-size:.78rem;color:var(--halvany,#888);background:none;border:1px solid var(--vonal);border-radius:3px;padding:0 .4rem;margin-left:.3rem;cursor:pointer;white-space:nowrap;vertical-align:.05em}
 .cikkek-gomb:hover{color:inherit;border-color:currentColor}
 .cikkek-gomb .nyil{display:inline-block;transition:transform .15s}
@@ -3219,7 +3190,7 @@ summary:hover{color:var(--tinta)}
 .ido-hirek{background:color-mix(in srgb,var(--r) 6%,var(--lap));border-radius:6px;padding:1rem 1.1rem}
 .ido-hirek h3{font-size:1.05rem;font-weight:700;color:var(--r);margin-bottom:.4rem}
 .ido-hirek ul{list-style:none;margin:0;padding:0}
-.ido-hirek li{font-family:var(--listabetu,inherit);font-stretch:var(--lista-nyujt,100%);font-weight:var(--lista-suly,400);padding:.45rem 0;border-bottom:1px solid var(--vonal);font-size:.9rem;line-height:1.35}
+.ido-hirek li{padding:.45rem 0;border-bottom:1px solid var(--vonal);font-size:.9rem;line-height:1.35}
 .ido-hirek li:last-child{border-bottom:0}
 .ido-hirek time{display:block;color:var(--halvany);font-size:.74rem}
 .ido-hirek a:hover{text-decoration:underline}
@@ -3229,8 +3200,7 @@ summary:hover{color:var(--tinta)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="vilagos"]) .hely-ful[aria-selected="false"]{color:#e5e7eb;border-color:color-mix(in srgb,var(--r) 45%,#9ca3af)}}
 :root[data-tema="sotet"] .hely-ful[aria-selected="false"]{color:#e5e7eb;border-color:color-mix(in srgb,var(--r) 45%,#9ca3af)}
 
-/* helyi rovat */
-.helyek{display:block}
+/* helyi rovat és Háttér (füles elrendezés) */
 /* Háttér: a helyi rovat füles elrendezése; a kártyán nem ismételjük a lap nevét (a fül mutatja) */
 #hatter .doboz .meta .forras{display:none}
 /* itt a kártyákon kép is van (a többi nem újságos rovatban a bélyeg rejtett); kissé nagyobb, fekvő */
@@ -3247,8 +3217,6 @@ summary:hover{color:var(--tinta)}
 .hely[hidden]{display:none!important}
 .hely{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}
 .hely-kiemelt{display:flex;flex-direction:column;gap:.7rem}
-.hely-lista .lista{columns:1;margin:0}
-.hely-lista details{margin-top:.6rem}
 .hely{background:color-mix(in srgb,var(--r) 6%,var(--lap));border-radius:6px;padding:1.1rem}
 .helynev{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--r)}
 .hely .lista{columns:1;margin:0}
