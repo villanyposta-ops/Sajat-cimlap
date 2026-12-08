@@ -1486,7 +1486,7 @@ function buborek(x,y,html,p){bub.innerHTML=html;
   bub.classList.add('lat'); p.classList.add('aktiv');}
 TOBBI.forEach(([la,lo,f,nev,mag,r,ido])=>{
   const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi');
-  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5" fill="${szin(f)}"/>`;
+  p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5"/>`;
   const mutat=()=>buborek(x,y,`<b>${nev}</b><div class="sor"><span class="fok">${tized(f)}°</span></div>`+
     (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p);
   MIND.push({f,nev,x,y,mutat,p});
@@ -3180,8 +3180,11 @@ summary:hover{color:var(--tinta)}
 .mt-pont circle.k{stroke:var(--felulet);stroke-width:1}
 .mt-pont.aktiv circle.k{stroke:var(--tinta)}
 .mt-kicsi circle.c{fill:transparent}
-.mt-kicsi circle.k{opacity:.7}
-.mt-kicsi.aktiv circle.k{opacity:1;stroke:var(--tinta);stroke-width:.6}
+/* a kis pontok csak az állomás helyét jelölik (a hőmérsékletet a felület mutatja), ezért semleges színűek */
+.mt-kicsi circle.k{fill:var(--tinta);opacity:.45}
+.mt-kicsi.aktiv circle.k{opacity:1;stroke:var(--felulet);stroke-width:.6}
+/* a feliratos pontok vékony sötét szegélye: a halvány színűek se olvadjanak bele a fehér felületbe */
+.mt-pont circle.k{filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--tinta) 80%,transparent))}
 .mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
 .mt-buborek{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--vonal);border-radius:8px;
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
