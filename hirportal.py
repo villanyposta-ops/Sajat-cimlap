@@ -3232,6 +3232,10 @@ summary:hover{color:var(--tinta)}
 .hatter-hasabok.ot-hasab{grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
 .hatter-hasabok.ot-hasab .hatter-hasab{padding:1rem .95rem}
 /* a keskeny hasábban a doboz fölött nem ismételjük a lap nevét (a hasáb feje mutatja), a listában az idő a cím fölé kerül */
+/* keskeny hasábban a hosszú magyar szavak elválasztva (a böngésző magyar elválasztásával), végső esetben a hasáb
+   szélén megtörve, hogy ne lógjanak ki; öt hasábnál a cím valamivel kisebb */
+.hatter-hasab :is(h3,h4,.lista){hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;overflow-wrap:break-word}
+@media (min-width:1400px){.hatter-hasabok.ot-hasab .doboz h3{font-size:1.06rem;line-height:1.24}}
 @media (min-width:1400px){.hatter-hasabok.ot-hasab .doboz .meta .forras{display:none}
   .hatter-hasabok.ot-hasab .lista li{display:block}.hatter-hasabok.ot-hasab .lista li time{display:block;margin-bottom:.1rem}}
 @media (max-width:1399px){.hatter-hasabok.ot-hasab{grid-template-columns:repeat(6,minmax(0,1fr))}
