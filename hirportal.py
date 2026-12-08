@@ -223,6 +223,7 @@ OSSZEVON_EGYESIT = 0.32   # utólag két csoport egybeolvad, ha a súlypontjuk (
 OSSZEVON_KOZELI = 0.25    # két, egymáshoz időben közeli (OSSZEVON_KOZELI_ORA-n belüli) cikknél ennyi hasonlóság is elég
 OSSZEVON_KOZELI_ORA = 2
 OSSZEVON_KOZELI_MARAD = 0.13  # …de csak ha a legerősebb közös szó nélkül is marad ennyi hasonlóság
+OSSZEVON_CIM_KIVETEL = 0.5   # közös címszó nélkül csak ennyi feletti hasonlósággal kerülhet egy cikk egy csoportba
 RITKA_NEV_MAX = 5         # ritkának számít a (legalább 6 betűs) név, ha legfeljebb ennyi cikk címében szerepel
 KIEMELT_ORA = 4           # a rovat kiemelt dobozánál ennyi óránként ér egy lappal kevesebbet egy téma
 FO_LEAD_MIN = 60          # ennél rövidebb bevezetőjű cikk csak végső esetben kerül egy téma élére
@@ -1015,6 +1016,11 @@ def osszevon(hirek, kulcs=None):
             nev_ok[(i, j)] = bool(ritka[i] & ritka[j]) and nev_nelkul(i, j) >= OSSZEVON_NEV_MARAD
         return nev_ok[(i, j)]
 
+    # a címek szótövei (5 betű, ékezet nélkül): egy cikk csak olyan csoportba kerülhet, amelynek valamelyik közeli
+    # tagjával a címében is van közös szó – ha csak a bevezetőben említett név köti össze (pl. a házelnök neve egy
+    # kitiltásról szóló hírben), az nem közös téma; nagyon erős hasonlóságnál ez a feltétel elmarad
+    cimtov = [{ekezet_nelkul(w.lower())[:5] for w in szavak(h["cim"]) if w.lower() not in STOP and len(w) >= 3}
+              for h in hirek]
     csoportok, hova = [], {}
     for i in range(N):
         acc = hason[i]
@@ -1029,6 +1035,8 @@ def osszevon(hirek, kulcs=None):
         legjobb, legjobb_atl = None, 0
         for k in jeloltek:
             kozeli = [j for j in csoportok[k]["idx"] if T[i] - T[j] <= ablak]
+            if not any(cimtov[i] & cimtov[j] for j in kozeli) and max(acc.get(j, 0) for j in kozeli) < OSSZEVON_CIM_KIVETEL:
+                continue
             atl = sum(acc.get(j, 0) for j in kozeli) / len(kozeli)
             nevvel = atl >= OSSZEVON_NEV and any(nevvel_eleg(i, j) for j in kozeli)
             if (atl >= OSSZEVON_ATLAG or nevvel) and atl > legjobb_atl:
