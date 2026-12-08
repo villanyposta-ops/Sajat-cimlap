@@ -81,6 +81,9 @@ FORRASOK = [
      "hatter": True},            # a „Háttér” rovatba kerül, kimarad a hírversenyből és az összevonásból
     {"id": "valasz", "nev": "Válasz Online", "rovid": "Válasz", "szin": "#a16207", "feeds": ["https://www.valaszonline.hu/feed/"],
      "hatter": True},
+    # Népszava: a hírfolyamban naponta nagyjából egy vélemény- és háttéranyag (Reflektor, Szép Szó, Visszhang)
+    {"id": "nepszv", "nev": "Népszava", "szin": "#d9480f", "feeds": ["https://nepszava.hu/rss"],
+     "hatter": True},
     {"id": "nszo",   "nev": "Népszabadság",  "szin": "#991b1b", "feeds": ["https://nszo.hu/feed/"],
      "kep_oldalrol": True},   # a hírfolyamban többnyire nincs kép: az új cikkeknél a cikkoldalról (og:image) olvassuk ki
     {"id": "infostart", "nev": "Infostart", "szin": "#4f46e5", "feeds": ["https://infostart.hu/24ora/rss/"]},
@@ -288,7 +291,7 @@ ROVATOK = [
 HELYI_UTAN = "kulfold"    # a Helyi rovat ez után jön (None = rögtön a fő hírek után)
 HATTER_UTAN = "gazdasag"  # a Háttér rovat ez után jön
 HATTER_SZIN = "#57534e"
-HATTER_SORREND = ["atlatszo", "bbc", "mhang", "valasz"]   # a hasábok sorrendje; a többi háttérlap utánuk jön
+HATTER_SORREND = ["atlatszo", "bbc", "mhang", "valasz", "nepszv"]   # egyenlő frissességnél ez a sorrend dönt
 HATTER_NAP = 7            # a háttéranyagok ennyi napig maradnak meg (a hírek 72 óráig)
 HATTER_DOBOZ = 2          # lapokként ennyi legfrissebb anyag kap dobozt (bevezetővel)
 HATTER_LISTA = 3          # alattuk ennyi cím látszik, a többi a lenyitható „Korábban” részbe kerül
@@ -2182,6 +2185,12 @@ def hatter_szekcio(cs_lista):
 
     hasabok, fulek = [], []
     sorrend = HATTER_SORREND + [f["id"] for f in FORRASOK if f["id"] not in HATTER_SORREND]
+    # a hasábok sorrendje a frissességet követi: elöl az a lap, amelyiknél a legújabb anyag jelent meg
+    legujabb = {}
+    for c in cs_lista:
+        fid = c["fo"]["forras"]
+        legujabb[fid] = max(legujabb.get(fid, ""), c["fo"]["ido"])
+    sorrend = sorted(sorrend, key=lambda x: legujabb.get(x, ""), reverse=True)
     for f in (FN[x] for x in sorrend):
         cs = sorted([c for c in cs_lista if c["fo"]["forras"] == f["id"]], key=lambda c: c["fo"]["ido"], reverse=True)
         if not cs:
@@ -2201,7 +2210,7 @@ def hatter_szekcio(cs_lista):
     html_ = f'''<section class="rovat" id="hatter" style="--r:{HATTER_SZIN}">
   {rovatfej("hatter", "Háttér", HATTER_SZIN, len(cs_lista))}
   <div class="hely-fulek hatter-fulek" role="tablist">{"".join(fulek)}</div>
-  <div class="tartalom hatter-hasabok">{"".join(hasabok)}</div>
+  <div class="tartalom hatter-hasabok{" ot-hasab" if len(hasabok) == 5 else ""}">{"".join(hasabok)}</div>
 </section>'''
     return html_, f'<a href="#hatter" style="--r:{HATTER_SZIN}">Háttér</a>'
 
@@ -3211,6 +3220,17 @@ summary:hover{color:var(--tinta)}
 .helyek{display:block}
 .hatter-hasabok{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;align-items:start}
 @media (max-width:1199px){.hatter-hasabok{grid-template-columns:repeat(2,1fr)}}
+/* öt lap: széles képernyőn öt hasáb, közepesen felül három, alul két szélesebb hasáb */
+.hatter-hasabok.ot-hasab{grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
+.hatter-hasabok.ot-hasab .hatter-hasab{padding:1rem .95rem}
+/* a keskeny hasábban a doboz fölött nem ismételjük a lap nevét (a hasáb feje mutatja), a listában az idő a cím fölé kerül */
+@media (min-width:1400px){.hatter-hasabok.ot-hasab .doboz .meta .forras{display:none}
+  .hatter-hasabok.ot-hasab .lista li{display:block}.hatter-hasabok.ot-hasab .lista li time{display:block;margin-bottom:.1rem}}
+@media (max-width:1399px){.hatter-hasabok.ot-hasab{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hatter-hasabok.ot-hasab > :nth-child(-n+3){grid-column:span 2}.hatter-hasabok.ot-hasab > :nth-child(n+4){grid-column:span 3}}
+@media (max-width:999px){.hatter-hasabok.ot-hasab{grid-template-columns:repeat(2,1fr)}
+  .hatter-hasabok.ot-hasab > *{grid-column:auto!important}}
+@media (max-width:640px){.hatter-hasabok.ot-hasab{grid-template-columns:1fr}}
 .hely-fulek.hatter-fulek{display:none}
 @media (max-width:640px){.hatter-hasabok{grid-template-columns:1fr}.hely-fulek.hatter-fulek{display:flex}.hatter-hasab:not(.aktiv){display:none}}
 .hatter-hasab{background:color-mix(in srgb,var(--r) 7%,var(--lap));border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;gap:.7rem}
