@@ -294,8 +294,9 @@ HATTER_UTAN = "gazdasag"  # a Háttér rovat ez után jön
 HATTER_SZIN = "#57534e"
 HATTER_SORREND = ["atlatszo", "bbc", "mhang", "valasz", "nepszv"]   # egyenlő frissességnél ez a sorrend dönt
 HATTER_NAP = 7            # a háttéranyagok ennyi napig maradnak meg (a hírek 72 óráig)
-HATTER_DOBOZ = 2          # lapokként ennyi legfrissebb anyag kap dobozt (bevezetővel)
-HATTER_LISTA = 3          # alattuk ennyi cím látszik, a többi a lenyitható „Korábban” részbe kerül
+HATTER_DOBOZ = 4          # lapokként ennyi legfrissebb anyag kap dobozt (képpel, bevezetővel) a bal oldalon
+HATTER_LISTA = 12         # jobbra ennyi cím látszik, a többi a lenyitható „Korábban” részbe kerül
+HATTER_KARTYA_SOR = 3.6   # egy kártya nagyjából ennyi listasor magas (a kártyák számának kiegyenlítéséhez)
 HELYI_SZIN = "#9f1239"
 IDOJARAS_SZIN = "#0369a1"
 
@@ -2179,8 +2180,9 @@ def korabban(lista, nyitva=False, cimke="További hírek"):
 
 
 def hatter_szekcio(cs_lista):
-    """„Háttér” rovat: laponként egy hasáb; felül a legfrissebb anyagok bevezetővel, alatta címlista,
-    a régebbiek (legfeljebb HATTER_NAP napig) lenyitható részben. Nincs összevonás."""
+    """„Háttér” rovat fülekkel, a helyi rovathoz hasonlóan: egyszerre egy lap látszik (a választást a böngésző
+    megjegyzi). Bal oldalon a legfrissebb anyagok kártyái képpel és bevezetővel, jobbra a régebbiek címlistája,
+    a legrégebbiek (legfeljebb HATTER_NAP napig) lenyitható részben. Nincs összevonás."""
     if not cs_lista:
         return "", ""
 
@@ -2191,34 +2193,37 @@ def hatter_szekcio(cs_lista):
         return (f'<li data-srcs="{h["forras"]}"><time>{rovid_ido(h["ido"])}</time>'
                 f'<span class="sor-cim"><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a>{cimke}</span></li>')
 
-    hasabok, fulek = [], []
+    # a fülek sorrendje a frissességet követi: elöl az a lap, amelyiknél a legújabb anyag jelent meg
     sorrend = HATTER_SORREND + [f["id"] for f in FORRASOK if f["id"] not in HATTER_SORREND]
-    # a hasábok sorrendje a frissességet követi: elöl az a lap, amelyiknél a legújabb anyag jelent meg
     legujabb = {}
     for c in cs_lista:
         fid = c["fo"]["forras"]
         legujabb[fid] = max(legujabb.get(fid, ""), c["fo"]["ido"])
     sorrend = sorted(sorrend, key=lambda x: legujabb.get(x, ""), reverse=True)
+    fulek, lapok_ = [], []
     for f in (FN[x] for x in sorrend):
         cs = sorted([c for c in cs_lista if c["fo"]["forras"] == f["id"]], key=lambda c: c["fo"]["ido"], reverse=True)
         if not cs:
             continue
-        dob, lista = cs[:HATTER_DOBOZ], cs[HATTER_DOBOZ:]
+        # annyi kártya, hogy a bal oldal nagyjából olyan magas legyen, mint a jobb oldali lista
+        # (egy kártya ≈ HATTER_KARTYA_SOR listasor); kevés anyagnál kevesebb kártya
+        k = min(range(2, HATTER_DOBOZ + 1), key=lambda k: abs(k * HATTER_KARTYA_SOR - min(len(cs) - k, HATTER_LISTA)))
+        dob, lista = cs[:k], cs[k:]
         lathato, regi = lista[:HATTER_LISTA], lista[HATTER_LISTA:]
-        reszlet = (f'<details class="tovabbi-hirek"><summary>Korábban ({len(regi)})</summary>'
+        reszlet = (f'<details class="tovabbi-hirek"{"" if lathato else " open"}><summary>Korábban ({len(regi)})</summary>'
                    f'<ul class="lista">{"".join(sor_(c) for c in regi)}</ul></details>') if regi else ""
-        elso = not fulek
-        fulek.append(f'<button type="button" class="hely-ful hatter-ful" data-lap="{f["id"]}" style="--r:{f["szin"]}" '
-                     f'aria-selected="{str(elso).lower()}">{e(f.get("rovid", f["nev"]))}</button>')
-        hasabok.append(f'''<div class="hatter-hasab{" aktiv" if elso else ""}" data-srcs="{f["id"]}" data-lap="{f["id"]}">
-  <h3 class="helynev" style="--r:{f["szin"]}">{e(f["nev"])}</h3>
-  {"".join(doboz(c) for c in dob)}
-  {f'<ul class="lista">{"".join(sor_(c) for c in lathato)}</ul>' if lathato else ""}{reszlet}
+        elso = not lapok_
+        fulek.append(f'<button type="button" class="hely-ful hatter-ful" data-lap="{f["id"]}" data-srcs="{f["id"]}" '
+                     f'style="--r:{f["szin"]}" aria-selected="{str(elso).lower()}">'
+                     f'{e(f.get("rovid", f["nev"]))} <span class="db">{len(cs)}</span></button>')
+        lapok_.append(f'''<div class="hely hatter-lap" data-lap="{f["id"]}" data-srcs="{f["id"]}" style="--r:{f["szin"]}"{"" if elso else " hidden"}>
+  <div class="hely-kiemelt">{"".join(doboz(c) for c in dob)}</div>
+  <div class="hely-lista">{f'<ul class="lista">{"".join(sor_(c) for c in lathato)}</ul>' if lathato else ""}{reszlet}</div>
 </div>''')
     html_ = f'''<section class="rovat" id="hatter" style="--r:{HATTER_SZIN}">
   {rovatfej("hatter", "Háttér", HATTER_SZIN, len(cs_lista))}
   <div class="hely-fulek hatter-fulek" role="tablist">{"".join(fulek)}</div>
-  <div class="tartalom hatter-hasabok{" ot-hasab" if len(hasabok) == 5 else ""}">{"".join(hasabok)}</div>
+  <div class="tartalom helyek">{"".join(lapok_)}</div>
 </section>'''
     return html_, f'<a href="#hatter" style="--r:{HATTER_SZIN}">Háttér</a>'
 
@@ -3226,30 +3231,12 @@ summary:hover{color:var(--tinta)}
 
 /* helyi rovat */
 .helyek{display:block}
-.hatter-hasabok{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;align-items:start}
-@media (max-width:1199px){.hatter-hasabok{grid-template-columns:repeat(2,1fr)}}
-/* öt lap: széles képernyőn öt hasáb, közepesen felül három, alul két szélesebb hasáb */
-.hatter-hasabok.ot-hasab{grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
-.hatter-hasabok.ot-hasab .hatter-hasab{padding:1rem .95rem}
-/* a keskeny hasábban a doboz fölött nem ismételjük a lap nevét (a hasáb feje mutatja), a listában az idő a cím fölé kerül */
-/* keskeny hasábban a hosszú magyar szavak elválasztva (a böngésző magyar elválasztásával), végső esetben a hasáb
-   szélén megtörve, hogy ne lógjanak ki; öt hasábnál a cím valamivel kisebb */
-.hatter-hasab :is(h3,h4,.lista){hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;overflow-wrap:break-word}
-/* #hatter: az azonosító miatt erősebb az általános .rovat .doboz h3 szabálynál */
-@media (min-width:641px){#hatter .doboz:not(.kiemelt) h3{font-size:1.1rem;line-height:1.26}}
-@media (min-width:1400px){#hatter .hatter-hasabok.ot-hasab .doboz h3{font-size:1.06rem;line-height:1.24}}
-@media (min-width:1400px){.hatter-hasabok.ot-hasab .doboz .meta .forras{display:none}
-  .hatter-hasabok.ot-hasab .lista li{display:block}.hatter-hasabok.ot-hasab .lista li time{display:block;margin-bottom:.1rem}}
-@media (max-width:1399px){.hatter-hasabok.ot-hasab{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .hatter-hasabok.ot-hasab > :nth-child(-n+3){grid-column:span 2}.hatter-hasabok.ot-hasab > :nth-child(n+4){grid-column:span 3}}
-@media (max-width:999px){.hatter-hasabok.ot-hasab{grid-template-columns:repeat(2,1fr)}
-  .hatter-hasabok.ot-hasab > *{grid-column:auto!important}}
-@media (max-width:640px){.hatter-hasabok.ot-hasab{grid-template-columns:1fr}}
-.hely-fulek.hatter-fulek{display:none}
-@media (max-width:640px){.hatter-hasabok{grid-template-columns:1fr}.hely-fulek.hatter-fulek{display:flex}.hatter-hasab:not(.aktiv){display:none}}
-.hatter-hasab{background:color-mix(in srgb,var(--r) 7%,var(--lap));border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;gap:.7rem}
-.hatter-hasab .lista{columns:1;margin:0}
-.hatter-hasab .lista time{min-width:3.4rem;font-size:.78rem;white-space:nowrap}
+/* Háttér: a helyi rovat füles elrendezése; a kártyán nem ismételjük a lap nevét (a fül mutatja) */
+#hatter .doboz .meta .forras{display:none}
+/* itt a kártyákon kép is van (a többi nem újságos rovatban a bélyeg rejtett); kissé nagyobb, fekvő */
+#hatter .doboz .belyeg{display:block;width:150px;height:100px}
+@media (max-width:640px){#hatter .doboz .belyeg{width:88px;height:66px}}
+.hely-fulek.hatter-fulek{flex-wrap:wrap}
 .hatter-rov{font-size:.74rem;color:var(--halvany,#888);margin-left:.35rem;white-space:nowrap}
 .hely-fulek{display:flex;gap:.5rem;margin:0 0 1rem;overflow-x:auto;scrollbar-width:none}
 .hely-ful{font:inherit;font-weight:700;font-size:1rem;padding:.35rem .9rem;border-radius:5px;cursor:pointer;white-space:nowrap;
@@ -3467,12 +3454,12 @@ document.addEventListener('click',ev=>{
 // a kép nélküli bélyegek helyére a lap aktuális fejléce
 addEventListener('load',()=>{ const lg=[...document.querySelectorAll('#fej .logo')].find(l=>l.getClientRects().length);
   if(lg) document.querySelectorAll('.kep-helyett:empty').forEach(d=>d.appendChild(lg.cloneNode(true))); });
-// háttér rovat fülei (csak telefonon látszanak): a választás megmarad
+// háttér rovat fülei: a választás megmarad
 (function(){
   const fulek=[...document.querySelectorAll('.hatter-ful')]; if(!fulek.length) return;
   const valt=(az,ment)=>{ if(!fulek.some(f=>f.dataset.lap===az)) return;
     fulek.forEach(f=>f.setAttribute('aria-selected',f.dataset.lap===az));
-    document.querySelectorAll('.hatter-hasab').forEach(d=>d.classList.toggle('aktiv',d.dataset.lap===az));
+    document.querySelectorAll('.hatter-lap').forEach(d=>d.hidden=d.dataset.lap!==az);
     if(ment) tarol.set('hp_hatter',az); };
   valt(tarol.get('hp_hatter',''),false);
   fulek.forEach(f=>f.addEventListener('click',()=>valt(f.dataset.lap,true)));
@@ -3501,6 +3488,10 @@ function szur(){
     if(!rejt&&el.dataset.alt&&(el.dataset.csere||s.some(x=>rejtettForras.has(x)))){csere(el);el.dataset.csere='1';}
   });
   cikkSzam();
+  // ha a kiválasztott háttér-lapot elrejtette a forrásszűrő, az első látható lap nyílik meg
+  const hf=[...document.querySelectorAll('.hatter-ful')];
+  if(hf.length&&!hf.some(f=>f.getAttribute('aria-selected')==='true'&&!f.classList.contains('rejtett'))){
+    const elso=hf.find(f=>!f.classList.contains('rejtett')); if(elso) elso.click(); }
 }
 document.querySelectorAll('.szuro input').forEach(i=>{
   i.checked=!rejtettForras.has(i.value);
