@@ -1451,9 +1451,22 @@ MERES_TERKEP_JS = r"""
 const V=__VETITES__, k=document.currentScript.closest('.ido-meres'); if(!k) return;
 const t=k.querySelector('.meres-terkep'), g=t.querySelector('.mt-pontok'), bub=t.querySelector('.mt-buborek'), svg=t.querySelector('svg');
 const valto=k.querySelector('.meres-valto'), NS='http://www.w3.org/2000/svg';
-const SK=[[-15,'#4338ca'],[-8,'#2563eb'],[-2,'#0284c7'],[3,'#0891b2'],[9,'#16a34a'],[15,'#65a30d'],[20,'#ca8a04'],[25,'#ea580c'],[30,'#dc2626']];
-function szin(f){let c=SK[0][1]; for(const [h,s] of SK){ if(f>=h-2.5) c=s; } return c;}
 const TOBBI=__TOBBI__, gk=document.createElementNS(NS,'g'); gk.setAttribute('class','mt-kicsik'); g.before(gk);
+// Színskála: a pillanatnyi különbségeket kiemeli, de a színek a valódi hőmérséklethez kötődnek.
+// Az állomások középső 90%-ának terjedelmét legalább SK_MIN fokosra nyújtjuk (legfeljebb SK_MAXNY-szeresére)
+// a mediánra középre igazítva, és ezt a nyújtott értéket színezzük az abszolút skálán: így +5 fokos
+// legmelegebb pont sem lesz „forró vörös”, egy nyári +35 fok viszont igen. A szélső állomások a skála végét kapják.
+const PAL=[[-14,[45,30,110]],[-6,[49,54,149]],[0,[69,117,180]],[5,[116,173,209]],[9,[224,243,248]],[13,[254,224,144]],
+           [17,[253,174,97]],[22,[244,109,67]],[28,[215,48,39]],[34,[165,0,38]]];
+const SK_MIN=16, SK_MAXNY=6;
+const FS=TOBBI.map(x=>x[2]).concat([...k.querySelectorAll('.meres-lista li[data-t]')].map(li=>parseFloat(li.dataset.t)))
+  .filter(f=>!isNaN(f)).sort((a,b)=>a-b);
+const kv=q=>FS.length?FS[Math.round(q*(FS.length-1))]:10, SKA=kv(.05), SKF=kv(.95), MED=kv(.5);
+const NY=Math.min(SK_MAXNY,Math.max(1,SK_MIN/Math.max(SKF-SKA,.1)));
+function rgbe(f){f=Math.max(SKA,Math.min(SKF,f)); const T=MED+(f-MED)*NY;
+  if(T<=PAL[0][0]) return PAL[0][1]; for(let i=1;i<PAL.length;i++){const [a,ca]=PAL[i-1],[b,cb]=PAL[i];
+    if(T<=b){const u=(T-a)/(b-a); return ca.map((v,j)=>Math.round(v+(cb[j]-v)*u));}} return PAL[PAL.length-1][1];}
+const szin=f=>'rgb('+rgbe(f)+')';
 // a határ menti állomás pontja a stilizált (egyszerűsített) körvonalon belülre kerüljön: ha kívül esne, az ország
 // közepe felé toljuk, amíg kb. egy km-rel bentebb nem kerül
 // (a kitöltésvizsgálathoz a térképnek megjelenítve kell lennie: amíg a pontok készülnek, láthatatlanul kirajzoljuk)
@@ -1525,7 +1538,33 @@ if(MIND.length>1){
     sor.addEventListener('mouseleave',()=>{gy.classList.remove('villan'); bub.classList.remove('lat'); o.p&&o.p.classList.remove('aktiv');});
   });
 }
-function allit(m){k.classList.toggle('terkepes',m==='terkep');
+// hőtérkép: az állomások közti terület színe a közeli mérések távolsággal súlyozott átlagából;
+// az ország körvonalára vágva, a folyók és a Balaton alatt. Csak a térkép első megjelenítésekor számoljuk.
+let felulet=false;
+function hoterkep(){ if(felulet||MIND.length<3) return; felulet=true;
+  const vb=svg.viewBox.baseVal, L=2, W=Math.ceil(vb.width/L), H=Math.ceil(vb.height/L);
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d'), im=cx.createImageData(W,H);
+  const P=MIND.map(o=>[o.x,o.y,o.f]);
+  for(let j=0;j<H;j++) for(let i=0;i<W;i++){
+    const x=vb.x+(i+.5)*L, y=vb.y+(j+.5)*L; let sw=0, sf=0;
+    for(const [px,py,f] of P){ const d2=(px-x)*(px-x)+(py-y)*(py-y)+9, w=1/(d2*Math.sqrt(d2)); sw+=w; sf+=w*f; }
+    const c=rgbe(sf/sw), n=(j*W+i)*4; im.data[n]=c[0]; im.data[n+1]=c[1]; im.data[n+2]=c[2]; im.data[n+3]=255; }
+  cx.putImageData(im,0,0);
+  const defs=document.createElementNS(NS,'defs'); defs.innerHTML=`<clipPath id="mt-vago"><path d="${OP.getAttribute('d')}"/></clipPath>`;
+  svg.prepend(defs);
+  const img=document.createElementNS(NS,'image'); img.setAttribute('class','mt-hoterkep'); img.setAttribute('href',cv.toDataURL());
+  [['x',vb.x],['y',vb.y],['width',W*L],['height',H*L]].forEach(([a,v])=>img.setAttribute(a,v));
+  img.setAttribute('preserveAspectRatio','none'); img.setAttribute('clip-path','url(#mt-vago)');
+  const kv_=document.createElementNS(NS,'path'); kv_.setAttribute('class','mt-korvonal'); kv_.setAttribute('d',OP.getAttribute('d'));
+  OP.after(img, kv_);
+  // színskála a jobb alsó sarokban: a térképen látható tartomány
+  const lg=document.createElement('div'); lg.className='mt-skala';
+  const lepes=[0,.25,.5,.75,1].map(q=>'rgb('+rgbe(SKA+(SKF-SKA)*q)+') '+q*100+'%').join(',');
+  lg.innerHTML=`<span>${tized(SKA)}°</span><i style="background:linear-gradient(90deg,${lepes})"></i><span>${tized(SKF)}°</span>`;
+  lg.title='A színek a térképen látható tartományt mutatják (a szélső 5–5% állomás a skála végének színét kapja)';
+  t.appendChild(lg);
+}
+function allit(m){k.classList.toggle('terkepes',m==='terkep'); if(m==='terkep') hoterkep();
   valto.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));}
 valto.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; allit(b.dataset.m);
   try{localStorage.setItem('hp_meres_nezet',b.dataset.m)}catch(_){}});
@@ -3148,6 +3187,12 @@ summary:hover{color:var(--tinta)}
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
+.mt-hoterkep{opacity:.6}
+@media (prefers-color-scheme:dark){:root:not([data-tema=vilagos]) .mt-hoterkep{opacity:.8}}
+:root[data-tema=sotet] .mt-hoterkep{opacity:.8}
+.mt-korvonal{fill:none;stroke:color-mix(in srgb,var(--r) 45%,var(--felulet));stroke-width:.85;stroke-linejoin:round}
+.mt-skala{position:absolute;right:.4rem;bottom:.1rem;display:flex;align-items:center;gap:.35rem;font:600 .7rem/1 system-ui,sans-serif;color:var(--halvany);font-variant-numeric:tabular-nums}
+.mt-skala i{display:block;width:7rem;height:.5rem;border-radius:.25rem}
 .mt-szelso{position:absolute;left:0;top:0;font-size:.74rem;line-height:1.45;color:var(--halvany);z-index:2}
 .mt-szelso [data-sz]{cursor:default}.mt-szelso [data-sz]:hover{color:var(--tinta)}
 .mt-szelso b{color:var(--tinta);font-variant-numeric:tabular-nums;margin:0 .15rem}
