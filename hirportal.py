@@ -2275,18 +2275,20 @@ def hely_azon(hely):
 
 
 def helyi_rovat(helyi_cs):
-    """Helyi rovat fülekkel: egyszerre egy hely látszik (alapból az első, a választást a böngésző megjegyzi;
+    """Helyi rovat fülekkel: egyszerre egy hely látszik (alapból a legfrissebb, a választást a böngésző megjegyzi;
     ?hely=komlo a címben). Bal oldalon a legfrissebb hírek kiemelve, jobbra a többi friss hír listája,
     alatta a korábbiak napokra bontva."""
     if not helyi_cs:
         return "", ""
     helyek = list(dict.fromkeys(f["hely"] for f in FORRASOK if f.get("hely")))
+    csoport = {hely: sorted([c for c in helyi_cs if FN[c["fo"]["forras"]].get("hely") == hely],
+                            key=lambda c: c["ido"], reverse=True) for hely in helyek}
+    # a fülek sorrendje a frissességet követi (mint a Háttérnél): elöl az a hely, ahol a legújabb hír jelent meg;
+    # egyenlőségnél a FORRASOK sorrendje dönt
+    helyek = sorted((h for h in helyek if csoport[h]), key=lambda h: csoport[h][0]["ido"], reverse=True)
     fulek, lapok_ = [], []
     for hely in helyek:
-        cs = sorted([c for c in helyi_cs if FN[c["fo"]["forras"]].get("hely") == hely],
-                    key=lambda c: c["ido"], reverse=True)
-        if not cs:
-            continue
+        cs = csoport[hely]
         az = hely_azon(hely)
         elso = not lapok_
         kiemelt = cs[:DOBOZ_HELYENKENT]
