@@ -2568,11 +2568,16 @@ h1,h2,h3,h4{font-family:var(--cimbetu);font-stretch:var(--cim-nyujt,100%);margin
 .nav-logo svg{height:1.45rem;width:auto;display:block}
 .nav-logo .logo-nepszava{height:1.5rem}
 .fej-elrejtve .nav-logo{max-width:14rem;opacity:1;margin-right:.7rem}
-/* ha a logó is megjelenik, a gombok kicsit kisebbek; ha így sem férnek el (széles betű, nagyítás), a „szuk” osztály
-   tovább tömörít: elmarad a színes pötty, kisebb a betű */
+/* ha a logó is megjelenik, a gombok kicsit kisebbek; ha így sem férnek el (tablet, széles betű, nagyítás), két
+   lépésben tömörítünk: „szuk”: kisebb betű, szorosabb gombok, kisebb pötty; „szukebb”: elmarad a pötty is */
 .fej-elrejtve .nav-belso a:not(.nav-logo){font-size:.84rem}
-.nav-belso.szuk a:not(.nav-logo){font-size:.8rem;padding:.2rem .45rem}
-.nav-belso.szuk a:not(.nav-logo)::before{display:none}
+.nav-belso.szuk{gap:.22rem;padding-left:1rem;padding-right:1rem}
+.nav-belso.szuk a:not(.nav-logo){font-size:.8rem;padding:.2rem .42rem;gap:.28rem}
+.nav-belso.szuk a:not(.nav-logo)::before{width:.4rem;height:.4rem}
+.fej-elrejtve .nav-belso.szuk .nav-logo{margin-right:.5rem}
+.nav-belso.szuk .nav-logo svg{height:1.25rem}
+.nav-belso.szuk .nav-logo .logo-nepszava{height:1.3rem}
+.nav-belso.szukebb a:not(.nav-logo)::before{display:none}
 @media (prefers-reduced-motion:reduce){.nav-logo{transition:none}}
 /* rovatgombok: enyhén lekerekített sarok, mint a Források gombon, elöl a rovat színes pöttyével */
 .nav-belso a:not(.nav-logo){flex-shrink:0;font-family:var(--cimbetu);font-stretch:var(--cim-nyujt,100%);font-size:.9rem;font-weight:var(--cim-suly,700);letter-spacing:-.005em;padding:.22rem .55rem;border-radius:5px;color:#fff;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.24);display:flex;align-items:center;gap:.38rem;transition:background .15s}
@@ -3553,13 +3558,20 @@ if(temaGomb){temaFelirat();temaGomb.addEventListener('click',()=>{
   if(!nav||!fej||!logo) return;
   const a=document.createElement('a'); a.className='nav-logo'; a.href='#'; a.setAttribute('aria-label','Vissza az oldal tetejére');
   a.tabIndex=-1; a.appendChild(logo.cloneNode(true)); nav.insertBefore(a, nav.firstChild);
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(ev=>{const rejt=!ev[0].isIntersecting; document.body.classList.toggle('fej-elrejtve',rejt); a.tabIndex=rejt?0:-1;
-      setTimeout(fer,30); setTimeout(fer,400);})
-      .observe(fej);
-  }
+  // a fejléc eltűnésekor a menüsáv elején megjelenik a kis logó. Az IntersectionObserver mellett görgetéskor és
+  // betöltéskor (visszaállított görgetési helyzet, visszalépés) is ellenőrizzük, így nem maradhat el
+  let rejtve=null;
+  function allapot(rejt){ if(rejt===rejtve) return; rejtve=rejt; document.body.classList.toggle('fej-elrejtve',rejt);
+    a.tabIndex=rejt?0:-1; setTimeout(fer,30); setTimeout(fer,400); }
+  const nez=()=>allapot(fej.getBoundingClientRect().bottom<=0);
+  if('IntersectionObserver' in window) new IntersectionObserver(ev=>allapot(!ev[0].isIntersecting)).observe(fej);
+  let var_=false;
+  addEventListener('scroll',()=>{ if(var_) return; var_=true; requestAnimationFrame(()=>{var_=false; nez();}); },{passive:true});
+  addEventListener('load',nez); addEventListener('pageshow',nez); nez();
   // ha a menügombok nem férnek el egy sorban, tömörebb forma (csak asztali szélességen; mobilon görgethető marad)
-  function fer(){ nav.classList.remove('szuk'); if(innerWidth>900 && nav.scrollWidth>nav.clientWidth+1) nav.classList.add('szuk'); }
+  const tul=()=>nav.scrollWidth>nav.clientWidth+1;
+  function fer(){ nav.classList.remove('szuk','szukebb'); if(innerWidth<=900) return;
+    if(tul()){ nav.classList.add('szuk'); if(tul()) nav.classList.add('szukebb'); } }
   addEventListener('resize',fer); a.addEventListener('transitionend',fer);
   if(document.fonts){ document.fonts.ready.then(fer); document.fonts.addEventListener('loadingdone',fer); } fer();
 })();
