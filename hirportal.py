@@ -1301,6 +1301,8 @@ def meres_lista(meresek):
             szelso.append((a["t"], nev))
         reszlet = meres_reszlet(a)
         leiras = HM_KODOK.get(kod, ("", ""))[0]
+        if kod is not None:   # az égkép órás megfigyelés, sokszor korábbi, mint a hőmérséklet: kiírjuk, hány órai
+            leiras += f' ({bp(a["kod_ido"]).hour} órakor)'
         utotag = rovid[0] if rovid else allomas_utotag(a["nev"], nev)
         if a.get("mag") and a["mag"] >= MERES_HEGYI_M:   # hegyi állomás: a magasság is
             utotag = (utotag + " · " if utotag else "") + f'{round(a["mag"])} m'
@@ -1330,7 +1332,7 @@ def meres_lista(meresek):
     # a térkép halvány kis pontjai: a hálózat többi, hőmérsékletet mérő állomása (a friss mérésűek)
     tobbi = [[round(v["lat"], 4), round(v["lon"], 4), round(v["t"], 1), e(v["nev"].strip()),
               round(v["mag"]) if v.get("mag") is not None else None, ", ".join(meres_reszlet(v)), f'{bp(v["ido"]):%H:%M}']
-             + ([hm_ikon(v["kod"], 32, nap_magassag(v["lat"], v["lon"], v["ido"]) < -0.833), HM_KODOK[v["kod"]][0]]
+             + ([hm_ikon(v["kod"], 32, nap_magassag(v["lat"], v["lon"], v["ido"]) < -0.833), HM_KODOK[v["kod"]][0] + f' ({bp(v["kod_ido"]).hour} órakor)']
                 if v.get("kod") in HM_KODOK and v.get("kod_ido") and v["ido"] - v["kod_ido"] <= timedelta(hours=2) else [])
              for v in meresek.values()
              if not any(v is x for x in hasznalt) and v.get("lat") is not None and v.get("lon") is not None
