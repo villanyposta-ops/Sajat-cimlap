@@ -270,12 +270,14 @@ ROVATOK = [
                      "rendező", "színész", "fesztivál", "könyv"]},
     {"id": "tech", "nev": "Tudomány és tech", "szin": "#6d28d9", "ujsag": True,
      "utvonal": ["tech", "techtud", "tudomany", "tudomany-technika", "kornyezet", "zold", "mobil", "next",
-                 "cegauto", "auto", "autos"],
+                 "cegauto", "auto", "autos",
+                 "eszkombajn"],   # Telex Észkombájn: ismeretterjesztő rovat
      "kulcsszavak": ["kutató", "tudós", "mesterséges intelligencia", "űrszonda", "klíma", "apple",
                      "google", "okostelefon", "szoftver", "energia"]},
     {"id": "eletmod", "nev": "Életmód", "szin": "#a16207", "ujsag": True,
      "utvonal": ["eletmod", "elet-stilus", "elet", "egeszseg", "utazas", "gasztro", "otthon",
-                 "eletstilus", "szepkilatas"],   # Telex Szépkilátás: kirándulós blog
+                 "eletstilus", "szepkilatas",    # Telex Szépkilátás: kirándulós blog
+                 "bulvar"],                       # pl. Infostart bulvárhírei
      "kulcsszavak": ["recept", "egészség", "utazás", "étterem", "kert", "kutya", "macska"]},
     {"id": "sport", "nev": "Sport", "szin": "#15803d", "stadion": True,
      "utvonal": ["sport", "foci", "futball", "sportmenu", "forma-1", "f1"],
