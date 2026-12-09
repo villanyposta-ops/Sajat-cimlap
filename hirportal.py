@@ -154,7 +154,7 @@ MERES_HELYEK = {
     "Nagy-Hideg-hegy": (47.9364, 18.9217), "Nagykanizsa": (46.4561, 16.9706), "Nyíregyháza": (47.99, 21.6906),
     "Paks": (46.5736, 18.8456), "Pécs": (45.995, 18.235), "Sármellék": (46.6942, 17.1575),
     "Siófok": (46.9108, 18.0408), "Szécsény": (48.1067, 19.5156), "Szeged": (46.2561, 20.0906),
-    "Szolnok": (47.1172, 20.2311), "Szombathely": (47.1983, 16.6478), "Veszprém": (47.0828, 17.9706),
+    "Sopron": (47.6817, 16.5845), "Szolnok": (47.1172, 20.2311), "Szombathely": (47.1983, 16.6478),
 }
 MERES_HEGYI_M = 500        # ennél magasabban fekvő állomásnál a név mellett a magasság is látszik
 MERES_ALLOMASOK = [
@@ -174,11 +174,11 @@ MERES_ALLOMASOK = [
     ("Pécs", [39115, "Pécs Árpádtető"]),   # Pogány repülőtér; ha nem jelent, az Árpádtető (az Egyetem 2026 novemberében elhallgatott)
     ("Sármellék", 26514),     # repülőtér, a Balaton nyugati végénél
     ("Siófok", 36100),
+    ("Sopron", 13704),        # Kuruc-domb; az északnyugati sarok, ahol a frontok legtöbbször elsőként megjelennek
     ("Szolnok", 55507),       # repülőtér (égképet nem jelent, de az Alföld közepét lefedi)
     ("Szécsény", "Szécsény"),   # Nógrád, a szlovák határ közelében (Salgótarján környékén nincs automata állomás)
     ("Szeged", 58116),        # külterület
     ("Szombathely", 15310),
-    ("Veszprém", "Szentkirályszabadja repülőtér", "Szentkirályszabadja"),
 ]
 # stilizált Magyarország-térkép a mérések térképes nézetéhez (Natural Earth, közkincs; egyszerűsítve).
 # Vetítés: x = (hossz − 16.05) · cos 47,2° · 100, y = (48.62 − szél) · 100
