@@ -171,7 +171,7 @@ MERES_ALLOMASOK = [
     ("Nagykanizsa", 17809),
     ("Nyíregyháza", "Nyíregyháza repülőtér (észak)", "repülőtér"),   # szám helyett név is megadható; a 3. elem a kiírt rövid név
     ("Paks", 37402),
-    ("Pécs", [39115, "Pécs Árpádtető"]),   # Pogány repülőtér; ha nem jelent, az Árpádtető (az Egyetem 2026 novemberében elhallgatott)
+    ("Pécs", [38528, 39115]),   # Egyetem (égképet is jelent, de nem mindig); ha nincs friss adata, a Pogány repülőtér
     ("Sármellék", 26514),     # repülőtér, a Balaton nyugati végénél
     ("Siófok", 36100),
     ("Sopron", 13704),        # Kuruc-domb; az északnyugati sarok, ahol a frontok legtöbbször elsőként megjelennek
