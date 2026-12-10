@@ -1607,16 +1607,36 @@ RADAR_JS = r"""
     var p = new Image(); p.onload = function(){ idok.push(t); if (idok.length > R.db) idok.shift(); if (!fut) mutat(idok.length-1); frissit(); };
     p.src = url(t); }
   mutat(i); frissit(); setInterval(frissit, 300000);
-  // előtöltés a lejátszáshoz
-  function eltolt(){ idok.forEach(function(t){ var p = new Image(); p.src = url(t); }); }
+  // Lejátszás villogás nélkül: minden képkocka külön <img> a radarkép fölött, egymásra rakva; csak akkor indul,
+  // amikor mind letöltődött és kicsomagolódott (decode), és lejátszás közben csak a láthatóságukat váltjuk.
+  // (Ha a fő kép src-jét cserélnénk, a még nem kész kép helyén egy-egy pillanatra üres lenne a keret.)
+  var kocka = [], kockaIdok = '', kIdok = [], kepDoboz = k.querySelector('.radar-kep'), toltes = false;
+  function kockak(){
+    if (kockaIdok === idok.join()) return Promise.resolve();
+    kocka.forEach(function(e){ e.remove(); }); kockaIdok = idok.join(); kIdok = idok.slice();
+    kocka = idok.map(function(t){ var e = new Image(); e.alt = ''; e.decoding = 'sync'; e.style.visibility = 'hidden';
+      e.src = url(t); kepDoboz.appendChild(e); return e; });
+    return Promise.all(kocka.map(function(e){ return (e.decode ? e.decode() : Promise.resolve()).catch(function(){ e.hibas = true; }); }));
+  }
+  function mutatKocka(j){ i = j; kocka.forEach(function(e, n){ e.style.visibility = n === j ? 'visible' : 'hidden'; });
+    k.querySelector('.radar-ido').textContent = bel(kIdok[j]);
+    csik.style.width = (kIdok.length > 1 ? 100 * j / (kIdok.length - 1) : 100) + '%'; }
+  function leall(){ clearInterval(fut); fut = null; kocka.forEach(function(e){ e.style.visibility = 'hidden'; });
+    img.style.visibility = ''; gomb.textContent = '▶'; gomb.setAttribute('aria-label','Lejátszás'); mutat(idok.length-1); }
   gomb.addEventListener('click', function(){
-    if (fut) { clearInterval(fut); fut = null; gomb.textContent = '▶'; gomb.setAttribute('aria-label','Lejátszás'); mutat(idok.length-1); return; }
-    eltolt(); gomb.textContent = '❚❚'; gomb.setAttribute('aria-label','Megállítás'); mutat(0);
-    fut = setInterval(function(){ mutat(i < idok.length-1 ? i+1 : 0); }, 650);
+    if (fut) { leall(); return; }
+    if (toltes) return;
+    toltes = true; gomb.textContent = '…'; gomb.setAttribute('aria-label','Betöltés');
+    kockak().then(function(){
+      toltes = false; gomb.textContent = '❚❚'; gomb.setAttribute('aria-label','Megállítás');
+      var kov_ = function(j){ for (var n = 0; n < kocka.length; n++) { j = (j + 1) % kocka.length; if (!kocka[j].hibas) return j; } return j; };
+      mutatKocka(0); img.style.visibility = 'hidden';
+      fut = setInterval(function(){ mutatKocka(kov_(i)); }, 650);
+    });
   });
   k.querySelector('.radar-csik').addEventListener('click', function(ev){
     var r = this.getBoundingClientRect(), j = Math.round((ev.clientX - r.left) / r.width * (idok.length-1));
-    if (fut) gomb.click(); mutat(Math.max(0, Math.min(idok.length-1, j)));
+    if (fut) leall(); mutat(Math.max(0, Math.min(idok.length-1, j)));
   });
 })();
 """
