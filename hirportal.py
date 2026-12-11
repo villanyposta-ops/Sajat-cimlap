@@ -2735,7 +2735,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .fej-ido{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root[data-tema=vilagos] .fej-ido small{color:var(--halvany);opacity:1}
-:root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:var(--vonal,3px) solid var(--fejszin,#16202f);box-shadow:none}
+:root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:var(--vonal-v,3px) solid var(--fejszin,#16202f);box-shadow:none}
 :root[data-tema=vilagos] .nav-logo{color:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo)::before{box-shadow:none}
@@ -2755,7 +2755,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .fej-ido{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root:not([data-tema=sotet]) .fej-ido small{color:var(--halvany);opacity:1}
-:root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:var(--vonal,3px) solid var(--fejszin,#16202f);box-shadow:none}
+:root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:var(--vonal-v,3px) solid var(--fejszin,#16202f);box-shadow:none}
 :root:not([data-tema=sotet]) .nav-logo{color:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo)::before{box-shadow:none}
@@ -2765,7 +2765,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 }
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
-.rovatfej::after{content:"";flex:1;height:var(--vonal,3px);border-radius:0;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
+.rovatfej::after{content:"";flex:1;height:var(--vonal-v,3px);border-radius:0;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
 .csuk::after{content:"";display:inline-block;width:.42rem;height:.42rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.2rem) rotate(45deg);margin-left:.6rem;opacity:.8}
 .rovat.csukva .csuk::after{transform:translateY(-.05rem) rotate(-45deg)}
 .rovat.csukva .tartalom{display:none}
@@ -2778,9 +2778,9 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .doboz.kiemelt-magas .lead{-webkit-line-clamp:6}
 .doboz.szines .kiemelt-kep{background:rgb(0 0 0/.15)}
 /* rovatszínű sáv a nem színes kiemelt kártya tetején */
-.doboz.kiemelt:not(.szines){border-top:var(--vonal,3px) solid var(--r);padding-top:calc(1rem - 2px)}
+.doboz.kiemelt:not(.szines){border-top:var(--vonal-v,3px) solid var(--r);padding-top:calc(1rem - 2px)}
 .rovat.ujsag .doboz{--bp:1.2rem}
-.doboz.tobblap::before{content:"";position:absolute;top:7px;left:var(--bp);right:var(--bp);height:var(--vonal,3px);
+.doboz.tobblap::before{content:"";position:absolute;top:7px;left:var(--bp);right:var(--bp);height:var(--vonal-v,3px);
   background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);border-radius:0;pointer-events:none;z-index:2}
 /* „vezércikk”: kép nélküli kiemelt kártya nagy, dőlt címmel */
 .doboz.vezer .kiemelt-kep{display:none}
@@ -3618,7 +3618,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 }
 /* az összevont hírek jele itt is a doboz tetején futó, jobbra elhalványuló rovatszínű vonal – a címlistában
    a választóvonalakhoz igazodva rövidebb */
-.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:var(--vonal,3px);border-radius:0;
+.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:var(--vonal-v,3px);border-radius:0;
   background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .ra{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:.8rem 1rem .85rem}
 :is(.rovat.laza,.rovat.stadion) .kepfej .meta,:is(.rovat.laza,.rovat.stadion) .kepfej .meta *{color:#fff}
@@ -3925,7 +3925,7 @@ FEJ_JS = r"""(function(){
   // a színes vonalak vastagsága egész eszközképpontra kerekítve (100%-on 3 px, 125%-on 3,2 px = 4 képpont):
   // különben a nagyított kijelzőn a keretek 3, a többi vonal 4 képpontos lenne
   function vonal(){ var d = window.devicePixelRatio || 1;
-    document.documentElement.style.setProperty('--vonal', (Math.max(1, Math.round(3 * d)) / d) + 'px'); }
+    document.documentElement.style.setProperty('--vonal-v', (Math.max(1, Math.round(3 * d)) / d) + 'px'); }
   vonal(); window.addEventListener('resize', vonal);
   var fej = document.getElementById('fej'); if (!fej) return;
   // napszak szerinti háttérszín (a néző saját órája szerint)
