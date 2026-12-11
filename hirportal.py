@@ -3524,7 +3524,12 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
    nélküli kis dobozai és alsó, négyhasábos friss sávja) talpatlan Inter betűvel: a talpas főcímek alatti második szint */
 :is(.elso .top-szel .fo-hir.kis h3,main .rovat:not(.laza,.stadion,.idojaras,#egyeb) :is(.hasabos .hb-sor h4,.fs-racs h4,
   .doboz:not(.kiemelt):not(:has(.lead,img)) h3)){font-family:"Inter",system-ui,"Segoe UI",sans-serif;font-stretch:100%;
-  font-weight:var(--kis-suly,500);letter-spacing:-.006em}
+  font-weight:var(--kis-suly,500);letter-spacing:-.008em;
+  font-size-adjust:.5}
+/* az Inter széles és nagy x-magasságú: a font-size-adjust a meglévő méretek átírása nélkül kisebbíti (kb. 8%-kal,
+   a Topban, ahol eleve nagyobbak a címek, kb. 14%-kal) */
+.elso .top-szel .fo-hir.kis h3{font-size-adjust:.47}
+.elso .top-szel .fo-hir.kis h3 .ido{font-family:"Inter",system-ui,sans-serif;font-size-adjust:none}
 :is(.elso .top-szel .fo-hir.kis h3,main .rovat:not(.laza,.stadion,.idojaras,#egyeb) :is(.hasabos .hb-sor h4,.fs-racs h4)) .forras{font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-tema=vilagos]){--kis-suly:460}}
 :root[data-tema=sotet]{--kis-suly:460}
@@ -3865,7 +3870,7 @@ FEJ_JS = r"""(function(){
     document.head.appendChild(lk4);
     // a sűrű címlisták talpatlan betűje (Inter; a Google a latin-ext részhalmazzal együtt adja, így az ő, ű is saját betű)
     var lk5 = document.createElement('link'); lk5.rel = 'stylesheet';
-    lk5.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap';
+    lk5.href = 'https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..700;1,400..700&display=swap';
     document.head.appendChild(lk5);
   }
   fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
