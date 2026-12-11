@@ -1692,8 +1692,8 @@ TELEPULESEK = [["Aba",47.029,18.522],["Abaliget",46.143,18.117],["Abasár",47.79
 
 IDO_JS = r"""(function(){
   var D = __IDO_ADAT__;
-  var doboz = document.getElementById('ido-itt'); if (!doboz || !navigator.geolocation) return;
-  doboz.hidden = false;
+  var doboz = document.getElementById('ido-itt');
+  var vanHely = !!(doboz && navigator.geolocation); if (vanHely) doboz.hidden = false;
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var EJ = {nap: 'hold', napfelho: 'holdfelho'};
   function rajz(nev, m, ejjel){ if (ejjel && EJ[nev]) nev = EJ[nev];
@@ -1728,18 +1728,47 @@ IDO_JS = r"""(function(){
     var leir = m && m[5] ? m[5][0] : (D.wmo[c.weather_code]||[''])[0];
     // hőérzet és szél: közeli állomásnál a mért szélből és páratartalomból (ausztrál „apparent temperature”
     // képlet, ugyanaz, amit az Open-Meteo is használ), különben az Open-Meteo értéke
-    var hoerzet = Math.round(c.apparent_temperature), szel = Math.round(c.wind_speed_10m);
-    if (m && m[6] != null) {
-      szel = Math.round(m[6] * 3.6);
-      var gozny = m[7] != null ? m[7] / 100 * 6.105 * Math.exp(17.27 * m[3] / (237.7 + m[3])) : 0;
-      hoerzet = Math.round(m[3] + 0.33 * gozny - 0.70 * m[6] - 4.00);
-    }
+    var hs = hoerzetSzel(c, m), hoerzet = hs[0], szel = hs[1];
     var forras = m ? '<p class="ido-mert">Mérve '+m[4]+'-kor · '+esc(m[2])+'</p>' : '<p class="ido-mert">Becsült érték (Open-Meteo)</p>';
     return '<h3><span class="ido-itt-jel" aria-hidden="true">◉</span> '+esc(nev)+'</h3>'+forras+
       '<div class="ido-most">'+ik+'<span class="ido-fok">'+fok+'°</span>'+
       '<span class="ido-leiras">'+esc(leir)+'<br><small>hőérzet '+hoerzet+
       '°, szél '+szel+' km/h</small></span></div>'+nap_sor(d)+orak(a.hourly)+
       '<ul class="ido-napok">'+napok+'</ul><p class="ido-elo-forras">Előrejelzés: Open-Meteo</p>';
+  }
+  function hoerzetSzel(c, m){
+    var hoerzet = Math.round(c.apparent_temperature), szel = Math.round(c.wind_speed_10m);
+    if (m && m[6] != null) {
+      szel = Math.round(m[6] * 3.6);
+      var gozny = m[7] != null ? m[7] / 100 * 6.105 * Math.exp(17.27 * m[3] / (237.7 + m[3])) : 0;
+      hoerzet = Math.round(m[3] + 0.33 * gozny - 0.70 * m[6] - 4.00);
+    }
+    return [hoerzet, szel];
+  }
+  // a fejléc címkéje: a helyhez 15 km-en belüli állomás mért értéke, különben az Open-Meteo becslése
+  var fi = document.getElementById('fej-ido'), sajatKesz = false;
+  function fejIdo(lat, lon, nev, a){
+    if (!fi || !a || !a.current) return;
+    var c = a.current, m = null, mt = 15;
+    (D.allomasok || []).forEach(function(s){ var k = tav(lat, lon, s[0], s[1]); if (k < mt) { mt = k; m = s; } });
+    var fok = m ? Math.round(m[3]) : Math.round(c.temperature_2m), ejjel = c.is_day === 0;
+    var ik = m && m[5] ? rajz(m[5][1], 32, ejjel) : ikon(c.weather_code, 32, ejjel);
+    var leir = m && m[5] ? m[5][0] : (D.wmo[c.weather_code]||[''])[0];
+    var hs = hoerzetSzel(c, m);
+    fi.innerHTML = ik + '<span><b>' + fok + '°</b><small>' + esc(nev) + '</small></span>';
+    fi.title = leir + ', hőérzet ' + hs[0] + '°, szél ' + hs[1] + ' km/h · ' +
+      (m ? 'mérve ' + m[4] + '-kor, ' + m[2] : 'becsült érték (Open-Meteo)') + ' – kattints a részletekért';
+    fi.setAttribute('aria-label', nev + ': ' + fok + ' fok, ' + leir);
+    fi.hidden = false;
+  }
+  // alapértelmezés (amíg nincs saját hely): Pécs
+  function fejAlap(){
+    if (!fi) return;
+    var lat = 46.07, lon = 18.23;
+    fetch(D.url.split('&daily')[0].replace('{lat}', lat).replace('{lon}', lon) + '&timezone=Europe%2FBudapest')
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(a){ if (!sajatKesz) fejIdo(lat, lon, 'Pécs', a); })
+      .catch(function(){});
   }
   // napkelte, napnyugta, a nappal hossza (ma)
   function nap_sor(d){
@@ -1768,6 +1797,7 @@ IDO_JS = r"""(function(){
       .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(a){
         doboz.innerHTML = kartya(helynev(lat, lon), a); doboz.classList.add('ido-itt-kesz');
+        sajatKesz = true; fejIdo(lat, lon, helynev(lat, lon), a);
         var h3 = doboz.querySelector('h3');
         if (h3) {
           if (pontossag) {   // a hely pontossága: nagy érték = a gép csak becsülte (Wi-Fi, IP-cím)
@@ -1796,6 +1826,8 @@ IDO_JS = r"""(function(){
       '<button type="button" class="ido-gomb">Időjárás a saját helyeden</button>';
     doboz.querySelector('button').addEventListener('click', kerd);
   }
+  fejAlap();
+  if (!vanHely) return;
   // ha korábban már engedélyezted, magától betölt; különben gombbal kérjük
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'geolocation' }).then(function(s){ s.state === 'granted' ? kerd() : gomb(); }, gomb);
@@ -2495,6 +2527,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
     <a class="logo-link" href="#" aria-label="{e(OLDAL_CIM)}">{logok if OLDAL_CIM == "A Kezdőlap" else f'<span class="nev">{e(OLDAL_CIM)}</span>'}</a>
     <div class="datum"><span class="nap">{most.year}. {HONAPOK[most.month-1]} {most.day}., {NAPOK[most.weekday()]}</span>
       <span class="frissitve">frissítve {most:%H:%M}</span></div>
+    <a class="fej-ido" id="fej-ido" href="#idojaras" hidden></a>
     <div class="fej-gombok">
     <button type="button" class="tema-gomb frissit-gomb" id="frissit-gomb" aria-label="Címlap frissítése" title="Címlap frissítése">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>
@@ -2650,12 +2683,35 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .rovatnav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--fejszin,#16202f) 68%,#000);box-shadow:0 1px 0 rgb(0 0 0/.25)}
 /* fejléc, B elrendezés: balra a cím, mellette a dátum, jobbra a gombok (keskeny kijelzőn marad a kétsoros elrendezés) */
 @media (min-width:901px){
-.fejsor{grid-template-columns:auto auto 1fr;gap:1.4rem}
+.fejsor{grid-template-columns:auto auto auto 1fr;gap:1.4rem}
 .logo-link{grid-column:1;justify-self:start}
 .fejsor .datum{grid-column:2;border-left:1px solid rgb(255 255 255/.3);padding-left:1.4rem}
+.fejsor .fej-ido{grid-column:3;grid-row:1}
+.fejsor .fej-gombok{grid-column:4}
 .fej-nemzeti .logo-link{align-items:flex-start}
 }
-@media (max-width:900px){.logo-link{justify-self:start}.fej-nemzeti .logo-link{align-items:flex-start}}
+@media (max-width:900px){.logo-link{justify-self:start}.fej-nemzeti .logo-link{align-items:flex-start}
+.fejsor{grid-template-columns:auto 1fr auto}
+.fejsor .fej-ido{grid-column:2;grid-row:2;justify-self:start}
+.fejsor .fej-gombok{grid-column:3}}
+/* a fejléc időjárás-címkéje: égkép, hőmérséklet, alatta a hely; kattintásra az Időjárás rovathoz ugrik */
+.fej-ido{display:flex;align-items:center;gap:.5rem;color:inherit;text-decoration:none;border-left:1px solid rgb(255 255 255/.3);
+  padding-left:1.2rem;line-height:1.15}
+.fej-ido[hidden]{display:none}
+.fej-ido .ido-ikon{width:2rem;height:2rem}
+.fej-ido b{display:block;font:700 1.3rem/1.1 var(--cimbetu)}
+.fej-ido small{display:block;font-size:.8rem;opacity:.75;white-space:nowrap}
+.fej-ido:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+/* telefonon: a hőmérséklet a cím mellé kerül jobbra, alatta a dátum és a gombok */
+@media (max-width:600px){
+.fejsor{grid-template-columns:1fr auto}
+.logo-link{grid-column:1;grid-row:1}
+.fejsor .fej-ido{grid-column:2;grid-row:1;justify-self:end;border-left:0;padding-left:0}
+.fejsor .datum{grid-column:1;grid-row:2}
+.fejsor .fej-gombok{grid-column:2;grid-row:2}
+.fej .nap,.fej .forrasmenu summary{white-space:nowrap}
+.fej-nemzeti .logo-link{max-width:14rem}
+}
 /* világos téma: halvány, a napszak színével árnyalt fejléc fekete címmel; a napszak színét a rovatsor viszi
    (sötét témán marad a teljes, napszakszínű fejléc) */
 :root[data-tema=vilagos] .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
@@ -2668,7 +2724,14 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root[data-tema=vilagos] .fej .forrasmenu summary::after{color:var(--halvany)}
 :root[data-tema=vilagos] .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
 :root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--tinta)}
-:root[data-tema=vilagos] .rovatnav{background:var(--fejszin,#16202f)}
+:root[data-tema=vilagos] .fej-ido{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root[data-tema=vilagos] .fej-ido small{color:var(--halvany);opacity:1}
+:root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
+:root[data-tema=vilagos] .nav-logo{color:var(--tinta)}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:box-shadow .15s}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo)::before{box-shadow:none}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo):hover{background:transparent;border-color:transparent;box-shadow:inset 0 -3px 0 var(--fejszin,#16202f)}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
 @media (prefers-color-scheme:light){
 :root:not([data-tema=sotet]) .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
 :root:not([data-tema=sotet]) .logo-link{color:var(--tinta)}
@@ -2680,7 +2743,14 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root:not([data-tema=sotet]) .fej .forrasmenu summary::after{color:var(--halvany)}
 :root:not([data-tema=sotet]) .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
 :root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--tinta)}
-:root:not([data-tema=sotet]) .rovatnav{background:var(--fejszin,#16202f)}
+:root:not([data-tema=sotet]) .fej-ido{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root:not([data-tema=sotet]) .fej-ido small{color:var(--halvany);opacity:1}
+:root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
+:root:not([data-tema=sotet]) .nav-logo{color:var(--tinta)}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:box-shadow .15s}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo)::before{box-shadow:none}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):hover{background:transparent;border-color:transparent;box-shadow:inset 0 -3px 0 var(--fejszin,#16202f)}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
 }
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
@@ -3899,7 +3969,20 @@ FEJ_JS = r"""(function(){
     var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = href;
     document.head.appendChild(l);
   }
-  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = szin;
+  // az ablak / mobil címsor színe: sötét témán a napszak színe, világoson a fejléc halvány árnyalata
+  var tc = document.querySelector('meta[name="theme-color"]');
+  function kever(h, p){ var a = [1,3,5].map(function(i){ return parseInt(h.slice(i, i+2), 16); }), l = [233, 237, 242];
+    return '#' + a.map(function(c, i){ return ('0' + Math.round(c*p + l[i]*(1-p)).toString(16)).slice(-2); }).join(''); }
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function cimsor(){
+    if (!tc) return;
+    var t = document.documentElement.dataset.tema;
+    var sotet = t === 'sotet' || (t !== 'vilagos' && mq && mq.matches);
+    tc.content = (sotet || !/^#[0-9a-f]{6}$/i.test(szin)) ? szin : kever(szin, .09);
+  }
+  cimsor();
+  try { new MutationObserver(cimsor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] }); } catch (e) {}
+  if (mq && mq.addEventListener) mq.addEventListener('change', cimsor);
 })();
 """
 
