@@ -2754,7 +2754,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 }
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
-.rovatfej::after{content:"";flex:1;height:3px;border-radius:2px;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
+.rovatfej::after{content:"";flex:1;height:3px;border-radius:0;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
 .csuk::after{content:"";display:inline-block;width:.42rem;height:.42rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.2rem) rotate(45deg);margin-left:.6rem;opacity:.8}
 .rovat.csukva .csuk::after{transform:translateY(-.05rem) rotate(-45deg)}
 .rovat.csukva .tartalom{display:none}
@@ -2767,10 +2767,10 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .doboz.kiemelt-magas .lead{-webkit-line-clamp:6}
 .doboz.szines .kiemelt-kep{background:rgb(0 0 0/.15)}
 /* rovatszínű sáv a nem színes kiemelt kártya tetején */
-.doboz.kiemelt:not(.szines){border-top:4px solid var(--r);padding-top:calc(1rem - 3px)}
+.doboz.kiemelt:not(.szines){border-top:3px solid var(--r);padding-top:calc(1rem - 2px)}
 .rovat.ujsag .doboz{--bp:1.2rem}
-.doboz.tobblap::before{content:"";position:absolute;top:7px;left:var(--bp);right:var(--bp);height:4px;
-  background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);border-radius:2px;pointer-events:none;z-index:2}
+.doboz.tobblap::before{content:"";position:absolute;top:7px;left:var(--bp);right:var(--bp);height:3px;
+  background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);border-radius:0;pointer-events:none;z-index:2}
 /* „vezércikk”: kép nélküli kiemelt kártya nagy, dőlt címmel */
 .doboz.vezer .kiemelt-kep{display:none}
 .doboz.vezer.szines .lead{border-top-color:rgb(255 255 255/.5)}
@@ -3607,7 +3607,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 }
 /* az összevont hírek jele itt is a doboz tetején futó, jobbra elhalványuló rovatszínű vonal – a címlistában
    a választóvonalakhoz igazodva rövidebb */
-.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:4px;border-radius:2px;
+.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:3px;border-radius:0;
   background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .ra{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:.8rem 1rem .85rem}
 :is(.rovat.laza,.rovat.stadion) .kepfej .meta,:is(.rovat.laza,.rovat.stadion) .kepfej .meta *{color:#fff}
