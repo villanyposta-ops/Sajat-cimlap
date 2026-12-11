@@ -2565,7 +2565,7 @@ Időjárásadatok: <a href="https://open-meteo.com/" target="_blank" rel="noopen
 CSS = """
 /* ════════ Alapok: változók, sötét mód, alapelemek ════════ */
 :root{
-  --lap:#ece7de;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
+  --lap:#f2eee6;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
@@ -2578,7 +2578,7 @@ CSS = """
   --lap:#0e141d;--felulet:#18212d;--tinta:#e6ebf2;--halvany:#97a3b5;--lead:#c9d1dc;--vonal:#2a3545;
   --sav:#1c2636;--sav-felulet:#263347;color-scheme:dark}
 :root[data-tema="vilagos"]{color-scheme:light}
-/* világos téma: a lap háttere meleg, újságpapír-szerű szürke; a fejléc, a rovatsor és a Top sávja a korábbi
+/* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6); a fejléc, a rovatsor és a Top sávja a korábbi
    hűvös alapból keveri a napszak színét, így csak a lap teteje változik napszakonként */
 :root[data-tema=vilagos] :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}
 @media (prefers-color-scheme:light){:root:not([data-tema=sotet]) :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}}
