@@ -2565,7 +2565,7 @@ Időjárásadatok: <a href="https://open-meteo.com/" target="_blank" rel="noopen
 CSS = """
 /* ════════ Alapok: változók, sötét mód, alapelemek ════════ */
 :root{
-  --lap:#e9edf2;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
+  --lap:#ece7de;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
@@ -2578,6 +2578,10 @@ CSS = """
   --lap:#0e141d;--felulet:#18212d;--tinta:#e6ebf2;--halvany:#97a3b5;--lead:#c9d1dc;--vonal:#2a3545;
   --sav:#1c2636;--sav-felulet:#263347;color-scheme:dark}
 :root[data-tema="vilagos"]{color-scheme:light}
+/* világos téma: a lap háttere meleg, újságpapír-szerű szürke; a fejléc, a rovatsor és a Top sávja a korábbi
+   hűvös alapból keveri a napszak színét, így csak a lap teteje változik napszakonként */
+:root[data-tema=vilagos] :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}
+@media (prefers-color-scheme:light){:root:not([data-tema=sotet]) :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:3.5rem}
 @media (prefers-reduced-motion:reduce){
@@ -3537,7 +3541,7 @@ summary:hover{color:var(--tinta)}
 .hely{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}
 .rejtett{display:none!important}
 .hely-kiemelt{display:flex;flex-direction:column;gap:.7rem}
-.hely{background:color-mix(in srgb,var(--r) 6%,var(--lap));border-radius:6px;padding:1.1rem}
+.hely{background:color-mix(in srgb,var(--tinta) 5%,var(--lap));border-radius:6px;padding:1.1rem}
 .helynev{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--r)}
 .hely .lista{columns:1;margin:0}
 /* elérhetetlen forrás: halvány, kis sor a kiemelt hírek sávjának tetején */
