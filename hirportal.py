@@ -3473,8 +3473,8 @@ summary:hover{color:var(--tinta)}
 /* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
    Gazdaság) a talpas Newsreader (hírcímekre tervezett újságbetű), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
    Libre Franklin; a stílus játéka a fejlécre és a menüre marad */
-:is(.elso,main){--cimbetu:"Newsreader",Georgia,"Times New Roman",serif;--cim-suly:540;
-  --cim-suly-nagy:600;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Newsreader",Georgia,"Times New Roman",serif;
+:is(.elso,main){--cimbetu:"Newsreader",Georgia,"Times New Roman",serif;--cim-suly:570;
+  --cim-suly-nagy:620;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Newsreader",Georgia,"Times New Roman",serif;
   --lista-nyujt:100%;--lista-suly:400}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
@@ -3527,6 +3527,9 @@ main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4{font-family:"Libre 
   font-size-adjust:.5}
 /* a groteszk széles és nagy x-magasságú: a font-size-adjust a meglévő méretek átírása nélkül kisebbíti (kb. 8%-kal) */
 main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight:700}
+/* a Newsreader kisbetűi alacsonyak (x-magasság 0,426), ezért a groteszk (0,53) mellett kicsinek hat: a talpas
+   címek kb. 8%-kal nagyobbak, a meglévő méretek átírása nélkül (a groteszk címek kimaradnak) */
+:is(.elso,main .rovat:not(.laza,.stadion,.idojaras,#egyeb)) :is(h3,h4):not(.nyito h3,:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3,.fs-racs h4){font-size-adjust:.46}
 /* tipográfiai finomítások: kiegyensúlyozott sortörés a címekben, árva szó nélküli bevezetők, kilógó nyitó
    idézőjel, egyforma szélességű számjegyek, sötét módban egy árnyalattal vékonyabb címek */
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
@@ -3537,13 +3540,13 @@ main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight
 .idezet{font-style:italic}
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
-:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:500;--cim-suly-nagy:560}
+:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:530;--cim-suly-nagy:580}
 :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}
 }
-:root[data-tema=sotet] :is(.elso,main){--cim-suly:500;--cim-suly-nagy:560}
+:root[data-tema=sotet] :is(.elso,main){--cim-suly:530;--cim-suly-nagy:580}
 :root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
