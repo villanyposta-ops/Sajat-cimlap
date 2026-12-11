@@ -2728,9 +2728,9 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root[data-tema=vilagos] .fej-ido small{color:var(--halvany);opacity:1}
 :root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
 :root[data-tema=vilagos] .nav-logo{color:var(--tinta)}
-:root[data-tema=vilagos] .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:box-shadow .15s}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo)::before{box-shadow:none}
-:root[data-tema=vilagos] .nav-belso a:not(.nav-logo):hover{background:transparent;border-color:transparent;box-shadow:inset 0 -3px 0 var(--fejszin,#16202f)}
+:root[data-tema=vilagos] .nav-belso a:not(.nav-logo):hover{background:color-mix(in srgb,var(--fejszin,#16202f) 14%,transparent);border-color:transparent;color:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
 @media (prefers-color-scheme:light){
 :root:not([data-tema=sotet]) .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
@@ -2747,9 +2747,9 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root:not([data-tema=sotet]) .fej-ido small{color:var(--halvany);opacity:1}
 :root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
 :root:not([data-tema=sotet]) .nav-logo{color:var(--tinta)}
-:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:box-shadow .15s}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo)::before{box-shadow:none}
-:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):hover{background:transparent;border-color:transparent;box-shadow:inset 0 -3px 0 var(--fejszin,#16202f)}
+:root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):hover{background:color-mix(in srgb,var(--fejszin,#16202f) 14%,transparent);border-color:transparent;color:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
 }
 .rovat{margin-top:2.4rem}
