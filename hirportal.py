@@ -46,6 +46,7 @@ NAPSZAK_SZINEK = [
     (0, 5, "#2e2a63"),
 ]
 FEJLEC_SZIN = None
+PAPIR_SZIN = "#f2eee6"    # világos témán a lap háttere és az ablak címsorának színe
 # A címek betűtípusa a fejléchez igazodik (Google Fonts; csak a kiválasztott töltődik le)
 CIMBETUK = {
     "hirlap": {"csalad": "Libre Franklin", "url": "Libre+Franklin:wght@400;500;700;800", "suly": 700, "nagy": 800, "ter": "-.005em",
@@ -2499,7 +2500,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
                     for st in stilusok if fix is None or st == fix)
     fej_js = FEJ_JS.replace("__BEALLITAS__", json.dumps({
         "stilusok": stilusok, "fix_stilus": fix, "fix_szin": FEJLEC_SZIN,
-        "szinek": NAPSZAK_SZINEK, "ikonok": IKON_SVG, "betuk": CIMBETUK}).replace("</", "<\\/"))
+        "szinek": NAPSZAK_SZINEK, "papir": PAPIR_SZIN, "ikonok": IKON_SVG, "betuk": CIMBETUK}).replace("</", "<\\/"))
 
     most = bp(MOST)
     def szuro(f):
@@ -3979,16 +3980,14 @@ FEJ_JS = r"""(function(){
     var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/svg+xml'; l.href = href;
     document.head.appendChild(l);
   }
-  // az ablak / mobil címsor színe: sötét témán a napszak színe, világoson a fejléc halvány árnyalata
+  // az ablak / mobil címsor színe: sötét témán a napszak színe, világoson a lap papírszíne (B.papir)
   var tc = document.querySelector('meta[name="theme-color"]');
-  function kever(h, p){ var a = [1,3,5].map(function(i){ return parseInt(h.slice(i, i+2), 16); }), l = [233, 237, 242];
-    return '#' + a.map(function(c, i){ return ('0' + Math.round(c*p + l[i]*(1-p)).toString(16)).slice(-2); }).join(''); }
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function cimsor(){
     if (!tc) return;
     var t = document.documentElement.dataset.tema;
     var sotet = t === 'sotet' || (t !== 'vilagos' && mq && mq.matches);
-    tc.content = (sotet || !/^#[0-9a-f]{6}$/i.test(szin)) ? szin : kever(szin, .09);
+    tc.content = sotet ? szin : B.papir;
   }
   cimsor();
   try { new MutationObserver(cimsor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] }); } catch (e) {}
