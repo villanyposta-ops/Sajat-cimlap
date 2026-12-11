@@ -3520,16 +3520,13 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
    a szövegbetűvel (a rendszer saját, kis méretre tervezett betűje: Segoe UI, San Francisco, Roboto) */
 .lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-stretch:100%;font-weight:400;letter-spacing:0}
-/* a csak címből álló, sűrű címlisták (a Top keskeny jobb hasábja és a komoly rovatok alsó, négyhasábos friss
-   sávja; a rovatok jobb hasábja a talpas betűnél marad, hogy a rovat ne váljon ketté) a puha fél groteszkjével (Libre Franklin): a talpas főcímek alatti második szint */
-:is(.elso .top-szel .fo-hir.kis h3,main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-stretch:100%;
+/* a csak címből álló, sűrű címlisták (a komoly rovatok alsó, négyhasábos friss sávja;
+   a rovatok és a Top jobb hasábja a talpas betűnél marad, hogy ne váljanak ketté) a puha fél groteszkjével (Libre Franklin): a talpas főcímek alatti második szint */
+main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-stretch:100%;
   font-weight:var(--kis-suly,500);letter-spacing:-.008em;
   font-size-adjust:.5}
-/* a groteszk széles és nagy x-magasságú: a font-size-adjust a meglévő méretek átírása nélkül kisebbíti (kb. 8%-kal,
-   a Topban, ahol eleve nagyobbak a címek, kb. 14%-kal) */
-.elso .top-szel .fo-hir.kis h3{font-size-adjust:.47}
-.elso .top-szel .fo-hir.kis h3 .ido{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:400;font-size-adjust:none}
-:is(.elso .top-szel .fo-hir.kis h3,main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4) .forras{font-weight:700}
+/* a groteszk széles és nagy x-magasságú: a font-size-adjust a meglévő méretek átírása nélkül kisebbíti (kb. 8%-kal) */
+main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight:700}
 /* tipográfiai finomítások: kiegyensúlyozott sortörés a címekben, árva szó nélküli bevezetők, kilógó nyitó
    idézőjel, egyforma szélességű számjegyek, sötét módban egy árnyalattal vékonyabb címek */
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
