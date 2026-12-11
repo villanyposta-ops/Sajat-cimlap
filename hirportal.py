@@ -2648,6 +2648,40 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 /* ════════ Rovatok általában: rács, kiemelések, rovatfej, friss hírek sávja ════════ */
 /* menüsáv: a fejléc színének sötétebb árnyalata (kétszínű, újságos fejléc) */
 .rovatnav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--fejszin,#16202f) 68%,#000);box-shadow:0 1px 0 rgb(0 0 0/.25)}
+/* fejléc, B elrendezés: balra a cím, mellette a dátum, jobbra a gombok (keskeny kijelzőn marad a kétsoros elrendezés) */
+@media (min-width:901px){
+.fejsor{grid-template-columns:auto auto 1fr;gap:1.4rem}
+.logo-link{grid-column:1;justify-self:start}
+.fejsor .datum{grid-column:2;border-left:1px solid rgb(255 255 255/.3);padding-left:1.4rem}
+.fej-nemzeti .logo-link{align-items:flex-start}
+}
+@media (max-width:900px){.logo-link{justify-self:start}.fej-nemzeti .logo-link{align-items:flex-start}}
+/* világos téma: halvány, a napszak színével árnyalt fejléc fekete címmel; a napszak színét a rovatsor viszi
+   (sötét témán marad a teljes, napszakszínű fejléc) */
+:root[data-tema=vilagos] .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
+:root[data-tema=vilagos] .logo-link{color:var(--tinta)}
+:root[data-tema=vilagos] .fej .nap{color:var(--tinta)}
+:root[data-tema=vilagos] .fej .frissitve{color:var(--halvany)}
+:root[data-tema=vilagos] .fejsor .datum{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root[data-tema=vilagos] .tema-gomb,:root[data-tema=vilagos] .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--fejszin,#16202f) 28%,var(--lap))}
+:root[data-tema=vilagos] .tema-gomb:hover,:root[data-tema=vilagos] .fej .forrasmenu summary:hover{background:#fff}
+:root[data-tema=vilagos] .fej .forrasmenu summary::after{color:var(--halvany)}
+:root[data-tema=vilagos] .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
+:root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--tinta)}
+:root[data-tema=vilagos] .rovatnav{background:var(--fejszin,#16202f)}
+@media (prefers-color-scheme:light){
+:root:not([data-tema=sotet]) .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
+:root:not([data-tema=sotet]) .logo-link{color:var(--tinta)}
+:root:not([data-tema=sotet]) .fej .nap{color:var(--tinta)}
+:root:not([data-tema=sotet]) .fej .frissitve{color:var(--halvany)}
+:root:not([data-tema=sotet]) .fejsor .datum{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root:not([data-tema=sotet]) .tema-gomb,:root:not([data-tema=sotet]) .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--fejszin,#16202f) 28%,var(--lap))}
+:root:not([data-tema=sotet]) .tema-gomb:hover,:root:not([data-tema=sotet]) .fej .forrasmenu summary:hover{background:#fff}
+:root:not([data-tema=sotet]) .fej .forrasmenu summary::after{color:var(--halvany)}
+:root:not([data-tema=sotet]) .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
+:root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--tinta)}
+:root:not([data-tema=sotet]) .rovatnav{background:var(--fejszin,#16202f)}
+}
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
 .rovatfej::after{content:"";flex:1;height:3px;border-radius:2px;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
