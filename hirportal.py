@@ -2578,10 +2578,7 @@ CSS = """
   --lap:#0e141d;--felulet:#18212d;--tinta:#e6ebf2;--halvany:#97a3b5;--lead:#c9d1dc;--vonal:#2a3545;
   --sav:#1c2636;--sav-felulet:#263347;color-scheme:dark}
 :root[data-tema="vilagos"]{color-scheme:light}
-/* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6); a fejléc, a rovatsor és a Top sávja a korábbi
-   hűvös alapból keveri a napszak színét, így csak a lap teteje változik napszakonként */
-:root[data-tema=vilagos] :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}
-@media (prefers-color-scheme:light){:root:not([data-tema=sotet]) :is(.fej,.rovatnav,.elso-arnyalt){--lap:#e9edf2}}
+/* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6), a fejléctől a lap aljáig */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:3.5rem}
 @media (prefers-reduced-motion:reduce){
@@ -2723,45 +2720,47 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .logo-nepszava{max-width:22.5rem}
 .fej .ev{display:none}
 }
-/* világos téma: halvány, a napszak színével árnyalt fejléc fekete címmel; a napszak színét a rovatsor viszi
-   (sötét témán marad a teljes, napszakszínű fejléc) */
-:root[data-tema=vilagos] .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
-:root[data-tema=vilagos] .logo-link{color:var(--tinta)}
+/* világos téma: a fejléc és a rovatsor is papírszínű; a napszakra csak a logó betűinek színe és a rovatsor alatti
+   vonal utal (sötét témán marad a teljes, napszakszínű fejléc) */
+:root[data-tema=vilagos] .fej{background:var(--lap);color:var(--tinta);border-bottom:0}
+:root[data-tema=vilagos] .logo-link{color:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .fej .nap{color:var(--tinta)}
 :root[data-tema=vilagos] .fej .frissitve{color:var(--halvany)}
-:root[data-tema=vilagos] .fejsor .datum{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
-:root[data-tema=vilagos] .tema-gomb,:root[data-tema=vilagos] .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--fejszin,#16202f) 28%,var(--lap))}
+:root[data-tema=vilagos] .fejsor .datum{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
+:root[data-tema=vilagos] .tema-gomb,:root[data-tema=vilagos] .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--tinta) 18%,var(--lap))}
 :root[data-tema=vilagos] .tema-gomb:hover,:root[data-tema=vilagos] .fej .forrasmenu summary:hover{background:#fff}
 :root[data-tema=vilagos] .fej .forrasmenu summary::after{color:var(--halvany)}
-:root[data-tema=vilagos] .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
-:root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--tinta)}
-:root[data-tema=vilagos] .fej-ido{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root[data-tema=vilagos] .frissit-gomb.uj::after{box-shadow:0 0 0 2px var(--lap)}
+:root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
+:root[data-tema=vilagos] .fej-ido{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root[data-tema=vilagos] .fej-ido small{color:var(--halvany);opacity:1}
-:root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
-:root[data-tema=vilagos] .nav-logo{color:var(--tinta)}
+:root[data-tema=vilagos] .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
+:root[data-tema=vilagos] .nav-logo{color:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo)::before{box-shadow:none}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo):hover{background:color-mix(in srgb,var(--fejszin,#16202f) 14%,transparent);border-color:transparent;color:var(--fejszin,#16202f)}
 :root[data-tema=vilagos] .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
+:root[data-tema=vilagos] .elso-arnyalt{background:var(--lap);border-bottom:0}
 @media (prefers-color-scheme:light){
-:root:not([data-tema=sotet]) .fej{background:color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap));color:var(--tinta);border-bottom:1px solid color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap))}
-:root:not([data-tema=sotet]) .logo-link{color:var(--tinta)}
+:root:not([data-tema=sotet]) .fej{background:var(--lap);color:var(--tinta);border-bottom:0}
+:root:not([data-tema=sotet]) .logo-link{color:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .fej .nap{color:var(--tinta)}
 :root:not([data-tema=sotet]) .fej .frissitve{color:var(--halvany)}
-:root:not([data-tema=sotet]) .fejsor .datum{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
-:root:not([data-tema=sotet]) .tema-gomb,:root:not([data-tema=sotet]) .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--fejszin,#16202f) 28%,var(--lap))}
+:root:not([data-tema=sotet]) .fejsor .datum{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
+:root:not([data-tema=sotet]) .tema-gomb,:root:not([data-tema=sotet]) .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--tinta) 18%,var(--lap))}
 :root:not([data-tema=sotet]) .tema-gomb:hover,:root:not([data-tema=sotet]) .fej .forrasmenu summary:hover{background:#fff}
 :root:not([data-tema=sotet]) .fej .forrasmenu summary::after{color:var(--halvany)}
-:root:not([data-tema=sotet]) .frissit-gomb.uj::after{box-shadow:0 0 0 2px color-mix(in srgb,var(--fejszin,#16202f) 9%,var(--lap))}
-:root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--tinta)}
-:root:not([data-tema=sotet]) .fej-ido{border-left-color:color-mix(in srgb,var(--fejszin,#16202f) 22%,var(--lap))}
+:root:not([data-tema=sotet]) .frissit-gomb.uj::after{box-shadow:0 0 0 2px var(--lap)}
+:root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
+:root:not([data-tema=sotet]) .fej-ido{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root:not([data-tema=sotet]) .fej-ido small{color:var(--halvany);opacity:1}
-:root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--fejszin,#16202f) 16%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
-:root:not([data-tema=sotet]) .nav-logo{color:var(--tinta)}
+:root:not([data-tema=sotet]) .rovatnav{background:color-mix(in srgb,var(--tinta) 4%,var(--lap));border-bottom:3px solid var(--fejszin,#16202f);box-shadow:none}
+:root:not([data-tema=sotet]) .nav-logo{color:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo){color:var(--tinta);background:transparent;border-color:transparent;font-weight:600;transition:background .15s,color .15s}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo)::before{box-shadow:none}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):hover{background:color-mix(in srgb,var(--fejszin,#16202f) 14%,transparent);border-color:transparent;color:var(--fejszin,#16202f)}
 :root:not([data-tema=sotet]) .nav-belso a:not(.nav-logo):focus-visible{outline-color:var(--fejszin,#16202f)}
+:root:not([data-tema=sotet]) .elso-arnyalt{background:var(--lap);border-bottom:0}
 }
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
@@ -3077,10 +3076,10 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso .top-keret .fo-racs .nyito.nyito .tovabbi,.elso .top-keret .fo-racs .nyito.nyito .tovabbi a{color:rgb(255 255 255/.75)}
 .elso .top-keret .fo-racs .nyito.nyito .tovabbi a.mutatott{color:#fff}
 .elso .top-keret .fo-racs .nyito.nyito .lapoz{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.4);color:#fff}
-/* asztali nézetben (ahol a szöveg nem a képen ül) a fejlécszín halvány árnyalata, sötét betűkkel: napszakonként
-   finoman változik, de nem nehéz. Mobilon a képre írt változat marad, ott a fenti fehér betűk kellenek. */
+/* asztali nézetben (ahol a szöveg nem a képen ül) világos témán fehér kártya sötét betűkkel (sötét témán a
+   fejlécszín árnyalata). Mobilon a képre írt változat marad, ott a fenti fehér betűk kellenek. */
 @media (min-width:641px){
-.elso .top-keret .fo-racs .nyito.nyito.nyito{background:color-mix(in srgb,var(--fejszin,#16202f) 11%,var(--felulet))}
+.elso .top-keret .fo-racs .nyito.nyito.nyito{background:var(--felulet)}
 .elso .top-keret .fo-racs .nyito.nyito.nyito .forras{color:var(--c)}
 .elso .top-keret .fo-racs .nyito.nyito.nyito .meta{color:var(--halvany)}
 .elso .top-keret .fo-racs .nyito.nyito.nyito .lead{color:var(--lead)}
@@ -3130,7 +3129,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) .meta,.elso .fo-racs .fo-hir:not(.rairt-kicsi) .tovabbi{color:var(--halvany)}
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) .forras{color:var(--c)}
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) h3 a{color:var(--tinta)}
-.elso .fo-racs .nyito{background:color-mix(in srgb,var(--fejszin,#16202f) 5%,var(--felulet))}
+.elso .fo-racs .nyito{background:var(--felulet)}
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) .kep{margin:1rem 1.1rem 0;border-radius:3px;overflow:hidden}
 .elso .fo-racs .nyito:not(.rairt-kicsi) .kep{margin:1.2rem 0 1.2rem 1.2rem}
 
