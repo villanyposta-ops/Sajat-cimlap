@@ -3471,10 +3471,10 @@ summary:hover{color:var(--tinta)}
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
 /* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
-   Gazdaság) a talpas Tinos (a Times New Roman szabad mása, a Times-címek mintájára vastagon), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
+   Gazdaság) 2026 decembere óta szintén a groteszk Libre Franklin (a fejléc stílusai külön betűt használnak), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
    Libre Franklin; a stílus játéka a fejlécre és a menüre marad */
-:is(.elso,main){--cimbetu:"Tinos","Times New Roman",Georgia,serif;--cim-suly:700;
-  --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Tinos","Times New Roman",Georgia,serif;
+:is(.elso,main){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;--cim-suly:700;
+  --cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
@@ -3520,18 +3520,10 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
    a szövegbetűvel (a rendszer saját, kis méretre tervezett betűje: Segoe UI, San Francisco, Roboto) */
 .lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-stretch:100%;font-weight:400;letter-spacing:0}
-/* a csak címből álló, sűrű címlisták (a komoly rovatok alsó, négyhasábos friss sávja;
-   a rovatok és a Top jobb hasábja a talpas betűnél marad, hogy ne váljanak ketté) a puha fél groteszkjével (Libre Franklin): a talpas főcímek alatti második szint */
-main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-stretch:100%;
-  font-weight:var(--kis-suly,500);letter-spacing:-.008em;
-  font-size-adjust:.5}
-/* a groteszk széles és nagy x-magasságú: a font-size-adjust a meglévő méretek átírása nélkül kisebbíti (kb. 8%-kal) */
+/* a komoly rovatok alsó, négyhasábos friss sávjának címei a rendszerbetűvel (a groteszk főcímek alatti második szint) */
+main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:100%;
+  font-weight:500;letter-spacing:0}
 main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight:700}
-/* a Tinos kisbetűi alacsonyabbak (x-magasság kb. 0,45), mint a groteszké (0,53): a talpas címek így kissé nagyobbak,
-   a Times-címek mintájára, a meglévő méretek átírása nélkül (a groteszk címek kimaradnak) */
-:is(.elso,main .rovat:not(.laza,.stadion,.idojaras,#egyeb)) :is(h3,h4):not(.nyito h3,:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3,.fs-racs h4){font-size-adjust:.47}
-/* a bevezetők a groteszk Libre Franklinnel (a kis adatsorok maradnak a rendszerbetűnél) */
-.lead{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-stretch:100%;font-weight:400}
 /* tipográfiai finomítások: kiegyensúlyozott sortörés a címekben, árva szó nélküli bevezetők, kilógó nyitó
    idézőjel, egyforma szélességű számjegyek, sötét módban egy árnyalattal vékonyabb címek */
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
@@ -3542,13 +3534,13 @@ main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight
 .idezet{font-style:italic}
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
-:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:700;--cim-suly-nagy:700}
+:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:660;--cim-suly-nagy:760}
 :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}
 }
-:root[data-tema=sotet] :is(.elso,main){--cim-suly:700;--cim-suly-nagy:700}
+:root[data-tema=sotet] :is(.elso,main){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
@@ -3847,17 +3839,11 @@ FEJ_JS = r"""(function(){
       gy.setProperty('--lista-nyujt', bt.lista_nyujt || '100%'); gy.setProperty('--lista-suly', bt.lista_suly || 400); }
     var lk = document.createElement('link'); lk.rel = 'stylesheet';
     // + a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) közös címbetűje: a Hírlap Libre Franklinje
-    // + a komoly rovatok állandó betűje: a Tinos (álló és dőlt, 400 és 700)
-    var lf = 'Libre+Franklin', rs = 'Tinos', fu = bt.url, lu = bt.lista_url || '';
+    var lf = 'Libre+Franklin', fu = bt.url, lu = bt.lista_url || '';
     if (fu.indexOf(lf) === 0) fu = lf + ':wght@400;500;600;700;800';
     lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@400;500;600;700;800')
       + '&display=swap';
     document.head.appendChild(lk);
-    if (fu.indexOf(rs) !== 0) {   // külön hivatkozással, ugyanazzal a betűkészlettel, amit a Népszava stílus is tölt
-      var lk2 = document.createElement('link'); lk2.rel = 'stylesheet';
-      lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
-      document.head.appendChild(lk2);
-    }
     // a Libre Franklin dőlt változatai (dőlt idézetek a puha félben) – rögzített vastagságokkal: a változó betűs
     // változat kiszorította a rögzítetteket, és azzal a magyar hosszú ékezetes betűk (ő, ű) tartalékbetűvel jelentek meg
     var lk3 = document.createElement('link'); lk3.rel = 'stylesheet';
