@@ -55,9 +55,9 @@ CIMBETUK = {
     "nemzeti": {"csalad": "Merriweather", "url": "Merriweather:wght@400;700;900", "suly": 700, "nagy": 900, "ter": "-.005em",
                 "tartalek": "Georgia,'Times New Roman',serif",
                 "lista": "Merriweather", "lista_tartalek": "Georgia,'Times New Roman',serif"},
-    "nepszava": {"csalad": "PT Serif", "url": "PT+Serif:ital,wght@0,400;0,700;1,400;1,700", "suly": 700, "nagy": 700,
+    "nepszava": {"csalad": "Roboto Slab", "url": "Roboto+Slab:wght@100..900", "suly": 650, "nagy": 700,
                  "ter": "-.01em", "nyujt": "100%", "tartalek": "Georgia,'Times New Roman',serif",
-                 "lista": "PT Serif", "lista_nyujt": "100%",   # ugyanaz a család (2026 decemberében: Roboto Serif → … → PT Serif)
+                 "lista": "Roboto Slab", "lista_nyujt": "100%",   # ugyanaz a család (2026 decemberében: Roboto Serif → … → Roboto Slab)
                  "lista_tartalek": "Georgia,'Times New Roman',serif"},
 }        # ha egy állandó színt szeretnél, pl. "#16202f"; None = napszak szerint
 
@@ -3471,10 +3471,10 @@ summary:hover{color:var(--tinta)}
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
 /* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
-   Gazdaság) a talpas PT Serif (erős, képernyőre tervezett újságos betű; csak 400 és 700), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
+   Gazdaság) a félig talpas Roboto Slab (képernyőn tiszta, a talpak miatt klasszikus hatású), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
    Libre Franklin; a stílus játéka a fejlécre és a menüre marad */
-:is(.elso,main){--cimbetu:"PT Serif",Georgia,"Times New Roman",serif;--cim-suly:700;
-  --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"PT Serif",Georgia,"Times New Roman",serif;
+:is(.elso,main){--cimbetu:"Roboto Slab",Rockwell,Georgia,serif;--cim-suly:650;
+  --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Roboto Slab",Rockwell,Georgia,serif;
   --lista-nyujt:100%;--lista-suly:400}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
@@ -3534,13 +3534,13 @@ main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight
 .idezet{font-style:italic}
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
-:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:700;--cim-suly-nagy:700}
+:root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
 :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}
 }
-:root[data-tema=sotet] :is(.elso,main){--cim-suly:700;--cim-suly-nagy:700}
+:root[data-tema=sotet] :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
 :root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
@@ -3844,8 +3844,8 @@ FEJ_JS = r"""(function(){
     lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@400;500;600;700;800')
       + '&display=swap';
     document.head.appendChild(lk);
-    // + a Top és a komoly rovatok állandó talpas címbetűje: PT Serif (álló és dőlt, 400 és 700)
-    if (fu.indexOf('PT+Serif') !== 0) {
+    // + a Top és a komoly rovatok állandó címbetűje: Roboto Slab (változó vastagságú; dőlt változata nincs)
+    if (fu.indexOf('Roboto+Slab') !== 0) {
       var lk2 = document.createElement('link'); lk2.rel = 'stylesheet';
       lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
       document.head.appendChild(lk2);
