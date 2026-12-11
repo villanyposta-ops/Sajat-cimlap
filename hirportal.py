@@ -2525,7 +2525,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
 <header class="fej fej-{e(kezdo)}" id="fej">
   <div class="fejsor">
     <a class="logo-link" href="#" aria-label="{e(OLDAL_CIM)}">{logok if OLDAL_CIM == "A Kezdőlap" else f'<span class="nev">{e(OLDAL_CIM)}</span>'}</a>
-    <div class="datum"><span class="nap">{most.year}. {HONAPOK[most.month-1]} {most.day}., {NAPOK[most.weekday()]}</span>
+    <div class="datum"><span class="nap"><span class="ev">{most.year}. </span>{HONAPOK[most.month-1]}&nbsp;{most.day}., {NAPOK[most.weekday()]}</span>
       <span class="frissitve">frissítve {most:%H:%M}</span></div>
     <a class="fej-ido" id="fej-ido" href="#idojaras" hidden></a>
     <div class="fej-gombok">
@@ -2709,8 +2709,15 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .fejsor .fej-ido{grid-column:2;grid-row:1;justify-self:end;border-left:0;padding-left:0}
 .fejsor .datum{grid-column:1;grid-row:2}
 .fejsor .fej-gombok{grid-column:2;grid-row:2}
-.fej .nap,.fej .forrasmenu summary{white-space:nowrap}
+.fej .forrasmenu summary{white-space:nowrap}
 .fej-nemzeti .logo-link{max-width:14rem}
+/* a cím összemegy, ha a hőmérséklet mellett nem férne el; a dátum év nélkül, szükség esetén két sorban */
+.fejsor{gap:.6rem .8rem}
+.logo-link,.fejsor .datum{min-width:0}
+.logo{width:100%;height:auto}
+.logo-hirlap{max-width:17rem}
+.logo-nepszava{max-width:22.5rem}
+.fej .ev{display:none}
 }
 /* világos téma: halvány, a napszak színével árnyalt fejléc fekete címmel; a napszak színét a rovatsor viszi
    (sötét témán marad a teljes, napszakszínű fejléc) */
