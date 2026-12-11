@@ -55,9 +55,9 @@ CIMBETUK = {
     "nemzeti": {"csalad": "Merriweather", "url": "Merriweather:wght@400;700;900", "suly": 700, "nagy": 900, "ter": "-.005em",
                 "tartalek": "Georgia,'Times New Roman',serif",
                 "lista": "Merriweather", "lista_tartalek": "Georgia,'Times New Roman',serif"},
-    "nepszava": {"csalad": "Roboto Slab", "url": "Roboto+Slab:wght@100..900", "suly": 650, "nagy": 700,
+    "nepszava": {"csalad": "Bitter", "url": "Bitter:ital,wght@0,100..900;1,100..900", "suly": 650, "nagy": 700,
                  "ter": "-.01em", "nyujt": "100%", "tartalek": "Georgia,'Times New Roman',serif",
-                 "lista": "Roboto Slab", "lista_nyujt": "100%",   # ugyanaz a család (2026 decemberében: Roboto Serif → … → Roboto Slab)
+                 "lista": "Bitter", "lista_nyujt": "100%",   # ugyanaz a család (2026 decemberében: Roboto Serif → … → Bitter)
                  "lista_tartalek": "Georgia,'Times New Roman',serif"},
 }        # ha egy állandó színt szeretnél, pl. "#16202f"; None = napszak szerint
 
@@ -3471,19 +3471,19 @@ summary:hover{color:var(--tinta)}
 :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
 /* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
-   Gazdaság) a félig talpas Roboto Slab (képernyőn tiszta, a talpak miatt klasszikus hatású), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
+   Gazdaság) a félig talpas Bitter (képernyőre tervezett, a talpak miatt klasszikus hatású; a nyitóhír és a kiemelt hírek is), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
    Libre Franklin; a stílus játéka a fejlécre és a menüre marad */
-:is(.elso,main){--cimbetu:"Roboto Slab",Rockwell,Georgia,serif;--cim-suly:650;
-  --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Roboto Slab",Rockwell,Georgia,serif;
+:is(.elso,main){--cimbetu:"Bitter",Rockwell,Georgia,serif;--cim-suly:650;
+  --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Bitter",Rockwell,Georgia,serif;
   --lista-nyujt:100%;--lista-suly:400}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
-/* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe is groteszk főcím – egy fokkal visszafogottabban a Top nyitóhírénél */
-:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
+/* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe vastagabb főcím (a rovat címbetűjével) – egy fokkal visszafogottabban a Top nyitóhírénél */
+:is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:var(--cimbetu);font-weight:750;
   font-stretch:100%;letter-spacing:-.012em}
-/* a Top nyitóhíre: kövér groteszk főcím a talpas címek fölött (mint a régi lapok főcíme) */
-.elso .nyito h3{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:800;font-stretch:100%;letter-spacing:-.015em}
+/* a Top nyitóhíre: kövér főcím a többi cím fölött (mint a régi lapok főcíme), a Top címbetűjével */
+.elso .nyito h3{font-family:var(--cimbetu);font-weight:800;font-stretch:100%;letter-spacing:-.015em}
 .vegyes-lista li a{font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:600;font-stretch:100%;font-size:1rem;line-height:1.3}
 .rovat.laza .doboz:not(.kiemelt) h3{font-size:1.2rem}
 .rovat.stadion .doboz:not(.kiemelt) h3,.rovat.stadion .doboz.tobblap:not(.kiemelt) h3{font-size:1.2rem}
@@ -3538,13 +3538,13 @@ main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight
 :root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
-:root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:760}
+:root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:740}
 }
 :root[data-tema=sotet] :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
 :root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
 :root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
 :root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
-:root[data-tema=sotet] .elso .nyito h3{font-weight:760}
+:root[data-tema=sotet] .elso .nyito h3{font-weight:740}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
 @media (max-width:1000px){
 .fo-racs{grid-template-columns:repeat(2,1fr)}
@@ -3844,8 +3844,8 @@ FEJ_JS = r"""(function(){
     lk.href = 'https://fonts.googleapis.com/css2?family=' + fu + (lu ? '&family=' + lu : '') + (fu.indexOf(lf) === 0 ? '' : '&family=' + lf + ':wght@400;500;600;700;800')
       + '&display=swap';
     document.head.appendChild(lk);
-    // + a Top és a komoly rovatok állandó címbetűje: Roboto Slab (változó vastagságú; dőlt változata nincs)
-    if (fu.indexOf('Roboto+Slab') !== 0) {
+    // + a Top és a komoly rovatok állandó címbetűje: Bitter (változó vastagságú, álló és dőlt)
+    if (fu.indexOf('Bitter') !== 0) {
       var lk2 = document.createElement('link'); lk2.rel = 'stylesheet';
       lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
       document.head.appendChild(lk2);
