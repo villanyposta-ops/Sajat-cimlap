@@ -2496,6 +2496,10 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
     <div class="datum"><span class="nap">{most.year}. {HONAPOK[most.month-1]} {most.day}., {NAPOK[most.weekday()]}</span>
       <span class="frissitve">frissítve {most:%H:%M}</span></div>
     <div class="fej-gombok">
+    <button type="button" class="tema-gomb frissit-gomb" id="frissit-gomb" aria-label="Címlap frissítése" title="Címlap frissítése">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>
+      <span class="frissit-uzenet" role="status"></span>
+    </button>
     <button type="button" class="tema-gomb" id="tema-gomb" aria-label="Megjelenés: automatikus" title="Megjelenés: automatikus (a készülék beállítását követi)">
       <svg class="t-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
       <svg class="t-vilagos" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
@@ -2571,6 +2575,16 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .fejsor .forrasmenu{padding:0;margin:0}
 .tema-gomb{width:2.1rem;height:2.1rem;border-radius:5px;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.35);padding:0}
 .tema-gomb:hover{background:rgb(255 255 255/.2)}
+/* kézi frissítés: táblagépen, telefonon és webappként nincs F5; a pötty jelzi, ha már van újabb címlap */
+.frissit-gomb{position:relative}
+.frissit-gomb svg{display:block!important}
+.frissit-gomb.uj::after{content:"";position:absolute;top:-.22rem;right:-.22rem;width:.6rem;height:.6rem;border-radius:50%;
+  background:#f59e0b;box-shadow:0 0 0 2px var(--fejszin,#16202f)}
+.frissit-gomb.keres svg{animation:frissit-forog .8s linear infinite}
+@keyframes frissit-forog{to{transform:rotate(360deg)}}
+.frissit-uzenet{position:absolute;top:calc(100% + .35rem);right:0;white-space:nowrap;font-size:.75rem;line-height:1;padding:.35rem .5rem;
+  border-radius:4px;background:#111827;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.frissit-uzenet.latszik{opacity:1}
 .tema-gomb svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:none}
 :root:not([data-tema]) .t-auto,:root[data-tema="vilagos"] .t-vilagos,:root[data-tema="sotet"] .t-sotet{display:block}
 .logo-v{display:block}
@@ -3929,9 +3943,26 @@ APP_JS = r"""(function(){
     g.addEventListener('click', function(){ window.scrollTo(0, 0); location.reload(); });
     document.body.appendChild(g);
   }
+  var fg = document.getElementById('frissit-gomb');
   function dont(regota){
+    if (fg) fg.classList.add('uj');
     if (window.scrollY < 150 || regota) location.reload(); else gomb();
   }
+  // a fejléc ↻ gombja: ha van újabb címlap, újratölt; ha nincs, rövid üzenet (fölösleges újratöltés helyett)
+  if (fg) fg.addEventListener('click', function(){
+    if (location.protocol === 'file:' || fg.classList.contains('uj')) { location.reload(); return; }
+    fg.classList.add('keres');
+    fetch('frissites.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (!d || !d.ido || d.ido !== sajat) { location.reload(); return; }
+        fg.classList.remove('keres');
+        var u = fg.querySelector('.frissit-uzenet');
+        if (u) { u.textContent = 'Nincs újabb címlap'; u.classList.add('latszik');
+          setTimeout(function(){ u.classList.remove('latszik'); }, 1800); }
+      })
+      .catch(function(){ location.reload(); });
+  });
   function ellenoriz(regota){
     if (location.protocol === 'file:') {            // helyi futtatásnál a fájlt 10 percenként újratölti
       if (Date.now() - betoltve > 10 * 60000) dont(regota);
@@ -3967,6 +3998,10 @@ APP_JS = r"""(function(){
       if (ev.persisted) { try { sessionStorage.removeItem('hp_gorgetes'); } catch (e) {} }
     });
   }
+  // cikkből visszalépve, ha a böngésző a memóriából hozza vissza a lapot, azonnal nézze meg, van-e újabb címlap
+  // (különben a következő ötperces körig várna)
+  // (ha nem a memóriából jön, a lap amúgy is frissen töltődik be)
+  window.addEventListener('pageshow', function(ev){ if (ev.persisted) ellenoriz(false); });
   setInterval(function(){ if (!document.hidden) ellenoriz(false); }, 5 * 60000);
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) { elrejtve = Date.now(); return; }
