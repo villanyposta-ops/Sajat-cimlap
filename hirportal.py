@@ -609,6 +609,12 @@ NEPNEVEK = {"orosz", "amerikai", "német", "szlovák", "román", "lengyel", "fra
             "finn", "dán", "norvég", "bolgár", "japán", "kínai", "indiai"}
 
 
+# népnév + általános belpolitikai szó (pl. „brit kormányfő”, „szlovák rendőrség”): ez nem belföldi hír jele
+NEPNEV_INTEZMENY = re.compile(r"(?<![0-9a-záéíóöőúüű])(?:" + "|".join(sorted(NEPNEVEK, key=len, reverse=True)) +
+                              r")\s+(?:kormány|miniszter|parlament|polgármester|választás|ellenzék|rendőrség|"
+                              r"bíróság|ügyészség|országgyűlés|önkormányzat)")
+
+
 # kulcsszó → azok a szóalakok, amelyek ugyan vele kezdődnek, de mást jelentenek
 # (az „iránti bizalom” nem Irán; a „Mi iránti” típusú cikkek így nem csúsznak a Külföldbe)
 KIZART_FOLYTATAS = {"irán": ("iránt",)}
@@ -771,13 +777,20 @@ def rovat(h):
     # (pl. a 444 „foci”, „magyar foci”, „külföld” címkéinél a Sport, nem a Külföld)
     kat_pont = {}
     for k in h["kategoriak"]:
-        k = ekezet_nelkul(k.lower())
+        k = ekezet_nelkul(k.lower()).strip()
         for r in ROVATOK:
             if any(re.search(rf"\b{re.escape(u)}\b", k) for u in r["utvonal"]) or ekezet_nelkul(r["nev"].lower()) in k:
-                kat_pont[r["id"]] = kat_pont.get(r["id"], 0) + 1
+                # ha a címke pontosan a rovat neve (pl. „külföld”), az a lap saját rovatbesorolása: többet ér
+                # egy témacímkénél (a 444 „külföld, sport, politika” címkéinél így a Külföld nyer)
+                kat_pont[r["id"]] = kat_pont.get(r["id"], 0) + (2 if k == ekezet_nelkul(r["nev"].lower()) else 1)
     eredeti = h["cim"] + ". " + h["lead"]
     szoveg_ = eredeti.lower()
     pontok = {r["id"]: sum(kulcsszo_talalat(szoveg_, k, eredeti) for k in r["kulcsszavak"]) for r in ROVATOK}
+    # „brit kormányfő”, „német parlament”: népnév után az általános belpolitikai szó külföldi intézményt jelent
+    idegen = len(NEPNEV_INTEZMENY.findall(szoveg_))
+    if idegen:
+        pontok["belfold"] = max(0, pontok.get("belfold", 0) - idegen)
+        pontok["kulfold"] = pontok.get("kulfold", 0) + idegen
     if baleset:
         return ki("kulfold" if pontok.get("kulfold", 0) > pontok.get("belfold", 0) else "belfold", 1)
     if kat_pont:
@@ -2765,7 +2778,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 }
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
-.rovatfej::after{content:"";flex:1;height:var(--vonal-v,3px);border-radius:0;background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);order:3}
+.rovatfej::after{content:"";flex:1;height:var(--vonal-v,3px);border-radius:0;background:var(--r);order:3}
 .csuk::after{content:"";display:inline-block;width:.42rem;height:.42rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-.2rem) rotate(45deg);margin-left:.6rem;opacity:.8}
 .rovat.csukva .csuk::after{transform:translateY(-.05rem) rotate(-45deg)}
 .rovat.csukva .tartalom{display:none}
@@ -2781,7 +2794,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .doboz.kiemelt:not(.szines){border-top:var(--vonal-v,3px) solid var(--r);padding-top:calc(1rem - 2px)}
 .rovat.ujsag .doboz{--bp:1.2rem}
 .doboz.tobblap::before{content:"";position:absolute;top:7px;left:var(--bp);right:var(--bp);height:var(--vonal-v,3px);
-  background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent);border-radius:0;pointer-events:none;z-index:2}
+  background:var(--r);border-radius:0;pointer-events:none;z-index:2}
 /* „vezércikk”: kép nélküli kiemelt kártya nagy, dőlt címmel */
 .doboz.vezer .kiemelt-kep{display:none}
 .doboz.vezer.szines .lead{border-top-color:rgb(255 255 255/.5)}
@@ -2873,7 +2886,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root:not([data-tema="vilagos"]) .rovat.stadion{--pa:#0d331c}
 }
 :root[data-tema="sotet"] .rovat.stadion{--pa:#0d331c}
-.rovat.stadion .rovatfej::after{background:linear-gradient(to right,#fff 0,#fff 66%,transparent);opacity:.75}
+.rovat.stadion .rovatfej::after{background:#fff;opacity:.75}
 .rovat.stadion .rovatfej .db{color:rgb(255 255 255/.7)}
 .rovat.stadion .doboz.kiemelt:not(.szines){border-top:1px solid transparent;padding-top:.9rem}
 .rovat.stadion .lista li{border-color:rgb(255 255 255/.15)}
@@ -3326,7 +3339,7 @@ summary:hover{color:var(--tinta)}
 /* a Sport zöld és az Időjárás kék sávja közvetlenül egymáshoz illeszkedik, szürke hézag nélkül */
 .rovat.stadion + .rovat.idojaras{margin-top:0}
 :root[data-tema="sotet"] .rovat.idojaras{--eg:#082f49}
-.rovat.idojaras .rovatfej::after{background:linear-gradient(to right,#fff 0,#fff 66%,transparent);opacity:.75}
+.rovat.idojaras .rovatfej::after{background:#fff;opacity:.75}
 .rovat.idojaras .rovatfej .csuk{background:#fff;color:var(--eg)}
 .rovat.idojaras .ido-hely,.rovat.idojaras .ido-hirek,.rovat.idojaras .doboz{border-color:transparent;box-shadow:0 2px 10px rgb(0 0 0/.25)}
 /* időjárás */
@@ -3619,7 +3632,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 /* az összevont hírek jele itt is a doboz tetején futó, jobbra elhalványuló rovatszínű vonal – a címlistában
    a választóvonalakhoz igazodva rövidebb */
 .hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:var(--vonal-v,3px);border-radius:0;
-  background:linear-gradient(to right,var(--r) 0,var(--r) 66%,transparent)}
+  background:var(--r)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .ra{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:.8rem 1rem .85rem}
 :is(.rovat.laza,.rovat.stadion) .kepfej .meta,:is(.rovat.laza,.rovat.stadion) .kepfej .meta *{color:#fff}
 .rovat.idojaras .rovatfej .db{color:rgb(255 255 255/.7)}
