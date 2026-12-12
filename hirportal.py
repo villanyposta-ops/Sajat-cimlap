@@ -2579,7 +2579,7 @@ Időjárásadatok: <a href="https://open-meteo.com/" target="_blank" rel="noopen
 CSS = """
 /* ════════ Alapok: változók, sötét mód, alapelemek ════════ */
 :root{
-  --lap:#f2eee6;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
+  --lap:#f2eee6;--felulet:#f8f5ef;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
@@ -2742,7 +2742,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root[data-tema=vilagos] .fej .frissitve{color:var(--halvany)}
 :root[data-tema=vilagos] .fejsor .datum{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root[data-tema=vilagos] .tema-gomb,:root[data-tema=vilagos] .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--tinta) 18%,var(--lap))}
-:root[data-tema=vilagos] .tema-gomb:hover,:root[data-tema=vilagos] .fej .forrasmenu summary:hover{background:#fff}
+:root[data-tema=vilagos] .tema-gomb:hover,:root[data-tema=vilagos] .fej .forrasmenu summary:hover{background:var(--felulet)}
 :root[data-tema=vilagos] .fej .forrasmenu summary::after{color:var(--halvany)}
 :root[data-tema=vilagos] .frissit-gomb.uj::after{box-shadow:0 0 0 2px var(--lap)}
 :root[data-tema=vilagos] .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
@@ -2762,7 +2762,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 :root:not([data-tema=sotet]) .fej .frissitve{color:var(--halvany)}
 :root:not([data-tema=sotet]) .fejsor .datum{border-left-color:color-mix(in srgb,var(--tinta) 16%,var(--lap))}
 :root:not([data-tema=sotet]) .tema-gomb,:root:not([data-tema=sotet]) .fej .forrasmenu summary{color:var(--tinta);background:rgb(255 255 255/.55);border-color:color-mix(in srgb,var(--tinta) 18%,var(--lap))}
-:root:not([data-tema=sotet]) .tema-gomb:hover,:root:not([data-tema=sotet]) .fej .forrasmenu summary:hover{background:#fff}
+:root:not([data-tema=sotet]) .tema-gomb:hover,:root:not([data-tema=sotet]) .fej .forrasmenu summary:hover{background:var(--felulet)}
 :root:not([data-tema=sotet]) .fej .forrasmenu summary::after{color:var(--halvany)}
 :root:not([data-tema=sotet]) .frissit-gomb.uj::after{box-shadow:0 0 0 2px var(--lap)}
 :root:not([data-tema=sotet]) .fej-nemzeti .logo-link::after{background:var(--fejszin,#16202f)}
@@ -3443,7 +3443,7 @@ summary:hover{color:var(--tinta)}
 /* a feliratos pontok vékony sötét szegélye: a halvány színűek se olvadjanak bele a fehér felületbe */
 .mt-pont circle.k{filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--tinta) 80%,transparent))}
 .mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
-.mt-buborek{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--vonal);border-radius:8px;
+.mt-buborek{position:absolute;z-index:3;pointer-events:none;background:var(--felulet);border:1px solid var(--vonal);border-radius:8px;
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
   transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity .12s}
 .mt-buborek.lat{opacity:1}
