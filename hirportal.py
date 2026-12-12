@@ -2527,7 +2527,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
     return f'''<!DOCTYPE html>
 <html lang="hu" data-frissites="{MOST.isoformat()}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var t=localStorage.getItem("hp_tema");if(t==="vilagos"||t==="sotet")document.documentElement.dataset.tema=t;}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem("hp_tema");if(t==="feher"){{document.documentElement.dataset.tema="vilagos";document.documentElement.dataset.lap="feher";}}else if(t==="vilagos"||t==="sotet")document.documentElement.dataset.tema=t;}}catch(e){{}}</script>
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>{e(OLDAL_CIM)}, {most:%y-%m-%d}</title>
@@ -2550,6 +2550,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
     <button type="button" class="tema-gomb" id="tema-gomb" aria-label="Megjelenés: automatikus" title="Megjelenés: automatikus (a készülék beállítását követi)">
       <svg class="t-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
       <svg class="t-vilagos" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+      <svg class="t-feher" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5"/></svg>
       <svg class="t-sotet" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
     </button>
     <details class="forrasmenu"><summary>Források</summary>
@@ -2579,7 +2580,7 @@ Időjárásadatok: <a href="https://open-meteo.com/" target="_blank" rel="noopen
 CSS = """
 /* ════════ Alapok: változók, sötét mód, alapelemek ════════ */
 :root{
-  --lap:#f2eee6;--felulet:#f8f5ef;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
+  --lap:#f2eee6;--felulet:#fff;--tinta:#16202f;--halvany:#5a6577;--lead:#2f3a4b;--vonal:#d3dae3;
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
@@ -2592,6 +2593,8 @@ CSS = """
   --lap:#0e141d;--felulet:#18212d;--tinta:#e6ebf2;--halvany:#97a3b5;--lead:#c9d1dc;--vonal:#2a3545;
   --sav:#1c2636;--sav-felulet:#263347;color-scheme:dark}
 :root[data-tema="vilagos"]{color-scheme:light}
+/* fehér háttér: a világos téma változata, a lap háttere is tiszta fehér (a gomb harmadik állása) */
+:root[data-tema="vilagos"][data-lap="feher"]{--lap:#fff}
 /* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6), a fejléctől a lap aljáig */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:3.5rem}
@@ -2634,7 +2637,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
   border-radius:4px;background:#111827;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .frissit-uzenet.latszik{opacity:1}
 .tema-gomb svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:none}
-:root:not([data-tema]) .t-auto,:root[data-tema="vilagos"] .t-vilagos,:root[data-tema="sotet"] .t-sotet{display:block}
+:root:not([data-tema]) .t-auto,:root[data-tema="vilagos"]:not([data-lap="feher"]) .t-vilagos,:root[data-lap="feher"] .t-feher,:root[data-tema="sotet"] .t-sotet{display:block}
 .logo-v{display:block}
 .logo-v[hidden]{display:none}
 .logo{height:4.6rem;width:auto;display:block}
@@ -3862,12 +3865,13 @@ document.querySelectorAll('.rovat').forEach(r=>{
     cs?csukott.add(r.id):csukott.delete(r.id);tarol.set('hp_csukott',[...csukott]);});
 });
 const temaGomb=document.getElementById('tema-gomb');
-const TEMAK=[[null,'automatikus (a készülék beállítását követi)'],['vilagos','világos'],['sotet','sötét']];
-function temaFelirat(){const t=document.documentElement.dataset.tema||null;const f=TEMAK.find(x=>x[0]===t)[1];
+const TEMAK=[[null,'automatikus (a készülék beállítását követi)'],['vilagos','világos, papírszínű háttér'],['feher','világos, fehér háttér'],['sotet','sötét']];
+function temaAll(){const d=document.documentElement.dataset;return d.lap==='feher'?'feher':(d.tema||null);}
+function temaFelirat(){const t=temaAll();const f=TEMAK.find(x=>x[0]===t)[1];
   temaGomb.title='Megjelenés: '+f+' – kattints a váltáshoz';temaGomb.setAttribute('aria-label','Megjelenés: '+f);}
 if(temaGomb){temaFelirat();temaGomb.addEventListener('click',()=>{
-  const t=document.documentElement.dataset.tema||null;const kov=TEMAK[(TEMAK.findIndex(x=>x[0]===t)+1)%3][0];
-  if(kov)document.documentElement.dataset.tema=kov;else delete document.documentElement.dataset.tema;
+  const d=document.documentElement.dataset;const kov=TEMAK[(TEMAK.findIndex(x=>x[0]===temaAll())+1)%TEMAK.length][0];
+  if(kov==='feher'){d.lap='feher';d.tema='vilagos';}else{delete d.lap;if(kov)d.tema=kov;else delete d.tema;}
   try{kov?localStorage.setItem('hp_tema',kov):localStorage.removeItem('hp_tema');}catch(e){}
   temaFelirat();});}
 (function(){
@@ -4005,10 +4009,10 @@ FEJ_JS = r"""(function(){
     if (!tc) return;
     var t = document.documentElement.dataset.tema;
     var sotet = t === 'sotet' || (t !== 'vilagos' && mq && mq.matches);
-    tc.content = sotet ? szin : B.papir;
+    tc.content = sotet ? szin : (document.documentElement.dataset.lap === 'feher' ? '#ffffff' : B.papir);
   }
   cimsor();
-  try { new MutationObserver(cimsor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] }); } catch (e) {}
+  try { new MutationObserver(cimsor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'data-lap'] }); } catch (e) {}
   if (mq && mq.addEventListener) mq.addEventListener('change', cimsor);
 })();
 """
