@@ -163,6 +163,7 @@ MERES_TERKEP_FELIRAT = {
     "Mosonmagyaróvár": (47.873, 17.270), "Pápa": (47.363, 17.500),       # Pápa: a repülőtér
     "Dunaújváros": (46.962, 18.935), "Tatabánya": (47.569, 18.404), "Kaposvár": (46.359, 17.796),
     "Sátoraljaújhely": (48.396, 21.655), "Szentes": (46.654, 20.257), "Tiszafüred": (47.620, 20.761),
+    "Agárd": (47.191, 18.597), "Szeghalom": (47.024, 21.167), "Fehérgyarmat": (47.986, 22.517),
 }
 MERES_TERKEP_FELIRAT_KM = 12
 MERES_HEGYI_M = 500        # ennél magasabban fekvő állomásnál a név mellett a magasság is látszik
