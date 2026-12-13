@@ -157,6 +157,14 @@ MERES_HELYEK = {
     "Siófok": (46.9108, 18.0408), "Szécsény": (48.1067, 19.5156), "Szeged": (46.2561, 20.0906),
     "Sopron": (47.6817, 16.5845), "Szolnok": (47.1172, 20.2311), "Szombathely": (47.1983, 16.6478),
 }
+# a térképen a táblázaton kívül ezeknek az állomásoknak is kiírjuk a hőmérsékletét (az ország üresebb részein);
+# a település nevével egyező nevű állomás számít, ha nincs ilyen, a megadott ponthoz legközelebbi (legfeljebb 12 km)
+MERES_TERKEP_FELIRAT = {
+    "Mosonmagyaróvár": (47.873, 17.270), "Pápa": (47.363, 17.500),       # Pápa: a repülőtér
+    "Dunaújváros": (46.962, 18.935), "Tatabánya": (47.569, 18.404), "Kaposvár": (46.359, 17.796),
+    "Sátoraljaújhely": (48.396, 21.655), "Szentes": (46.654, 20.257), "Tiszafüred": (47.620, 20.761),
+}
+MERES_TERKEP_FELIRAT_KM = 12
 MERES_HEGYI_M = 500        # ennél magasabban fekvő állomásnál a név mellett a magasság is látszik
 MERES_ALLOMASOK = [
     ("Budapest", 44527),      # Pestszentlőrinc
@@ -1353,6 +1361,16 @@ def meres_lista(meresek):
              for v in meresek.values()
              if not any(v is x for x in hasznalt) and v.get("lat") is not None and v.get("lon") is not None
              and v.get("t") is not None and v["ido"] >= max(idok) - timedelta(minutes=MERES_TOBBI_PERC)]
+    # a térképen hőmérséklettel feliratozott kis állomások (a tobbi lista sorszámai)
+    felirat = []
+    for hnev, (hlat, hlon) in MERES_TERKEP_FELIRAT.items():
+        def km(x):
+            return math.hypot((x[0] - hlat) * 111.2, (x[1] - hlon) * 111.2 * math.cos(math.radians(hlat)))
+        kozel = [(i, km(x)) for i, x in enumerate(tobbi) if km(x) <= MERES_TERKEP_FELIRAT_KM]
+        nevvel = [(i, d) for i, d in kozel if ekezet_nelkul(hnev.lower()) in ekezet_nelkul(html.unescape(tobbi[i][3]).lower())]
+        jelolt = nevvel or kozel
+        if jelolt:
+            felirat.append(min(jelolt, key=lambda x: x[1])[0])
     # a legmelegebb és a leghidegebb mérés a teljes hálózatból (a fejlécben; a térképes nézet saját feliratot kap)
     szelso += [(r[2], r[3]) for r in tobbi]
     szelso_html = ""
@@ -1366,7 +1384,8 @@ def meres_lista(meresek):
               f'<path class="mt-folyo" d="{MT_FOLYO}"/><path class="mt-to" d="{MT_TO}"/><g class="mt-pontok"></g></svg>'
               f'<div class="mt-buborek" aria-hidden="true"></div></div>'
               f'<script>' + MERES_TERKEP_JS.replace("__VETITES__", json.dumps(MT_VETITES))
-              .replace("__TOBBI__", json.dumps(tobbi, ensure_ascii=False).replace("</", "<\\/")) + '</script>')
+              .replace("__TOBBI__", json.dumps(tobbi, ensure_ascii=False).replace("</", "<\\/"))
+              .replace("__FELIRAT__", json.dumps(sorted(set(felirat)))) + '</script>')
     return (f'<div class="ido-hely ido-meres"><h3>Most mért <small>{friss:%H:%M}-kor</small>{szelso_html}'
             f'<span class="meres-valto" role="group" aria-label="Nézet"><button type="button" data-m="tabla" aria-pressed="true">Táblázat</button>'
             f'<button type="button" data-m="terkep" aria-pressed="false">Térkép</button></span></h3>'
@@ -1512,10 +1531,15 @@ const JR=7.2, JRK=5.6;   // jelvény sugara: feliratos és kis állomás
 const FELIRATOS=[...k.querySelectorAll('.meres-lista li[data-lat]')].map(li=>
   [(parseFloat(li.dataset.lon)-V[0])*V[3]*V[2], (V[1]-parseFloat(li.dataset.lat))*V[2]]);
 const szabad=(x,y)=>FELIRATOS.every(([fx,fy])=>Math.hypot(fx-x,fy-y)>JR+JRK+6);
-TOBBI.forEach(([la,lo,f,nev,mag,r,ido,ikon0,eg])=>{
-  const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), ikon=ikon0&&szabad(x,y)?ikon0:null, p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-kicsi'+(ikon?' egkep':''));
-  p.innerHTML=ikon?`<circle class="c" cx="${x}" cy="${y}" r="${JRK+1}"/>${jelveny(x,y,ikon,JRK)}`
-                  :`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5"/>`;
+// néhány kis állomás mellé (az üresebb vidékeken) a hőmérséklet is kikerül, egész fokra kerekítve
+const FELIRAT=new Set(__FELIRAT__);
+TOBBI.forEach(([la,lo,f,nev,mag,r,ido,ikon0,eg],i)=>{
+  const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), ikon=ikon0&&szabad(x,y)?ikon0:null, p=document.createElementNS(NS,'g');
+  const fel=FELIRAT.has(i); p.setAttribute('class','mt-kicsi'+(ikon?' egkep':'')+(fel?' felir':''));
+  p.innerHTML=(ikon?`<circle class="c" cx="${x}" cy="${y}" r="${JRK+1}"/>${jelveny(x,y,ikon,JRK)}`
+                  :fel?`<circle class="c" cx="${x}" cy="${y}" r="5"/><circle class="k" cx="${x}" cy="${y}" r="2.2" style="fill:${szin(f)}"/>`
+                  :`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5"/>`)
+    +(fel?`<text x="${x+(ikon?JRK+1.8:3.8)}" y="${y+2.7}">${Math.round(f)}°</text>`:'');
   const mutat=()=>buborek(x,y,`<b>${nev}</b><div class="sor">${ikon0||''}<span class="fok">${tized(f)}°</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
     (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p);
   MIND.push({f,nev,x,y,mutat,p,R:ikon?JRK:0});
@@ -3443,6 +3467,8 @@ summary:hover{color:var(--tinta)}
 /* a kis pontok csak az állomás helyét jelölik (a hőmérsékletet a felület mutatja), ezért semleges színűek */
 .mt-kicsi circle.k{fill:var(--tinta);opacity:.45}
 .mt-kicsi.aktiv circle.k{opacity:1;stroke:var(--felulet);stroke-width:.6}
+.mt-kicsi.felir circle.k{opacity:1;stroke:var(--felulet);stroke-width:.8}
+.mt-kicsi text{font:650 7.6px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.2px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 /* a feliratos pontok vékony sötét szegélye: a halvány színűek se olvadjanak bele a fehér felületbe */
 .mt-pont circle.k{filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--tinta) 80%,transparent))}
 .mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
