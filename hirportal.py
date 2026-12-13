@@ -2622,6 +2622,8 @@ CSS = """
   --cimbetu:"Bitter",Rockwell,Georgia,serif}
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
 :root[data-lap="feher"]{--lap:#fff;--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
+/* a Frank Ruhl Libre kisebb x-magasságú: a fejléc dátuma és a rovatmenü optikailag a Bitter méretére igazítva */
+:root[data-lap="feher"] :is(.nav-belso a,.fej .nap){font-size-adjust:ex-height .5}
 /* a Napilap szövegbetűje (bevezetők, lapnév, időpont, menük): Public Sans – nyugodt, kicsiben is jól olvasható
    groteszk a Telegraph bevezetőinek mintájára; a Hetilapé a rendszerbetű */
 :root[data-lap="feher"] body,:root[data-lap="feher"] :is(.lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li,.hely-ful .db){
@@ -2689,7 +2691,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
   border-radius:4px;background:#111827;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .frissit-uzenet.latszik{opacity:1}
 .tema-gomb svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:none}
-:root:not([data-tema]) .t-auto,:root[data-tema="vilagos"]:not([data-lap="feher"]) .t-vilagos,:root[data-lap="feher"] .t-feher,:root[data-tema="sotet"] .t-sotet{display:block}
+:root:not([data-tema]) .t-auto,:root[data-tema="vilagos"] .t-vilagos,:root[data-tema="sotet"] .t-sotet{display:block}
 .logo-v{display:block}
 .logo-v[hidden]{display:none}
 .logo{height:4.6rem;width:auto;display:block}
