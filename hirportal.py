@@ -3816,6 +3816,11 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .rovat .racs .doboz.kiemelt.szines{--kh:var(--r)}
 .rovat.ujsag .halom .mini + .mini{background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% 0/calc(100% - 2 * var(--hasab-be)) 1px}
 .rovat.ujsag:not(.laza) .doboz.tobblap::before{left:var(--hasab-be);right:var(--hasab-be)}
+/* ahol a doboz tetején az összevont hírek színes vonala fut, ott nem kell a szürke elválasztó is */
+.rovat.ujsag:not(.laza) .racs > :is(.doboz.tobblap,.hb-cella:has(> .doboz.tobblap))::after{background:var(--felulet)}
+/* Vegyes: csak felül és alul vonal, oldalt nincs keret; az utolsó sor elválasztója a lista alsó vonalába olvad */
+.vegyes-lista{border-left:0;border-right:0;border-radius:0;padding-bottom:0;overflow:hidden}
+.vegyes-lista li{margin-bottom:-1px}
 /* Top: nincs oldalsó keret, a nyitóhír alatti 2×2 hír és a lapszéli hasáb között rövidített vonalak */
 .top-keret{border-left:0;border-right:0;border-radius:0}
 .elso .fo-racs{gap:0;background:none;border:0;border-radius:0}
