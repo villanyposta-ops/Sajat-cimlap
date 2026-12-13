@@ -163,7 +163,7 @@ MERES_TERKEP_FELIRAT = {
     "Mosonmagyaróvár": (47.873, 17.270), "Pápa": (47.363, 17.500),       # Pápa: a repülőtér
     "Dunaújváros": (46.962, 18.935), "Tatabánya": (47.569, 18.404), "Kaposvár": (46.359, 17.796),
     "Sátoraljaújhely": (48.396, 21.655), "Szentes": (46.654, 20.257), "Tiszafüred": (47.620, 20.761),
-    "Agárd": (47.191, 18.597), "Szeghalom": (47.024, 21.167), "Fehérgyarmat": (47.986, 22.517),
+    "Agárd": (47.191, 18.597), "Püspökladány": (47.319, 21.119), "Fehérgyarmat": (47.986, 22.517),
 }
 MERES_TERKEP_FELIRAT_KM = 12
 MERES_HEGYI_M = 500        # ennél magasabban fekvő állomásnál a név mellett a magasság is látszik
@@ -2737,6 +2737,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .nav-logo{display:flex;align-items:center;flex-shrink:0;color:#fff;max-width:0;opacity:0;overflow:hidden;margin-right:0;
   transition:max-width .3s ease,opacity .25s ease,margin .3s ease;line-height:0}
 .nav-logo svg{height:1.45rem;width:auto;display:block}
+.nav-belso.meres,.nav-belso.meres *{transition:none!important}
 .nav-belso.szuk{gap:.22rem;padding-left:1rem;padding-right:1rem}
 .nav-belso.szuk a:not(.nav-logo){font-size:.8rem;padding:.2rem .42rem;gap:.28rem}
 .nav-belso.szuk a:not(.nav-logo)::before{width:.4rem;height:.4rem}
@@ -4035,9 +4036,13 @@ if(temaGomb){temaFelirat();temaGomb.addEventListener('click',()=>{
   addEventListener('load',nez); addEventListener('pageshow',nez); nez();
   // ha a menügombok nem férnek el egy sorban, tömörebb forma (csak asztali szélességen; mobilon görgethető marad)
   const tul=()=>nav.scrollWidth>nav.clientWidth+1;
-  function fer(){ nav.classList.remove('szuk','szukebb'); if(innerWidth<=900) return;
-    if(tul()){ nav.classList.add('szuk'); if(tul()) nav.classList.add('szukebb'); } }
-  addEventListener('resize',fer); a.addEventListener('transitionend',fer);
+  // a próbamérés alatt az átmenetek ki vannak kapcsolva: különben a próbaként levett, majd visszatett osztály
+  // elindítaná a logó margójának átmenetét, annak vége újabb mérést váltana ki, és a menüsáv „ugrálna”
+  function fer(){ const elotte=nav.className; nav.classList.add('meres'); nav.classList.remove('szuk','szukebb');
+    if(innerWidth>900 && tul()){ nav.classList.add('szuk'); if(tul()) nav.classList.add('szukebb'); }
+    void nav.offsetWidth; nav.classList.remove('meres'); return elotte; }
+  let szel=innerWidth; addEventListener('resize',()=>{ if(innerWidth!==szel){ szel=innerWidth; fer(); } });
+  a.addEventListener('transitionend',ev=>{ if(ev.propertyName==='max-width') fer(); });
   if(document.fonts){ document.fonts.ready.then(fer); document.fonts.addEventListener('loadingdone',fer); } fer();
 })();
 const menu=document.querySelector('.forrasmenu');
