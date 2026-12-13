@@ -1556,8 +1556,8 @@ k.querySelectorAll('.meres-lista li[data-lat]').forEach(li=>{
   const ido=new Date(li.dataset.ido).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
   const van=ik.querySelector('svg.ido-ikon'), p=document.createElementNS(NS,'g'); p.setAttribute('class','mt-pont'+(van?' egkep':''));
   p.innerHTML=`<circle class="c" cx="${x}" cy="${y}" r="${van?JR+1:8}"/>`+(van?jelveny(x,y,ik.innerHTML,JR)
-    :`<circle class="k" cx="${x}" cy="${y}" r="2.8" fill="${isNaN(fok)?'#94a3b8':szin(fok)}"/>`)+
-    `<text x="${x+(van?JR+2.2:4.8)}" y="${y+3}">${fokT}</text>`;
+    :`<circle class="k" cx="${x}" cy="${y}" r="2.5" fill="${isNaN(fok)?'#94a3b8':szin(fok)}"/>`)+
+    `<text x="${x+(van?JR+2.2:4.3)}" y="${y+3}">${fokT}</text>`;
   const mutat=()=>{
     const nevek=li.dataset.allomas&&li.dataset.allomas!==nev?`<small>${li.dataset.allomas}</small>`:'';
     const fokB=li.dataset.t?tized(parseFloat(li.dataset.t))+'°':fokT;   // a buborékban tizedfok
@@ -3461,7 +3461,7 @@ summary:hover{color:var(--tinta)}
 .mt-folyo{fill:none;stroke:color-mix(in srgb,var(--r) 28%,var(--felulet));stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
 .mt-pont{cursor:default}
 .mt-pont circle.c{fill:transparent}
-.mt-pont circle.k{stroke:var(--felulet);stroke-width:1}
+.mt-pont circle.k{stroke:var(--felulet);stroke-width:.8}
 .mt-pont.aktiv circle.k{stroke:var(--tinta)}
 .mt-kicsi circle.c{fill:transparent}
 /* a kis pontok csak az állomás helyét jelölik (a hőmérsékletet a felület mutatja), ezért semleges színűek */
@@ -3470,7 +3470,7 @@ summary:hover{color:var(--tinta)}
 .mt-kicsi.felir circle.k{opacity:1;stroke:var(--felulet);stroke-width:.8}
 .mt-kicsi text{font:700 8.2px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.3px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 /* a feliratos pontok vékony sötét szegélye: a halvány színűek se olvadjanak bele a fehér felületbe */
-.mt-pont circle.k{filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--tinta) 80%,transparent))}
+.mt-pont circle.k,.mt-kicsi.felir circle.k{filter:drop-shadow(0 0 .7px color-mix(in srgb,var(--tinta) 80%,transparent))}
 .mt-pont text{font:750 8.8px var(--cimbetu);fill:var(--tinta);paint-order:stroke;stroke:var(--felulet);stroke-width:2.4px;stroke-linejoin:round}
 .mt-buborek{position:absolute;z-index:3;pointer-events:none;background:var(--felulet);border:1px solid var(--vonal);border-radius:8px;
   box-shadow:0 6px 18px rgba(0,0,0,.14);padding:.5rem .7rem .55rem;min-width:11rem;max-width:16rem;font-size:.78rem;line-height:1.3;
