@@ -3046,7 +3046,8 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .rovat.ujsag .racs{position:relative;isolation:isolate;border-left:0;border-right:0;border-radius:0}
 .rovat.ujsag .racs > :not(.kiemelt){position:relative}
 .rovat.ujsag .racs > :not(.kiemelt)::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(-1 * var(--hasab-be));height:calc(2 * var(--hasab-be));
-  background:var(--felulet);z-index:-1;pointer-events:none}
+  background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% calc(var(--hasab-be) - 1px)/calc(100% + 2px - 2 * var(--hasab-be)) 1px,var(--felulet);
+  z-index:-1;pointer-events:none}
 .rovat.ujsag .racs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hasab-be);background:var(--felulet);z-index:-1;pointer-events:none}
 /* a Sport zöld hátterén a rövidhír-sor fehér lapon ül */
 .rovat.stadion .fs-blokk{background:var(--felulet);border:1px solid var(--vonal);border-radius:6px;padding:.9rem 1.2rem .8rem;margin-top:1.2rem}
@@ -3723,10 +3724,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
    a szövegbetűvel (a rendszer saját, kis méretre tervezett betűje: Segoe UI, San Francisco, Roboto) */
 .lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-stretch:100%;font-weight:400;letter-spacing:0}
-/* a komoly rovatok alsó, négyhasábos friss sávjának címei a rendszerbetűvel (a groteszk főcímek alatti második szint) */
-main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-stretch:100%;
-  font-weight:500;letter-spacing:0}
-main .rovat:not(.laza,.stadion,.idojaras,#egyeb) .fs-racs h4 .forras{font-weight:700}
+/* a rovatok alsó, négyhasábos friss sávjának címei a rovat címbetűjével (komoly rovatokban Bitter) */
 /* tipográfiai finomítások: kiegyensúlyozott sortörés a címekben, árva szó nélküli bevezetők, kilógó nyitó
    idézőjel, egyforma szélességű számjegyek, sötét módban egy árnyalattal vékonyabb címek */
 :is(.elso,main) :is(h3,h4){text-wrap:balance}
@@ -3802,6 +3800,33 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .hely .hely-kiemelt .doboz{padding-left:1rem;padding-right:1rem}
 .hely-fulek{gap:.35rem}
 .hely-ful{padding:.3rem .65rem;font-size:.92rem}
+}
+
+/* ════════ Újsághasábos vonalazás (rovatok és Top) ════════
+   A vonalak csak a rovat tetején és alján érnek végig; a dobozok közötti vízszintes és függőleges vonalak
+   mindkét végükön --hasab-be távolságra megállnak (a vízszintest a cellák tetején lévő csík rajzolja, ld. fent).
+   Ezért a cellák saját alsó szegélye megszűnik. */
+.rovat.ujsag .racs .doboz,.rovat.ujsag .racs .halom,.rovat.ujsag .racs .hb-cella,.rovat.ujsag .racs .hb-kiem,
+.rovat.ujsag .racs .hb-cella.utolso,.rovat.ujsag .racs .hb-jobb{border-bottom:0!important;border-top:0!important}
+.rovat.ujsag .halom .mini{border-top:0!important}
+.rovat.ujsag .racs .doboz.kiemelt{border-radius:0}
+.rovat.ujsag .halom .mini + .mini{background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% 0/calc(100% - 2 * var(--hasab-be)) 1px}
+.rovat.ujsag:not(.laza) .doboz.tobblap::before{left:var(--hasab-be);right:var(--hasab-be)}
+/* Top: nincs oldalsó keret, a nyitóhír alatti 2×2 hír és a lapszéli hasáb között rövidített vonalak */
+.top-keret{border-left:0;border-right:0;border-radius:0}
+.elso .fo-racs{gap:0;background:none;border:0;border-radius:0}
+.elso .top-keret .fo-racs{border:0}
+.elso .top-keret .fo-racs .fo-hir.masod.masod{background-repeat:no-repeat;background-image:linear-gradient(var(--vonal),var(--vonal));background-repeat:no-repeat;
+  background-position:50% 0;background-size:calc(100% - 2 * var(--hasab-be)) 1px}
+.elso .top-keret .fo-racs .fo-hir.masod.masod:nth-child(odd){background-repeat:no-repeat;background-image:linear-gradient(var(--vonal),var(--vonal)),linear-gradient(var(--vonal),var(--vonal));
+  background-position:50% 0,0 50%;background-size:calc(100% - 2 * var(--hasab-be)) 1px,1px calc(100% - 2 * var(--hasab-be))}
+.top-szel{background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 0 50%/1px calc(100% - 2 * var(--hasab-be))}
+@media (max-width:1000px){
+.top-szel{background-position:50% 0;background-size:calc(100% - 2 * var(--hasab-be)) 1px}
+}
+@media (max-width:640px){
+.elso .top-keret .fo-racs .fo-hir.masod.masod:nth-child(odd){background-repeat:no-repeat;background-image:linear-gradient(var(--vonal),var(--vonal));background-position:50% 0;
+  background-size:calc(100% - 2 * var(--hasab-be)) 1px}
 }
 """
 
