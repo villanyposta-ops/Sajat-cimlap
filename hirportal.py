@@ -3038,6 +3038,16 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
   background-image:linear-gradient(var(--vonal),var(--vonal)),linear-gradient(var(--vonal),var(--vonal));
   background-size:1px 100%;background-repeat:no-repeat;background-position:33.333% 0,66.667% 0}
 .rovat.ujsag .doboz{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1rem 1.2rem}
+/* KÍSÉRLET – újsághasáb-elválasztás: a függőleges vonalak fent és lent --hasab-be távolságra megállnak, a
+   vízszintesek végigérnek; a rács két szélén nincs függőleges vonal. Visszaállítás: --hasab-be:0 és a
+   border-left/right sor törlése. Minden cella tetején egy lapszínű csík takarja ki a függőleges vonalat
+   (z-index:-1: a rács hátterén, de a cellák saját – pl. kiemelt – háttere alatt). */
+:root{--hasab-be:.75rem}
+.rovat.ujsag .racs{position:relative;isolation:isolate;border-left:0;border-right:0;border-radius:0}
+.rovat.ujsag .racs > :not(.kiemelt){position:relative}
+.rovat.ujsag .racs > :not(.kiemelt)::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(-1 * var(--hasab-be));height:calc(2 * var(--hasab-be));
+  background:var(--felulet);z-index:-1;pointer-events:none}
+.rovat.ujsag .racs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--hasab-be);background:var(--felulet);z-index:-1;pointer-events:none}
 /* a Sport zöld hátterén a rövidhír-sor fehér lapon ül */
 .rovat.stadion .fs-blokk{background:var(--felulet);border:1px solid var(--vonal);border-radius:6px;padding:.9rem 1.2rem .8rem;margin-top:1.2rem}
 .fo-racs .fo-hir.kis h3{font-size:1.24rem;line-height:1.22}
@@ -3591,6 +3601,31 @@ summary:hover{color:var(--tinta)}
 .elso .hibak{margin:-.7rem 0 .55rem;padding:0;background:none;border:0;font-size:.72rem;color:var(--halvany);text-align:right}
 .elso-sotet .hibak{color:var(--sav-halvany)}
 .hely details{margin-top:0}
+/* Helyi és Háttér a komoly rovatok mintájára: a fülsor a címlap főmenüjét követi (halvány sáv, pötty + név,
+   az aktív fül halvány rovatszínű háttérrel), alatta vékony rovatszínű vonal; a tartalom fehér, vonalakkal
+   osztott lap, mint a Belföldön (kártyák és szürke panel nélkül) */
+.hely-fulek{gap:.15rem;margin:0;padding:.25rem .3rem;background:color-mix(in srgb,var(--tinta) 4%,var(--lap));
+  border-bottom:1px solid var(--r)}
+.hely-ful{display:inline-flex;align-items:center;gap:.45rem;border:0;border-radius:5px;background:transparent;color:var(--tinta);
+  font-family:var(--cimbetu);font-stretch:var(--cim-nyujt,100%);font-size:.92rem;font-weight:var(--cim-suly,600);padding:.3rem .65rem;
+  transition:background .15s,color .15s}
+.hely-ful::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--r);flex-shrink:0}
+.rovat.helyi .hely-ful::before{background:color-mix(in srgb,var(--r) 45%,transparent)}
+.hely-ful .db{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:400;font-size:.76rem;color:var(--halvany);opacity:1}
+.hely-ful:hover{background:color-mix(in srgb,var(--r) 8%,transparent);color:var(--r)}
+.hely-ful[aria-selected="true"]{background:color-mix(in srgb,var(--r) 14%,transparent);color:var(--r);font-weight:var(--cim-suly-nagy,700)}
+.rovat.helyi .hely-ful[aria-selected="true"]::before{background:var(--r)}
+.hely-ful[aria-selected="true"] .db{color:var(--r);opacity:.8}
+.hely{gap:0;padding:0;border-radius:0;background:var(--felulet);border-bottom:1px solid var(--vonal);align-items:stretch}
+.hely-kiemelt{gap:0}
+.hely .hely-kiemelt .doboz{background:transparent;border:0;border-radius:0;box-shadow:none;padding:1rem 1.2rem;border-bottom:1px solid var(--vonal)}
+.hely .hely-kiemelt .doboz:last-child{border-bottom:0}
+.hely .hely-kiemelt .doboz h3{font-size:1.2rem;line-height:1.22}
+.hely-lista{position:relative;padding:.35rem 1.2rem .8rem}
+.hely-lista::before{content:"";position:absolute;left:0;top:var(--hasab-be,.75rem);bottom:var(--hasab-be,.75rem);width:1px;background:var(--vonal)}
+.hely .lista .sor-cim,.hely .lista li > a{font-family:var(--cimbetu);font-stretch:var(--cim-nyujt,100%);font-weight:var(--cim-suly,600);font-size:.98rem;line-height:1.28}
+.hely .lista li{align-items:baseline}
+.hely .lista time{min-width:4.6rem}
 
 /* ════════ Hasábos rovat (Belföld) ════════ */
 /* hasábos rovat (Belföld): felül két hasáb szélesen a kiemelt, mellette és alatta balra az összevont hírek
@@ -3670,6 +3705,16 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 :root:not([data-tema="vilagos"]) .hely-ful[aria-selected="false"]{color:#e5e7eb;border-color:color-mix(in srgb,var(--r) 45%,#9ca3af)}
 }
 :root[data-tema="sotet"] .hely-ful[aria-selected="false"]{color:#e5e7eb;border-color:color-mix(in srgb,var(--r) 45%,#9ca3af)}
+@media (prefers-color-scheme:dark){
+:root:not([data-tema="vilagos"]) .hely-ful[aria-selected="true"],:root:not([data-tema="vilagos"]) .hely-ful:hover{color:color-mix(in srgb,var(--r) 45%,#fff)}
+:root:not([data-tema="vilagos"]) .hely-ful[aria-selected="true"]{background:color-mix(in srgb,var(--r) 30%,transparent)}
+:root:not([data-tema="vilagos"]) .hely-ful[aria-selected="true"] .db{color:inherit}
+:root:not([data-tema="vilagos"]) .hely-fulek{border-bottom-color:color-mix(in srgb,var(--r) 60%,#fff)}
+}
+:root[data-tema="sotet"] .hely-ful[aria-selected="true"],:root[data-tema="sotet"] .hely-ful:hover{color:color-mix(in srgb,var(--r) 45%,#fff)}
+:root[data-tema="sotet"] .hely-ful[aria-selected="true"]{background:color-mix(in srgb,var(--r) 30%,transparent)}
+:root[data-tema="sotet"] .hely-ful[aria-selected="true"] .db{color:inherit}
+:root[data-tema="sotet"] .hely-fulek{border-bottom-color:color-mix(in srgb,var(--r) 60%,#fff)}
 :is(.rovat.laza,.rovat.stadion) .kepfej .forras::before{background:#fff}
 :is(.rovat.laza,.rovat.stadion) .kepfej h3{margin:.25rem 0 0;font-size:1.24rem;line-height:1.2}
 :is(.rovat.laza,.rovat.stadion) .kepfej h3 a{color:#fff}
@@ -3752,6 +3797,9 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .lista .cikkek li{flex-direction:column;gap:0}
 .lista time{min-width:4.6rem}
 .hely{grid-template-columns:1fr!important}
+.hely-lista{padding:.35rem 1rem .8rem}
+.hely-lista::before{top:0;bottom:auto;left:1rem;right:1rem;width:auto;height:1px}
+.hely .hely-kiemelt .doboz{padding-left:1rem;padding-right:1rem}
 .hely-fulek{gap:.35rem}
 .hely-ful{padding:.3rem .65rem;font-size:.92rem}
 }
