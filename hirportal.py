@@ -1536,13 +1536,14 @@ const FELIRAT=new Set(__FELIRAT__);
 TOBBI.forEach(([la,lo,f,nev,mag,r,ido,ikon0,eg],i)=>{
   const [x,y]=bele((lo-V[0])*V[3]*V[2], (V[1]-la)*V[2]), ikon=ikon0&&szabad(x,y)?ikon0:null, p=document.createElementNS(NS,'g');
   const fel=FELIRAT.has(i); p.setAttribute('class','mt-kicsi'+(ikon?' egkep':'')+(fel?' felir':''));
-  p.innerHTML=(ikon?`<circle class="c" cx="${x}" cy="${y}" r="${JRK+1}"/>${jelveny(x,y,ikon,JRK)}`
+  const RJ=fel?JR:JRK;   // a feliratos kiegészítő állomás jelvénye ugyanakkora, mint a táblázat állomásaié
+  p.innerHTML=(ikon?`<circle class="c" cx="${x}" cy="${y}" r="${RJ+1}"/>${jelveny(x,y,ikon,RJ)}`
                   :fel?`<circle class="c" cx="${x}" cy="${y}" r="5"/><circle class="k" cx="${x}" cy="${y}" r="2.5" style="fill:${szin(f)}"/>`
                   :`<circle class="c" cx="${x}" cy="${y}" r="3.5"/><circle class="k" cx="${x}" cy="${y}" r="1.5"/>`)
-    +(fel?`<text x="${x+(ikon?JRK+2:4.3)}" y="${y+2.9}">${Math.round(f)}°</text>`:'');
+    +(fel?`<text x="${x+(ikon?RJ+2.2:4.3)}" y="${y+2.9}">${Math.round(f)}°</text>`:'');
   const mutat=()=>buborek(x,y,`<b>${nev}</b><div class="sor">${ikon0||''}<span class="fok">${tized(f)}°</span>${eg?`<span class="eg">${eg}</span>`:''}</div>`+
     (r?`<div class="r">${r}</div>`:'')+`<div class="r">${mag!=null?mag+' m tengerszint felett · ':''}mérve ${ido}-kor</div>`,p);
-  MIND.push({f,nev,x,y,mutat,p,R:ikon?JRK:0});
+  MIND.push({f,nev,x,y,mutat,p,R:ikon?RJ:0});
   p.addEventListener('mouseenter',mutat);
   p.addEventListener('mouseleave',()=>{bub.classList.remove('lat'); p.classList.remove('aktiv');});
   gk.appendChild(p);
