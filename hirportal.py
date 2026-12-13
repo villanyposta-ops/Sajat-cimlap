@@ -3675,6 +3675,13 @@ summary:hover{color:var(--tinta)}
 main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
+/* Fehér téma: a Top és a komoly fél klasszikus újságbetűt kap (Frank Ruhl Libre, a Telegraph Austinjához hasonló
+   hangulat); a puha fél marad Libre Franklin. A Frank Ruhl Libre kisebb x-magasságú, ezért a címeknél a
+   font-size-adjust a Bitterhez közeli optikai méretre hozza. */
+:root[data-lap="feher"] :is(.elso,main){--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif;--cim-suly:650;--cim-suly-nagy:750;
+  --cim-ter:-.008em;--listabetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
+:root[data-lap="feher"] :is(.elso,main) :is(h3,h4,.sor-cim,.hely .lista li > a){font-size-adjust:ex-height .5}
+:root[data-lap="feher"] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb) :is(h3,h4,.sor-cim){font-size-adjust:none}
 /* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe vastagabb főcím (a rovat címbetűjével) – egy fokkal visszafogottabban a Top nyitóhírénél */
 :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:var(--cimbetu);font-weight:750;
   font-stretch:100%;letter-spacing:-.012em}
@@ -4098,6 +4105,15 @@ FEJ_JS = r"""(function(){
       lk2.href = 'https://fonts.googleapis.com/css2?family=' + B.betuk.nepszava.url + '&display=swap';
       document.head.appendChild(lk2);
     }
+    // a Fehér téma címbetűje (Frank Ruhl Libre): csak akkor töltjük le, ha a Fehér téma be van kapcsolva
+    var frl = function () {
+      if (document.documentElement.dataset.lap !== 'feher' || document.getElementById('betu-feher')) return;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'betu-feher';
+      l.href = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&display=swap';
+      document.head.appendChild(l);
+    };
+    frl();
+    new MutationObserver(frl).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lap'] });
     // a Libre Franklin dőlt változatai (dőlt idézetek a puha félben) – rögzített vastagságokkal: a változó betűs
     // változat kiszorította a rögzítetteket, és azzal a magyar hosszú ékezetes betűk (ő, ű) tartalékbetűvel jelentek meg
     var lk3 = document.createElement('link'); lk3.rel = 'stylesheet';
