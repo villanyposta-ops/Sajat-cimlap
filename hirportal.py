@@ -2622,6 +2622,10 @@ CSS = """
   --cimbetu:"Bitter",Rockwell,Georgia,serif}
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
 :root[data-lap="feher"]{--lap:#fff;--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
+/* a Napilap szövegbetűje (bevezetők, lapnév, időpont, menük): Public Sans – nyugodt, kicsiben is jól olvasható
+   groteszk a Telegraph bevezetőinek mintájára; a Hetilapé a rendszerbetű */
+:root[data-lap="feher"] body,:root[data-lap="feher"] :is(.lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li,.hely-ful .db){
+  font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]){
@@ -4115,7 +4119,8 @@ FEJ_JS = r"""(function(){
     var st = fejStilus();
     fej.className = 'fej fej-' + st;
     // a stílus címbetűje: csak a választott töltődik le
-    if (st === 'nemzeti') betolt('betu-feher', 'Frank+Ruhl+Libre:wght@300..900');
+    if (st === 'nemzeti') { betolt('betu-feher', 'Frank+Ruhl+Libre:wght@300..900');
+      betolt('betu-public', 'Public+Sans:ital,wght@0,300..800;1,400..600'); }
     else betolt('betu-bitter', B.betuk.nepszava.url);
     fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
     // böngészőikon a fejléc betűjével és a napszak színében
