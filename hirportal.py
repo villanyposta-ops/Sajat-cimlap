@@ -265,7 +265,7 @@ ROVATOK = [
                      "fico", "vučić", "vucic", "netanjahu", "macron", "merz", "meloni", "starmer", "erdoğan", "erdogan",
                      "belga", "holland", "portugál", "svéd", "finn", "dán", "norvég", "bolgár",
                      "japán", "kínai", "indiai", "brüsszel", "amszterdam", "lisszabon", "madrid", "róma", "athén",
-                     "stockholm", "koppenhága", "oslo", "helsinki", "dublin", "szófia"]},
+                     "stockholm", "koppenhága", "oslo", "helsinki", "dublin", "szófia", "ukrán", "cseh", "szlovén", "görög", "svájci", "kanadai", "palesztin", "szír", "fehérorosz", "koreai"]},
     {"id": "gazdasag", "nev": "Gazdaság", "szin": "#b45309", "dobozok": 11, "ujsag": True,
      "utvonal": ["gazdasag", "fn", "kkv", "penz", "ingatlan", "fogyasztas", "uzlet", "befektetes", "ceg",
                  "business", "bank", "deviza", "tozsde", "unios-forrasok", "krypto", "kriptopenz", "g7"],
@@ -614,12 +614,14 @@ BETU = "0-9a-záéíóöőúüű"
 # népnevek: ezek csak kisbetűvel (vagy mondat elején) számítanak, mert nagybetűvel többnyire vezetéknevek
 NEPNEVEK = {"orosz", "amerikai", "német", "szlovák", "román", "lengyel", "francia", "brit", "olasz",
             "spanyol", "török", "osztrák", "szerb", "horvát", "belga", "holland", "portugál", "svéd",
-            "finn", "dán", "norvég", "bolgár", "japán", "kínai", "indiai"}
+            "finn", "dán", "norvég", "bolgár", "japán", "kínai", "indiai", "ukrán", "cseh", "szlovén", "görög",
+            "svájci", "kanadai", "palesztin", "szír", "fehérorosz", "koreai"}
 
 
-# népnév + általános belpolitikai szó (pl. „brit kormányfő”, „szlovák rendőrség”): ez nem belföldi hír jele
+# népnév + általános belpolitikai szó (pl. „brit kormányfő”, „szlovák rendőrség”, „ukrán védelmi miniszter”):
+# ez nem belföldi hír jele; a kettő között legfeljebb két szó állhat
 NEPNEV_INTEZMENY = re.compile(r"(?<![0-9a-záéíóöőúüű])(?:" + "|".join(sorted(NEPNEVEK, key=len, reverse=True)) +
-                              r")\s+(?:kormány|miniszter|parlament|polgármester|választás|ellenzék|rendőrség|"
+                              r")(?:\s+[a-záéíóöőúüű-]+){0,2}?\s+(?:kormány|miniszter|parlament|polgármester|választás|ellenzék|rendőrség|"
                               r"bíróság|ügyészség|országgyűlés|önkormányzat)")
 
 
