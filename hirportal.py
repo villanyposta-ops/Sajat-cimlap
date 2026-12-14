@@ -4024,6 +4024,9 @@ if(temaGomb){temaFelirat();temaGomb.addEventListener('click',()=>{
   if(!nav||!fej||!logo) return;
   const a=document.createElement('a'); a.className='nav-logo'; a.href='#'; a.setAttribute('aria-label','Vissza az oldal tetejére');
   a.tabIndex=-1; a.appendChild(logo.cloneNode(true)); nav.insertBefore(a, nav.firstChild);
+  // stílusváltáskor (Napilap / Hetilap) a menüsáv kis logója is az új fejléc logójára cserélődik
+  function kisLogo(){ const l=document.querySelector('#fej .logo-v:not([hidden]) svg'); if(l) a.replaceChildren(l.cloneNode(true)); setTimeout(fer,30); }
+  try{ new MutationObserver(()=>setTimeout(kisLogo,0)).observe(document.documentElement,{attributes:true,attributeFilter:['data-stilus']}); }catch(e){}
   // a fejléc eltűnésekor a menüsáv elején megjelenik a kis logó. Az IntersectionObserver mellett görgetéskor és
   // betöltéskor (visszaállított görgetési helyzet, visszalépés) is ellenőrizzük, így nem maradhat el
   let rejtve=null;
