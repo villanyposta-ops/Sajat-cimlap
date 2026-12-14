@@ -2592,8 +2592,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=s==="napilap"?"napilap":"hetilap
           <button type="button" class="stilus-gomb" role="radio" data-stilus="hetilap"><span class="sm sm-hetilap">Aa</span>
             <span><b>Hetilap</b><small>félig talpas, karakteres címbetű</small></span></button>
         </div>
-        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Papírszínű háttér</b>
-          <small>halvány sárgásbarna lap világos témán – erős fényben kíméletesebb</small></span></label>
+        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Papírszínű háttér</b></span></label>
         <h4 class="panel-cim">Források</h4>
         <p>A kikapcsolt lapok hírei elrejtődnek. A böngésző megjegyzi a beállítást.</p>
         <h4>Országos</h4><div class="szurok">{orsz}</div>
@@ -2842,8 +2841,8 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .stilus-gomb .sm{flex-shrink:0;width:2.4rem;height:2.4rem;border-radius:4px;display:grid;place-items:center;font-size:1.2rem;font-weight:700;
   border:1px solid var(--vonal);color:#16202f}
 .sm-napilap{background:#fff;font-family:"Frank Ruhl Libre",Georgia,serif}
-.papir-kapcsolo{display:flex;gap:.55rem;align-items:flex-start;margin:.7rem 0 0;cursor:pointer}
-.papir-kapcsolo input{margin:.2rem 0 0;accent-color:var(--fejszin,#16202f)}
+.papir-kapcsolo{display:flex;gap:.55rem;align-items:center;margin:.7rem 0 0;cursor:pointer}
+.papir-kapcsolo input{margin:0;accent-color:var(--fejszin,#16202f)}
 .papir-kapcsolo b{display:block;font-size:.88rem}
 .papir-kapcsolo small{display:block;font-size:.72rem;color:var(--halvany);line-height:1.3}
 .sm-hetilap{background:#fff;font-family:"Bitter",Rockwell,Georgia,serif}
