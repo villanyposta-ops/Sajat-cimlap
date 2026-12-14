@@ -3706,8 +3706,9 @@ summary:hover{color:var(--tinta)}
 .hasabos .hb-tobb{display:none}
 
 /* ════════ Címbetűk és tipográfia (rovatokon átívelő) ════════ */
-/* a második fél (Kultúra, Tech, Életmód, Sport, Vegyes) címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin) */
-:is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
+/* a Sport címei stílustól függetlenül a Hírlap újsággroteszkjével (Libre Franklin); a Kultúra, a Tech és az Életmód
+   2026 decembere óta a stílus címbetűjét kapja, mint a komoly fél */
+.rovat.stadion :is(.doboz h3,.halom h4){font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;font-weight:700;
   font-stretch:100%;letter-spacing:-.005em;line-height:1.22}
 /* az oldal címbetűi stílustól függetlenül két családból: a Top és a komoly fél (Belföld, Helyi, Külföld, Háttér,
    Gazdaság) a félig talpas Bitter (képernyőre tervezett, a talpak miatt klasszikus hatású; a nyitóhír és a kiemelt hírek is), a puha fél (Kultúra, Tech, Életmód, Sport, Időjárás, Vegyes) a groteszk
@@ -3715,7 +3716,7 @@ summary:hover{color:var(--tinta)}
 :is(.elso,main){--cimbetu:"Bitter",Rockwell,Georgia,serif;--cim-suly:650;
   --cim-suly-nagy:700;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Bitter",Rockwell,Georgia,serif;
   --lista-nyujt:100%;--lista-suly:400}
-main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
+main :is(.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --cim-suly:700;--cim-suly-nagy:800;--cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;
   --lista-nyujt:100%;--lista-suly:400}
 /* Fehér téma: a Top és a komoly fél klasszikus újságbetűt kap (Frank Ruhl Libre, a Telegraph Austinjához hasonló
@@ -3726,7 +3727,7 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 :root[data-stilus="napilap"] :is(.elso,main) :is(h3,h4,.sor-cim,.hely .lista li > a){font-size-adjust:ex-height .5}
 :root[data-stilus="hirlap"] :is(.elso,main){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;--cim-suly:700;--cim-suly-nagy:800;
   --cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
-:root[data-stilus="napilap"] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb) :is(h3,h4,.sor-cim){font-size-adjust:none}
+:root[data-stilus="napilap"] main :is(.rovat.stadion,.rovat.idojaras,#egyeb) :is(h3,h4,.sor-cim){font-size-adjust:none}
 /* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe vastagabb főcím (a rovat címbetűjével) – egy fokkal visszafogottabban a Top nyitóhírénél */
 :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:var(--cimbetu);font-weight:750;
   font-stretch:100%;letter-spacing:-.012em}
@@ -3790,14 +3791,14 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 :is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
-:root:not([data-tema=vilagos]) main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
-:root:not([data-tema=vilagos]) :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
+:root:not([data-tema=vilagos]) main :is(.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
+:root:not([data-tema=vilagos]) .rovat.stadion :is(.doboz h3,.halom h4){font-weight:660}
 :root:not([data-tema=vilagos]) :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root:not([data-tema=vilagos]) .elso .nyito h3{font-weight:740}
 }
 :root[data-tema=sotet] :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
-:root[data-tema=sotet] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
-:root[data-tema=sotet] :is(.rovat.laza,.rovat.stadion) :is(.doboz h3,.halom h4){font-weight:660}
+:root[data-tema=sotet] main :is(.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
+:root[data-tema=sotet] .rovat.stadion :is(.doboz h3,.halom h4){font-weight:660}
 :root[data-tema=sotet] :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-weight:700}
 :root[data-tema=sotet] .elso .nyito h3{font-weight:740}
 footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5rem 2.5rem;max-width:60ch;margin:0 auto}
