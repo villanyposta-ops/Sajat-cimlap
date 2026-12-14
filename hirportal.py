@@ -2625,7 +2625,11 @@ CSS = """
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
 /* KÍSÉRLET: mindkét stílus alapból fehér lapon; a beállításokban világos témára papírszínű (halvány sárgásbarna)
    háttér kapcsolható – a sötét téma ezt figyelmen kívül hagyja */
-:root[data-papir]{--lap:#f7f2e8}
+:root{--alap-felulet:#fff}
+:root[data-papir]{--lap:#f7f2e8;--felulet:#f7f2e8}
+/* papír háttéren a kártyák is papírszínűek; a saját hátterű Sport és Időjárás rovat kártyái fehérek maradnak
+   (sötét témán az --alap-felulet a sötét kártyaszín) */
+:root[data-papir] main :is(.rovat.stadion,.rovat.idojaras){--felulet:var(--alap-felulet)}
 :root[data-stilus="napilap"]{--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
 /* a Frank Ruhl Libre kisebb x-magasságú: a fejléc dátuma és a rovatmenü optikailag a Bitter méretére igazítva */
 :root[data-stilus="napilap"] :is(.nav-belso a,.fej .nap){font-size-adjust:ex-height .5}
@@ -2646,14 +2650,14 @@ CSS = """
 /* a két stílus sötét párja: a Hetilap meleg, barnás sötét (a papír hangulata), a Napilap semleges, majdnem fekete */
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]):not([data-stilus="napilap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
-  --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921}
+  --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921;--alap-felulet:#221e19}
 :root[data-stilus="napilap"]:not([data-tema="vilagos"]){--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
-  --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c}
+  --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c;--alap-felulet:#1b1c1e}
 }
 :root[data-tema="sotet"]:not([data-stilus="napilap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
-  --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921}
+  --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921;--alap-felulet:#221e19}
 :root[data-tema="sotet"][data-stilus="napilap"]{--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
-  --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c}
+  --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c;--alap-felulet:#1b1c1e}
 /* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6), a fejléctől a lap aljáig */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:3.5rem}
