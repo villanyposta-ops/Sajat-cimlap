@@ -2592,7 +2592,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=s==="napilap"?"napilap":"hetilap
           <button type="button" class="stilus-gomb" role="radio" data-stilus="hetilap"><span class="sm sm-hetilap">Aa</span>
             <span><b>Hetilap</b><small>félig talpas, karakteres címbetű</small></span></button>
         </div>
-        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Lazacszínű háttér</b></span></label>
+        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Krémszínű háttér</b></span></label>
         <h4 class="panel-cim">Források</h4>
         <p>A kikapcsolt lapok hírei elrejtődnek. A böngésző megjegyzi a beállítást.</p>
         <h4>Országos</h4><div class="szurok">{orsz}</div>
@@ -2623,10 +2623,10 @@ CSS = """
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bitter",Rockwell,Georgia,serif}
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
-/* KÍSÉRLET: mindkét stílus alapból fehér lapon; a beállításokban világos témára lazacszínű (a Financial Times
-   papírját idéző) háttér kapcsolható – a sötét téma ezt figyelmen kívül hagyja */
+/* KÍSÉRLET: mindkét stílus alapból fehér lapon; a beállításokban világos témára krémszínű (meleg törtfehér)
+   háttér kapcsolható – a sötét téma ezt figyelmen kívül hagyja */
 :root{--alap-felulet:#fff}
-:root[data-papir]{--lap:#fff1e5;--felulet:#fff1e5}
+:root[data-papir]{--lap:#f7f2e8;--felulet:#f7f2e8}
 /* papír háttéren a kártyák is papírszínűek; a saját hátterű Sport és Időjárás rovat kártyái fehérek maradnak
    (sötét témán az --alap-felulet a sötét kártyaszín) */
 :root[data-papir] main :is(.rovat.stadion,.rovat.idojaras){--felulet:var(--alap-felulet)}
