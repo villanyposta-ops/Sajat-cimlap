@@ -2634,8 +2634,8 @@ CSS = """
 /* a Frank Ruhl Libre kisebb x-magasságú: a fejléc dátuma és a rovatmenü optikailag a Bitter méretére igazítva */
 :root[data-stilus="napilap"] :is(.nav-belso a,.fej .nap){font-size-adjust:ex-height .5}
 /* a Napilap szövegbetűje (bevezetők, lapnév, időpont, menük): Public Sans – nyugodt, kicsiben is jól olvasható
-   groteszk a Telegraph bevezetőinek mintájára; a Hetilapé a rendszerbetű */
-:root[data-stilus="napilap"] body,:root[data-stilus="napilap"] :is(.lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li,.hely-ful .db){
+   groteszk a Telegraph bevezetőinek mintájára; 2026. december óta a Hetilapé is */
+:root body,:root :is(.lista li,.fs-racs .cikkek,.sorozat,.ido-hirek li,.hely-ful .db){
   font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* sötét mód: a rendszer beállítása szerint (data-tema="auto"), vagy kézzel választva */
 @media (prefers-color-scheme:dark){
@@ -4147,8 +4147,8 @@ FEJ_JS = r"""(function(){
     var st = fejStilus();
     fej.className = 'fej fej-' + st;
     // a stílus címbetűje: csak a választott töltődik le
-    if (st === 'nemzeti') { betolt('betu-feher', 'Frank+Ruhl+Libre:wght@300..900');
-      betolt('betu-public', 'Public+Sans:ital,wght@0,300..800;1,400..600'); }
+    betolt('betu-public', 'Public+Sans:ital,wght@0,300..800;1,400..600');   // mindkét stílus szövegbetűje
+    if (st === 'nemzeti') betolt('betu-feher', 'Frank+Ruhl+Libre:wght@300..900');
     else betolt('betu-bitter', B.betuk.nepszava.url);
     fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
     // böngészőikon a fejléc betűjével és a napszak színében
