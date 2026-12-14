@@ -2534,7 +2534,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
         reszek.append(vegyes_resz)
         nav.append(vegyes_nav)
 
-    stilusok = ["nemzeti", "nepszava"]   # Napilap és Hetilap fejléce (a Hírlap fejléc 2026 decemberében kimaradt)
+    stilusok = ["nemzeti", "nepszava", "hirlap"]   # a Napilap, a Hetilap és a Hírlap stílus fejléce
     fix = None
     kezdo = "nepszava"
     logok = "".join(f'<span class="logo-v" data-stilus="{st}"{"" if st == kezdo else " hidden"}>{LOGO[st]}</span>'
@@ -2557,7 +2557,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){{var d=document.documentElement.dataset,t=null,s=null;try{{t=localStorage.getItem("hp_tema");s=localStorage.getItem("hp_lapstilus");
 if(t==="feher"){{t="vilagos";s=s||"napilap";localStorage.setItem("hp_tema",t);localStorage.setItem("hp_lapstilus",s);}}}}catch(e){{}}
-if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=s==="napilap"?"napilap":"hetilap";try{{if(localStorage.getItem("hp_papir")==="1")d.papir="1";}}catch(e){{}}}})();</script>
+if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:"hetilap";try{{if(localStorage.getItem("hp_papir")==="1")d.papir="1";}}catch(e){{}}}})();</script>
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>{e(OLDAL_CIM)}, {most:%y-%m-%d}</title>
@@ -2591,6 +2591,8 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=s==="napilap"?"napilap":"hetilap
             <span><b>Napilap</b><small>klasszikus talpas újságbetű</small></span></button>
           <button type="button" class="stilus-gomb" role="radio" data-stilus="hetilap"><span class="sm sm-hetilap">Aa</span>
             <span><b>Hetilap</b><small>félig talpas, karakteres címbetű</small></span></button>
+          <button type="button" class="stilus-gomb" role="radio" data-stilus="hirlap"><span class="sm sm-hirlap">Aa</span>
+            <span><b>Hírlap</b><small>modern, talpatlan címbetű</small></span></button>
         </div>
         <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Krémszínű háttér</b></span></label>
         <h4 class="panel-cim">Források</h4>
@@ -2631,6 +2633,8 @@ CSS = """
    (sötét témán az --alap-felulet a sötét kártyaszín) */
 :root[data-papir] main :is(.rovat.stadion,.rovat.idojaras){--felulet:var(--alap-felulet)}
 :root[data-stilus="napilap"]{--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
+/* Hírlap stílus: a Pesti Hírlap kopfját idéző szögletes fejléc, a címek mindenütt Libre Franklin újsággroteszkkel */
+:root[data-stilus="hirlap"]{--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
 /* a Frank Ruhl Libre kisebb x-magasságú: a fejléc dátuma és a rovatmenü optikailag a Bitter méretére igazítva */
 :root[data-stilus="napilap"] :is(.nav-belso a,.fej .nap){font-size-adjust:ex-height .5}
 /* a Napilap szövegbetűje (bevezetők, lapnév, időpont, menük): Public Sans – nyugodt, kicsiben is jól olvasható
@@ -2649,14 +2653,14 @@ CSS = """
 :root[data-tema="vilagos"]{color-scheme:light}
 /* a két stílus sötét párja: a Hetilap meleg, barnás sötét (a papír hangulata), a Napilap semleges, majdnem fekete */
 @media (prefers-color-scheme:dark){
-:root:not([data-tema="vilagos"]):not([data-stilus="napilap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
+:root:not([data-tema="vilagos"]):not([data-stilus="napilap"],[data-stilus="hirlap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
   --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921;--alap-felulet:#221e19}
-:root[data-stilus="napilap"]:not([data-tema="vilagos"]){--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
+:root:is([data-stilus="napilap"],[data-stilus="hirlap"]):not([data-tema="vilagos"]){--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
   --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c;--alap-felulet:#1b1c1e}
 }
-:root[data-tema="sotet"]:not([data-stilus="napilap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
+:root[data-tema="sotet"]:not([data-stilus="napilap"],[data-stilus="hirlap"]){--lap:#191612;--felulet:#221e19;--tinta:#ece4d8;--halvany:#a89c8c;--lead:#d4cabb;
   --vonal:#3a332b;--sav:#26211b;--sav-felulet:#2f2921;--alap-felulet:#221e19}
-:root[data-tema="sotet"][data-stilus="napilap"]{--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
+:root[data-tema="sotet"]:is([data-stilus="napilap"],[data-stilus="hirlap"]){--lap:#121314;--felulet:#1b1c1e;--tinta:#e8e8e6;--halvany:#9c9c98;--lead:#cfcfcb;
   --vonal:#2f3033;--sav:#1f2022;--sav-felulet:#28292c;--alap-felulet:#1b1c1e}
 /* világos téma: a lap háttere meleg, újságpapír-szerű világos szürke (#f2eee6), a fejléctől a lap aljáig */
 *{box-sizing:border-box}
@@ -2835,7 +2839,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .fej .forrasmenu summary.beall-gomb::after{content:none}
 .panel .panel-cim{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--halvany);margin:0 0 .5rem}
 .panel .panel-cim ~ .panel-cim{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--vonal)}
-.stilusvalaszto{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.stilusvalaszto{display:grid;grid-template-columns:1fr;gap:.4rem}
 .stilus-gomb{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.5rem .6rem;border:1px solid var(--vonal);border-radius:6px;
   background:transparent;color:var(--tinta);cursor:pointer;font:inherit}
 .stilus-gomb:hover{border-color:color-mix(in srgb,var(--fejszin,#16202f) 45%,var(--vonal))}
@@ -2849,6 +2853,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .papir-kapcsolo input{margin:0;accent-color:var(--fejszin,#16202f)}
 .papir-kapcsolo b{display:block;font-size:.88rem}
 .papir-kapcsolo small{display:block;font-size:.72rem;color:var(--halvany);line-height:1.3}
+.sm-hirlap{background:#fff;font-family:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
 .sm-hetilap{background:#fff;font-family:"Bitter",Rockwell,Georgia,serif}
 .rovat{margin-top:2.4rem}
 /* a rovatfej vonala a több lap írta dobozok jeléhez hasonlóan kétharmadig teljes, utána kifut (de vékonyabb) */
@@ -3719,6 +3724,8 @@ main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Fra
 :root[data-stilus="napilap"] :is(.elso,main){--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif;--cim-suly:650;--cim-suly-nagy:750;
   --cim-ter:-.008em;--listabetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
 :root[data-stilus="napilap"] :is(.elso,main) :is(h3,h4,.sor-cim,.hely .lista li > a){font-size-adjust:ex-height .5}
+:root[data-stilus="hirlap"] :is(.elso,main){--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;--cim-suly:700;--cim-suly-nagy:800;
+  --cim-ter:-.01em;--cim-nyujt:100%;--listabetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
 :root[data-stilus="napilap"] main :is(.rovat.laza,.rovat.stadion,.rovat.idojaras,#egyeb) :is(h3,h4,.sor-cim){font-size-adjust:none}
 /* a Belföld, a Külföld és a Gazdaság kiemelt hírének címe vastagabb főcím (a rovat címbetűjével) – egy fokkal visszafogottabban a Top nyitóhírénél */
 :is(#belfold,#kulfold,#gazdasag) .doboz.kiemelt h3{font-family:var(--cimbetu);font-weight:750;
@@ -4132,7 +4139,7 @@ FEJ_JS = r"""(function(){
   // a lap stílusa (Napilap: Nemzeti fejléc, fehér lap, Frank Ruhl Libre; Hetilap: Népszava fejléc, papírszínű lap,
   // Bitter) – a beállításokban választható, a <head> eleji szkript már beállította a data-stilus jelzőt
   var gy = document.documentElement;
-  function fejStilus() { return gy.dataset.stilus === 'napilap' ? 'nemzeti' : 'nepszava'; }
+  function fejStilus() { var s = gy.dataset.stilus; return s === 'napilap' ? 'nemzeti' : s === 'hirlap' ? 'hirlap' : 'nepszava'; }
   function betolt(id, csalad) {
     if (document.getElementById(id)) return;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = id;
@@ -4149,7 +4156,7 @@ FEJ_JS = r"""(function(){
     // a stílus címbetűje: csak a választott töltődik le
     betolt('betu-public', 'Public+Sans:ital,wght@0,300..800;1,400..600');   // mindkét stílus szövegbetűje
     if (st === 'nemzeti') betolt('betu-feher', 'Frank+Ruhl+Libre:wght@300..900');
-    else betolt('betu-bitter', B.betuk.nepszava.url);
+    else if (st === 'nepszava') betolt('betu-bitter', B.betuk.nepszava.url);
     fej.querySelectorAll('.logo-v').forEach(function (el) { el.hidden = el.dataset.stilus !== st; });
     // böngészőikon a fejléc betűjével és a napszak színében
     var ikon = B.ikonok[st];
