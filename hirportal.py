@@ -2573,6 +2573,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
       <span class="frissitve">frissítve {most:%H:%M}</span></div>
     <a class="fej-ido" id="fej-ido" href="#idojaras" hidden></a>
     <div class="fej-gombok">
+    <button type="button" class="tema-gomb kereso-gomb" aria-label="Keresés a hírekben" title="Keresés a hírekben ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     <button type="button" class="tema-gomb frissit-gomb" id="frissit-gomb" aria-label="Címlap frissítése" title="Címlap frissítése">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>
       <span class="frissit-uzenet" role="status"></span>
@@ -2605,7 +2606,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
   </div>
 </header>
 <script>{fej_js}</script>
-<nav class="rovatnav"><div class="nav-belso">{"".join(nav)}</div></nav>
+<nav class="rovatnav"><div class="nav-belso">{"".join(nav)}<button type="button" class="nav-kereso kereso-gomb" aria-label="Keresés a hírekben" title="Keresés a hírekben ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div></nav>
 <section class="elso elso-{e(FO_STILUS)}" aria-label="A legfontosabb hírek">
   <div class="elso-belso">{hiba_html}
   <div class="top-keret"><div class="fo-racs">{"".join(fo_doboz(c, i) for i, c in enumerate(fo[:5]))}</div><aside class="top-szel">{"".join(fo_doboz(c, i + 5) for i, c in enumerate(fo[5:]))}</aside></div></div>
@@ -2614,7 +2615,18 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
 <footer>A lap tetején azok a friss hírek állnak, amelyekről a legtöbb lap írt. Forrás: a lapok RSS-csatornái.
 Időjárásadatok: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</footer>
 <script>{JS}</script>
+<dialog class="kereso" id="kereso" aria-label="Keresés a hírekben">
+  <form class="ker-fej" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input type="search" id="ker-mezo" placeholder="Keresés a hírekben" aria-label="Keresett szavak" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button type="button" class="ker-bezar" aria-label="Keresés bezárása" title="Bezárás (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </form>
+  <div class="ker-szurok" hidden></div>
+  <div class="ker-test"><p class="ker-allapot" role="status"></p><ol class="ker-lista"></ol>
+    <button type="button" class="ker-tobb" hidden></button></div>
+</dialog>
 <script>{APP_JS}</script>
+<script>{KERESO_JS}</script>
 </body></html>'''
 
 
@@ -3892,6 +3904,58 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .elso .top-keret .fo-racs .fo-hir.masod.masod:nth-child(odd){background-repeat:no-repeat;background-image:linear-gradient(var(--vonal),var(--vonal));background-position:50% 0;
   background-size:calc(100% - 2 * var(--hasab-be)) 1px}
 }
+
+/* ════════ Kereső ════════ */
+.kereso-gomb svg{display:block!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* a menüsáv végén akkor látszik, ha a fejléc már kigördült; mobilon a görgethető gombok fölött, a jobb szélen marad */
+.nav-kereso{display:none;position:sticky;right:0;margin-left:auto;flex-shrink:0;width:2.1rem;height:2.1rem;padding:0;place-items:center;
+  border:0;border-radius:5px;cursor:pointer;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 4%,var(--lap));
+  z-index:1;box-shadow:1.5rem 0 0 color-mix(in srgb,var(--tinta) 4%,var(--lap)),-.4rem 0 0 color-mix(in srgb,var(--tinta) 4%,var(--lap))}
+.nav-kereso svg{width:1.15rem;height:1.15rem}
+.nav-kereso:hover{background:color-mix(in srgb,var(--fejszin,#16202f) 14%,var(--lap))}
+.fej-elrejtve .nav-kereso{display:grid}
+.ker-nyitva{overflow:hidden}
+.kereso{width:min(46rem,calc(100vw - 3rem));max-width:none;height:auto;max-height:min(46rem,calc(100vh - 8rem));margin:4rem auto auto;padding:0;
+  border:1px solid var(--vonal);border-radius:8px;background:var(--felulet);color:var(--tinta);overflow:hidden;box-shadow:0 18px 50px rgb(0 0 0/.28)}
+.kereso[open]{display:flex;flex-direction:column}
+.kereso::backdrop{background:rgb(10 14 20/.45)}
+.ker-fej{display:flex;align-items:center;gap:.7rem;padding:.7rem .7rem .7rem 1.1rem;border-bottom:1px solid var(--vonal);flex-shrink:0}
+.ker-fej svg{width:1.2rem;height:1.2rem;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ker-fej > svg{color:var(--halvany)}
+.ker-fej input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:1.15rem;padding:.3rem 0;appearance:none}
+.ker-fej input::placeholder{color:var(--halvany);opacity:1}
+.ker-fej input::-webkit-search-cancel-button{display:none}
+.ker-bezar{width:2.4rem;height:2.4rem;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer}
+.ker-bezar:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent)}
+.ker-szurok{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding:.65rem 1.1rem;border-bottom:1px solid var(--vonal);flex-shrink:0}
+.ker-szurok[hidden]{display:none}
+.ker-szuro{flex-shrink:0;font:inherit;font-size:.86rem;padding:.25rem .6rem;border:1px solid var(--vonal);border-radius:5px;background:transparent;color:inherit;cursor:pointer}
+.ker-szuro span{color:var(--halvany);font-variant-numeric:tabular-nums}
+.ker-szuro:hover{border-color:var(--r,var(--tinta))}
+.ker-szuro[aria-pressed=true]{background:var(--r,var(--tinta));border-color:var(--r,var(--tinta));color:#fff}
+.ker-szuro:first-child[aria-pressed=true]{color:var(--felulet)}
+.ker-szuro[aria-pressed=true] span{color:inherit}
+.ker-test{overflow-y:auto;overscroll-behavior:contain;padding:.8rem 1.1rem 1.1rem;min-height:0}
+.ker-allapot{margin:0;font-size:.86rem;color:var(--halvany)}
+.ker-lista{list-style:none;margin:0;padding:0}
+.ker-lista li{padding:.8rem 0;border-bottom:1px solid var(--vonal)}
+.ker-lista li:last-child{border-bottom:0}
+.ker-lista a{display:block;font-family:var(--cimbetu);font-size:1.1rem;font-weight:650;line-height:1.28;color:inherit;text-decoration:none}
+.ker-lista a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ker-adat{margin:0 0 .15rem;font-size:.82rem;color:var(--halvany)}
+.ker-adat b{color:var(--c);margin-right:.25rem}
+.ker-lead{margin:.2rem 0 0;font-size:.92rem;line-height:1.45;color:var(--lead,var(--tinta));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kereso mark{background:color-mix(in srgb,#facc15 45%,transparent);color:inherit;border-radius:2px}
+.ker-tobb{display:block;width:100%;font:inherit;font-weight:600;padding:.7rem;border:1px solid var(--vonal);border-radius:5px;background:transparent;color:inherit;cursor:pointer}
+.ker-tobb[hidden]{display:none}
+.ker-tobb:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=vilagos]) .ker-adat b{color:color-mix(in srgb,var(--c) 45%,#fff)}}
+:root[data-tema=sotet] .ker-adat b{color:color-mix(in srgb,var(--c) 45%,#fff)}
+:root[data-stilus="napilap"] .ker-lista a{font-size-adjust:ex-height .5}
+@media (max-width:700px){
+.kereso{width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+}
+@media print{.nav-kereso{display:none!important}}
 """
 
 JS = """
@@ -4232,6 +4296,121 @@ self.addEventListener('fetch', e => {
 });
 """
 
+# Kereső: a nagyító gombra (vagy a / billentyűre) nyíló ablak, amely a kereso.json (az összes megőrzött hír címe és
+# bevezetője) alapján keres. Az adatfájl csak az első megnyitáskor töltődik le, így a címlapot nem lassítja.
+KERESO_JS = r"""(function(){
+  var d = document.getElementById('kereso'); if (!d || !d.showModal) {
+    document.querySelectorAll('.kereso-gomb').forEach(function(b){ b.hidden = true; }); return; }
+  var mezo = d.querySelector('input'), allapot = d.querySelector('.ker-allapot'), lista = d.querySelector('.ker-lista'),
+      tobb = d.querySelector('.ker-tobb'), szurok = d.querySelector('.ker-szurok'), test = d.querySelector('.ker-test');
+  var ADAG = 30, adat = null, toltes = null, talalat = [], rovat = '', latszik = ADAG, szavak = [], ido = 0;
+  // ékezet és kis-nagybetű nélkül, karakterenként, így a találat helye az eredeti szövegben is ugyanott van
+  var tar = {};
+  function sima(t){ var ki = ''; for (var i = 0; i < t.length; i++) { var c = t[i];
+    ki += tar[c] || (tar[c] = (c.normalize('NFD')[0].toLowerCase()[0] || c)); } return ki; }
+  var BETU = /[\p{L}\p{N}]/u;
+  // szó elején keres: a „balaton” megtalálja a „balatoni” szót, a „kormany” viszont az „önkormányzat”-ot nem
+  function helye(t, sz, tol){ var i = t.indexOf(sz, tol || 0);
+    while (i > 0 && BETU.test(t[i - 1])) i = t.indexOf(sz, i + 1); return i; }
+  function betolt(){
+    if (adat || toltes) return;
+    allapot.textContent = 'Hírek betöltése…';
+    toltes = fetch('kereso.json?v=' + encodeURIComponent(document.documentElement.dataset.frissites || ''))
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(j){ adat = j; j.h.forEach(function(h){ h.c = sima(h[0]); h.l = sima(h[2]); }); toltes = null; keres(); })
+      .catch(function(){ toltes = null; allapot.textContent = 'A hírek most nem tölthetők be. Ellenőrizd a netkapcsolatot, majd nyisd meg újra a keresőt.'; });
+  }
+  function keres(){
+    if (!adat) return;
+    szavak = sima(mezo.value.normalize('NFC')).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    talalat = []; rovat = ''; latszik = ADAG; test.scrollTop = 0;
+    if (szavak.join('').length >= 2) {
+      var rejtett = []; try { rejtett = JSON.parse(localStorage.getItem('hp_rejtett')) || []; } catch (e) {}
+      var cimben = [], leadben = [];
+      adat.h.forEach(function(h){            // az adat időrendben jön, a legfrissebb elöl
+        if (rejtett.indexOf(h[4]) >= 0) return;
+        var c = true;
+        for (var i = 0; i < szavak.length; i++) { if (helye(h.c, szavak[i]) < 0) { c = false; if (helye(h.l, szavak[i]) < 0) return; } }
+        (c ? cimben : leadben).push(h);
+      });
+      talalat = cimben.concat(leadben);
+    }
+    rajzol();
+  }
+  function kiemel(el, eredeti, simitott){
+    var helyek = [];
+    szavak.forEach(function(sz){ for (var i = helye(simitott, sz); i >= 0; i = helye(simitott, sz, i + sz.length)) helyek.push([i, i + sz.length]); });
+    helyek.sort(function(a, b){ return a[0] - b[0]; });
+    var p = 0;
+    helyek.forEach(function(h){ if (h[1] <= p) return; var k = Math.max(h[0], p);
+      el.append(eredeti.slice(p, k)); var m = document.createElement('mark'); m.textContent = eredeti.slice(k, h[1]); el.append(m); p = h[1]; });
+    el.append(eredeti.slice(p));
+  }
+  function mikor(iso){
+    var t = new Date(iso), most = new Date(), perc = Math.floor((most - t) / 60000);
+    if (perc < 1) return 'most'; if (perc < 60) return perc + ' perce';
+    var ora = t.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' });
+    var nap = Math.round((new Date(most).setHours(0,0,0,0) - new Date(t).setHours(0,0,0,0)) / 86400000);
+    if (nap === 0) return ora; if (nap === 1) return 'tegnap ' + ora;
+    return t.toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }) + ' ' + ora;
+  }
+  function elem(nev, osztaly, szoveg){ var x = document.createElement(nev); if (osztaly) x.className = osztaly; if (szoveg) x.textContent = szoveg; return x; }
+  function rajzol(){
+    var keresett = szavak.join('').length >= 2;
+    var lat = rovat ? talalat.filter(function(h){ return h[5] === rovat; }) : talalat;
+    // rovatszűrők: csak ha hosszú a lista, és több rovat is van benne
+    var db = {}; talalat.forEach(function(h){ db[h[5]] = (db[h[5]] || 0) + 1; });
+    var kod = Object.keys(db).sort(function(a, b){ return db[b] - db[a]; });
+    szurok.replaceChildren(); szurok.hidden = talalat.length < 10 || kod.length < 2;
+    if (!szurok.hidden) [''].concat(kod).forEach(function(k){
+      var b = elem('button', 'ker-szuro', k ? adat.r[k][0] : 'Mind'); b.type = 'button';
+      if (k) b.style.setProperty('--r', adat.r[k][1]);
+      b.append(' ', elem('span', '', String(k ? db[k] : talalat.length)));
+      b.setAttribute('aria-pressed', k === rovat);
+      b.addEventListener('click', function(){ var g = szurok.scrollLeft; rovat = k; latszik = ADAG; rajzol(); test.scrollTop = 0; szurok.scrollLeft = g;
+        var uj = szurok.querySelector('[aria-pressed=true]'); if (uj) uj.focus({ preventScroll: true }); });
+      szurok.append(b); });
+    allapot.textContent = !keresett ? 'Az elmúlt három nap ' + adat.h.length + ' hírében keres, a címekben és a bevezetőkben.'
+      : !lat.length ? 'Nincs találat erre: „' + mezo.value.trim() + '”.'
+      : lat.length + ' találat' + (lat.length > latszik ? ', az első ' + latszik + ' látszik' : '');
+    lista.replaceChildren.apply(lista, lat.slice(0, latszik).map(function(h){
+      var li = elem('li'), f = adat.f[h[4]], a = elem('a'), m = elem('p', 'ker-adat');
+      var n = elem('b', '', f[0]); n.style.setProperty('--c', f[1]);
+      m.append(n, ' ' + adat.r[h[5]][0] + ' · ' + mikor(h[3]));
+      a.href = h[1]; a.target = '_blank'; a.rel = 'noopener'; kiemel(a, h[0], h.c);
+      li.append(m, a);
+      if (h[2]) { var l = elem('p', 'ker-lead'); kiemel(l, h[2], h.l); li.append(l); }
+      return li; }));
+    tobb.hidden = lat.length <= latszik;
+    if (!tobb.hidden) tobb.textContent = 'További ' + Math.min(ADAG, lat.length - latszik) + ' találat';
+  }
+  tobb.addEventListener('click', function(){ var i = latszik; latszik += ADAG; rajzol();
+    var a = lista.children[i] && lista.children[i].querySelector('a'); if (a) a.focus({ preventScroll: true }); });
+  mezo.addEventListener('input', function(){ clearTimeout(ido); ido = setTimeout(keres, 120); });
+  d.querySelector('form').addEventListener('submit', function(ev){ ev.preventDefault(); clearTimeout(ido); keres(); mezo.blur(); });
+  function nyit(){ if (d.open) return; d.showModal(); document.documentElement.classList.add('ker-nyitva'); mezo.focus(); mezo.select(); betolt(); if (adat) keres(); }
+  d.addEventListener('close', function(){ document.documentElement.classList.remove('ker-nyitva'); });
+  d.querySelector('.ker-bezar').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('mousedown', function(ev){ if (ev.target === d) d.close(); });
+  document.querySelectorAll('.kereso-gomb').forEach(function(b){ b.addEventListener('click', nyit); });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    ev.preventDefault(); nyit(); });
+})();
+"""
+
+
+def kereso_adat(hirek):
+    """A kereső adatfájlja: források, rovatok és az összes megőrzött hír, a legfrissebb elöl."""
+    rovatok = {r["id"]: [r["nev"], r["szin"]] for r in ROVATOK}
+    rovatok.update({"helyi": ["Helyi", HELYI_SZIN], "hatter": ["Háttér", HATTER_SZIN], "idojaras": ["Időjárás", IDOJARAS_SZIN]})
+    sorok = [[unicodedata.normalize("NFC", html.unescape(h["cim"])), html.unescape(h["link"]),
+              unicodedata.normalize("NFC", html.unescape(h["lead"] or "")), h["ido"], h["forras"], h["rovat"]]
+             for h in sorted(hirek, key=lambda h: h["ido"], reverse=True)
+             if h["rovat"] in rovatok and h["link"].startswith(("http://", "https://"))]
+    return {"f": {i: [f["nev"], f["szin"]] for i, f in FN.items()}, "r": rovatok, "h": sorok}
+
+
 APP_JS = r"""(function(){
   var sajat = document.documentElement.dataset.frissites, betoltve = Date.now(), elrejtve = 0;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -4249,7 +4428,8 @@ APP_JS = r"""(function(){
   var fg = document.getElementById('frissit-gomb');
   function dont(regota){
     if (fg) fg.classList.add('uj');
-    if (window.scrollY < 150 || regota) location.reload(); else gomb();
+    var kd = document.getElementById('kereso');   // keresés közben nem töltjük újra a lapot
+    if (!(kd && kd.open) && (window.scrollY < 150 || regota)) location.reload(); else gomb();
   }
   // a fejléc ↻ gombja: ha van újabb címlap, újratölt; ha nincs, rövid üzenet (fölösleges újratöltés helyett)
   if (fg) fg.addEventListener('click', function(){
@@ -4440,6 +4620,8 @@ def main():
     # ha vannak friss mérések, a három rögzített Open-Meteo-kártya helyett a mért lista jelenik meg
     helyek = [] if meresek else idojaras_letolt()
     Path(a.kimenet).write_text(oldal(orszagos, helyi_cs, hibak, helyek, idokep, meresek, hatter_cs), "utf-8")
+    (Path(a.kimenet).parent / "kereso.json").write_text(
+        json.dumps(kereso_adat(ervenyes), ensure_ascii=False, separators=(",", ":")), "utf-8")
     pwa_fajlok(Path(a.kimenet).parent, MOST.isoformat())
     print(f"{len(uj)} letöltött, {len(ervenyes)} megőrzött hír → {a.kimenet}")
     for x in hibak:
