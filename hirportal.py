@@ -770,6 +770,35 @@ def hvg360_rovat(h):
     return max(pont, key=lambda r: (pont[r], r == "belfold"))
 
 
+# ── A 444 cikkeinek nincs rovat a webcímében, de állandó témacímkéi vannak („Történelem”, „bűnügy”, „ÁLLAT”…).
+# Ha a szokásos rovatcímkék (belföld, külföld, gazdaság, sport…) egyike sincs a cikken, ezek döntenek; pontos egyezés
+# kell, ékezet nélkül. A „hazai” csoport Belföld, de Külföld, ha a címkék vagy a szöveg másik országra utalnak.
+CIMKEK_444 = {
+    "tech": {"tortenelem", "regeszet", "oslenytan", "termeszettudomany", "biologia", "fizika", "csillagaszat", "ur", "urkutatas",
+             "napfordulo", "microsoft", "xbox", "playstation", "videojatek", "informatika", "internet"},
+    "kultura": {"szorakozas", "tv2", "rtl", "irodalom", "kepzomuveszet", "celeb"},
+    "eletmod": {"pszichologia", "gasztronomia", "receptek", "utazas"},
+    "hazai": {"bunugy", "kornyezetvedelem", "vizugy", "egeszsegugy", "oktatas", "kozlekedes", "idojaras", "igazsagszolgaltatas"},
+    "allat": {"allat", "allatok", "allatkert"},          # külföldi történet: Külföld, különben Életmód
+}
+KULFOLDI_CIMKE = re.compile(r"texas|virginia|florida|kalifornia|egyesult allamok|usa$|izland|gronland|ausztria|salzburg|becs$|"
+                            r"nemetorszag|franciaorszag|olaszorszag|spanyolorszag|lengyelorszag|romania|szlovakia|szerbia|"
+                            r"horvatorszag|csehorszag|anglia|nagy-britannia|oroszorszag|ukrajna|kina$|japan|india$|ausztralia|"
+                            r"torokorszag|gorogorszag|svajc|svedorszag|norvegia|dania|finnorszag|kanada|brazilia|mexiko|egyiptom")
+
+
+def rovat_444(h, pontok):
+    """A 444 témacímkéi szerinti rovat, vagy None. A pontok: a cím és a bevezető kulcsszavas pontszámai."""
+    cimkek = {ekezet_nelkul(k.lower()).strip() for k in h["kategoriak"]}
+    kulfoldi = any(KULFOLDI_CIMKE.match(k) for k in cimkek) or pontok["kulfold"] > pontok["belfold"]
+    for csoport, szavak_ in CIMKEK_444.items():
+        if cimkek & szavak_:
+            if csoport in ("hazai", "allat") and kulfoldi:
+                return "kulfold"
+            return {"hazai": "belfold", "allat": "eletmod"}.get(csoport, csoport)
+    return None
+
+
 def rovat(h):
     """Rovat és a besorolás megbízhatósága (h["rovat_suly"]): webcím 3, a lap kategóriája 2,
     kulcsszó 1, a lap alapértelmezett rovata 0.5, besorolatlan 0."""
@@ -797,6 +826,9 @@ def rovat(h):
     # podcastadások beharangozói (pl. 444 Borízű hang, Belpol): az adás témáinak címkéi (futball, közmédia…)
     # félrevinnék, ezért ha a lap „podcast” címkét tett rá, Egyéb
     # (a HVG kivétel: ott a webcím megmondja a podcast rovatát, pl. hvg.hu/gazdasag/…-podcast)
+    # az Umami a 444 főzős podcastja: Életmód
+    if h["forras"] == "444" and any(k.lower() == "umami podcast" for k in h["kategoriak"]):
+        return ki("eletmod", 3)
     if any(k.lower() == "podcast" for k in h["kategoriak"]) and h["forras"] != "hvg":
         return ki("egyeb", 3)
     # lottó, nyerőszámok, szerencsejáték: Vegyes, bárhová tette a lap (a 24.hu pl. a Tech rovatban közli a
@@ -860,6 +892,10 @@ def rovat(h):
         # döntetlennél a cím és a bevezető kulcsszavai döntenek, utána a rovatok sorrendje
         sorrend = [r["id"] for r in ROVATOK]
         return ki(max(kat_pont, key=lambda r: (kat_pont[r], pontok[r], -sorrend.index(r))), 2)
+    if h["forras"] == "444":
+        r444 = rovat_444(h, pontok)
+        if r444:
+            return ki(r444, 2)
     # a lap alapértelmezett rovata; az Euronews magyarországi cikkeinél (morzsamenü) a Belföld
     alap = "belfold" if h.get("hazai") else forras.get("alap")
     if sum(pontok.values()) > 0:
