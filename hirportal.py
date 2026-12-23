@@ -4422,7 +4422,7 @@ KERESO_JS = r"""(function(){
       b.addEventListener('click', function(){ var g = szurok.scrollLeft; rovat = k; latszik = ADAG; rajzol(); test.scrollTop = 0; szurok.scrollLeft = g;
         var uj = szurok.querySelector('[aria-pressed=true]'); if (uj) uj.focus({ preventScroll: true }); });
       szurok.append(b); });
-    allapot.textContent = !keresett ? 'Az elmúlt három nap ' + adat.h.length + ' hírében keres, a címekben és a bevezetőkben.'
+    allapot.textContent = !keresett ? adat.h.length + ' cikk címében és bevezetőjében keres: az elmúlt három nap hírei és a Háttér egyheti anyaga.'
       : !lat.length ? 'Nincs találat erre: „' + mezo.value.trim() + '”.'
       : lat.length + ' találat' + (lat.length > latszik ? ', az első ' + latszik + ' látszik' : '');
     lista.replaceChildren.apply(lista, lat.slice(0, latszik).map(function(h){
