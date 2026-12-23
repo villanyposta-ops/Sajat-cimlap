@@ -89,7 +89,8 @@ FORRASOK = [
      "hatter": True},
     {"id": "nszo",   "nev": "Népszabadság",  "szin": "#991b1b", "feeds": ["https://nszo.hu/feed/"],
      "kep_oldalrol": True},   # a hírfolyamban többnyire nincs kép: az új cikkeknél a cikkoldalról (og:image) olvassuk ki
-    {"id": "infostart", "nev": "Infostart", "szin": "#4f46e5", "feeds": ["https://infostart.hu/24ora/rss/"]},
+    {"id": "infostart", "nev": "Infostart", "szin": "#4f46e5", "feeds": ["https://infostart.hu/24ora/rss/"],
+     "cimke_oldalrol": "/interju/"},   # az interjúk témacímkéi csak a cikk oldalán vannak rajta, a hírfolyamban nem
     {"id": "euronews", "nev": "Euronews",    "szin": "#0369a1",
      "feeds": ["https://hu.euronews.com/rss?level=theme&name=news"], "alap": "kulfold",
      "alap_elony": 2,    # a kulcsszavas pontozásban ennyi előnnyel indul az alapértelmezett rovat
@@ -381,6 +382,16 @@ def oldal_hazai(lap):
     return bool(m and re.search(r"\bmagyarorsz[aá]g\b", m.group(1), re.I))
 
 
+def oldal_cimkek(lap):
+    """A cikkoldal kulcsszavai (meta keywords), vesszővel elválasztva; ha nincs, üres lista."""
+    for tag in re.findall(r"<meta\b[^>]*>", lap, re.I):
+        if re.search(r'name=["\'](?:news_)?keywords["\']', tag, re.I):
+            m = re.search(r'content=(["\'])(.*?)\1', tag, re.I | re.S)
+            if m:
+                return [k.strip() for k in html.unescape(m.group(2)).split(",") if k.strip()][:20]
+    return []
+
+
 def oldal_kep(lap):
     """Az og:image (vagy twitter:image) kép címe; ha nincs, üres."""
     for minta in (r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',
@@ -410,7 +421,8 @@ def oldal_adatok(hirek):
     (az eredményt az állapotfájl megőrzi):
     – kep_oldalrol: a kép (pl. Népszabadság, ahol a hírfolyamban többnyire nincs kép);
     – datum_oldalrol: a megjelenés ideje (a HungaroMet hírfolyama minden cikknek a letöltés idejét adja,
-      ezért a régi cikkek háromnaponta újként bukkantak fel)."""
+      ezért a régi cikkek háromnaponta újként bukkantak fel);
+    – cimke_oldalrol: a témacímkék, ha a webcímben ez a rész szerepel (Infostart: /interju/)."""
     def kell_kep(h):
         return FN.get(h["forras"], {}).get("kep_oldalrol") and not h["kep"] and not h.get("kep_probalva")
 
@@ -420,7 +432,11 @@ def oldal_adatok(hirek):
     def kell_hely(h):
         return FN.get(h["forras"], {}).get("hely_oldalrol") and "hazai" not in h
 
-    kell = [h for h in hirek if (kell_kep(h) or kell_datum(h) or kell_hely(h)) and "news.google.com" not in h["link"]]
+    def kell_cimke(h):
+        resz = FN.get(h["forras"], {}).get("cimke_oldalrol")
+        return resz and resz in h["link"] and "lapcimkek" not in h
+
+    kell = [h for h in hirek if (kell_kep(h) or kell_datum(h) or kell_hely(h) or kell_cimke(h)) and "news.google.com" not in h["link"]]
     if not kell:
         return
 
@@ -438,6 +454,8 @@ def oldal_adatok(hirek):
                 d = oldal_datum(lap)
                 if d:
                     h["ido"], h["datum_kesz"] = d, True
+            if kell_cimke(h) and lap:
+                h["lapcimkek"] = oldal_cimkek(lap)
             if kell_hely(h) and lap:
                 h["hazai"] = oldal_hazai(lap)
                 if h["hazai"]:
@@ -799,6 +817,27 @@ def rovat_444(h, pontok):
     return None
 
 
+# ── Az Infostart interjúi (infostart.hu/interju/…, főleg az Aréna beszélgetései): a webcímben nincs téma, ezért a cím,
+# a bevezető és a cikk oldaláról kiolvasott címkék jelzőszavai döntenek. A legtöbb közéleti beszélgetés, ezért ha nincs
+# más témára utaló többség, Belföld. („mesterséges intelligencia” szándékosan nincs itt: bármelyik interjúban szóba jön.)
+INTERJU_JELEK = {r: re.compile(r"\b(" + minta + ")") for r, minta in {
+    "belfold": r"politika|fidesz|tisza|kdnp|mi hazank|miniszter|kormany|polgarmester|onkormanyzat|ugyesz|birosag|parlament|"
+               r"part(?:elnok|vezeto)|segelyszervezet|adomany|egyhaz|oktatas|egeszsegugy|kozlekedes",
+    "kulfold": r"kulpolitik|geopolitik|diplomac|nagykovet|orosz|ukra[jn]|amerikai|egyesult allamok|kinai|izrael|nato\b",
+    "gazdasag": r"gazdasag|koltsegvetes|inflacio|jegybank|mnb\b|adozas|tozsde|energetik|atomeromu|paks|vallalat|kozgazdasz|beruhazas",
+    "kultura": r"kultura|szinhaz|szinesz|szinjatsz|zene|zenekar|koncert|album|enekes|film|irodalom|konyv|iro\b|kolto|festo|kiallitas",
+    "tech": r"tudomany|tortenelem|tortenesz|kutato|csillagasz|urkutat|urhajos|regesz|fizikus|biologus",
+    "eletmod": r"gyasz|halal|pszicholog|eletmod|taplalkozas|orvos|betegseg|gyermekneveles",
+    "sport": r"sport|forma-1|f1\b|red bull|verstappen|foci|futball|labdarug|olimpi|edzo|valogatott|kezilabda",
+}.items()}
+
+
+def interju_rovat(h):
+    minden = ekezet_nelkul(" | ".join([h["cim"], h.get("lead") or ""] + h.get("lapcimkek", [])).lower())
+    pont = {r: len(set(m.findall(minden))) for r, m in INTERJU_JELEK.items()}
+    return max(pont, key=lambda r: (pont[r], r == "belfold"))
+
+
 def rovat(h):
     """Rovat és a besorolás megbízhatósága (h["rovat_suly"]): webcím 3, a lap kategóriája 2,
     kulcsszó 1, a lap alapértelmezett rovata 0.5, besorolatlan 0."""
@@ -855,6 +894,8 @@ def rovat(h):
         r360 = hvg360_rovat(h)
         if r360:
             return ki(r360, 2)
+    if h["forras"] == "infostart" and szakaszok[:1] == ["interju"]:
+        return ki(interju_rovat(h), 2)
     for sz in szakaszok[:3]:
         if baleset:
             break
@@ -4641,6 +4682,8 @@ def main():
                 h["ido"], h["datum_kesz"] = regi["ido"], True
             if "hazai" in regi:
                 h["hazai"] = regi["hazai"]
+            if "lapcimkek" in regi:
+                h["lapcimkek"] = regi["lapcimkek"]
         tarolt[h["id"]] = h
     # ha a lap utólag átsorolta a cikket (pl. a Telex a /kulfold/ címről /belfold/-re javította), a hírfolyamban
     # új címmel jelenik meg; a régi, már nem szereplő változatot töröljük, hogy ne maradjon rossz rovatban
