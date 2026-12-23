@@ -720,9 +720,51 @@ def hatter_rovat_nev(h):
 BALESET = re.compile(r"\b(baleset|karambol|gázol|elgázol|ütköz|felborul|árokba|ámokfut|rendőr|üldöz|"
                      r"halálos|meghalt|életét vesztette|sérült|ittas|részeg|cserbenhagy|száguld|lopott|lopás|"
                      r"büntetőfék|börtön|bíróság)", re.I)
-SZERENCSE = re.compile(r"lott[óo]|nyerőszám|szerencsejáték|kenó|puttó|eurojackpot", re.I)
+SZERENCSE = re.compile(r"lott[óo]|nyerőszám|szerencsejáték(?! zrt)|kenó|puttó|eurojackpot", re.I)
 BALESET_CIMKE = re.compile(r"baleset|bűnügy|rendőr|karambol|gázolás|ittas|lopás|bíróság|törvényszék|"
                            r"gyilkos|emberölés|letartóztat", re.I)
+
+
+# ── A HVG előfizetős cikkei (hvg.hu/360/…): a webcímben nincs rovat, de a lap minden cikkre rátesz egy fő címkét
+# („belpolitika”, „gazdaság”, „vélemény”, „gasztronómia”…). Az első, itt felsorolt címke dönt (ékezet nélkül, a címke
+# eleje számít). A „vélemény” és a „gasztronómia” csak műfaj, illetve téma: ott a szöveg is számít (lásd hvg360_rovat).
+HVG360_CIMKEK = [
+    ("belfold", ["itthon", "belpolitika", "kozpenz", "kozelet", "valasztas 20", "oktatas", "egeszsegugy", "onkormanyzat"]),
+    ("kulfold", ["vilag", "kulfold", "kulpolitika", "szeretettel ", "eurologus"]),
+    ("gazdasag", ["gazdasag", "uzlet", "kkv", "vallalkozas", "ingatlan", "energetika", "premium hirlevelek"]),
+    ("kultura", ["kultura", "kult", "programajanlo", "mozi - film", "szinhaz", "irodalom", "heti tarca", "az en hetem"]),
+    ("tech", ["tech", "tudomany", "auto", "cegauto"]),
+    ("eletmod", ["eletmod", "elet+stilus", "pszichologia", "utazas"]),
+    ("sport", ["sport"]),
+]
+HVG360_CEGES = re.compile(r"cegtortenet|vallalat|vallalkozo|arbevetel|milliard|forgalma|piacvezeto|nyereseg|cegcsoport|birodalom")
+HVG360_BELPOL = re.compile(r"\b(ner|tisza|fidesz|orban|magyar peter|rendszervalt|ugynokakt|elszamoltat|kormany|parlament|ellenzek)")
+HVG360_GAZD = re.compile(r"\b(gazdasagi|vallalat|uzletember|vagyon|befektet|koltsegvetes|inflacio|adozas|tozsde)")
+HVG360_KULF_CIMKE = re.compile(r"vajdasag|szerbia|hataron tuli|erdely|felvidek|karpatalja|szlovakia|romania|ukrajna|oroszorszag|"
+                               r"nemetorszag|ausztria|lengyelorszag|franciaorszag|kina\b|izrael|usa\b|europai unio|trump|putyin")
+
+
+def hvg360_rovat(h):
+    """A HVG 360 cikkének rovata a lap fő címkéje alapján, vagy None, ha se a címke, se a szöveg nem igazít el."""
+    cimkek = [ekezet_nelkul(k.lower()).strip() for k in h["kategoriak"]]
+    szoveg_ = ekezet_nelkul((h["cim"] + ". " + (h.get("lead") or "")).lower())
+    webcim = ekezet_nelkul(h["link"].lower()).replace("-", " ")
+    for k in cimkek:
+        for r, kezdetek in HVG360_CIMKEK:
+            if any(k.startswith(x) for x in kezdetek):
+                return r
+        # étteremkritika: Életmód; egy pékség vagy étteremlánc cégtörténete: Gazdaság
+        if k.startswith("gasztro"):
+            return "gazdasag" if HVG360_CEGES.search(szoveg_ + " " + webcim) else "eletmod"
+        if k == "velemeny":
+            break
+    # vélemény (és ismeretlen címke): hány különböző belpolitikai, gazdasági, illetve külföldi jelzés van benne
+    minden = szoveg_ + " " + " | ".join(cimkek)
+    pont = {"belfold": len(set(HVG360_BELPOL.findall(minden))), "gazdasag": len(set(HVG360_GAZD.findall(minden))),
+            "kulfold": 2 * sum(bool(HVG360_KULF_CIMKE.search(k)) for k in cimkek)}
+    if not any(pont.values()):
+        return "belfold" if "velemeny" in cimkek else None
+    return max(pont, key=lambda r: (pont[r], r == "belfold"))
 
 
 def rovat(h):
@@ -751,12 +793,15 @@ def rovat(h):
         return ki("egyeb", 3)
     # podcastadások beharangozói (pl. 444 Borízű hang, Belpol): az adás témáinak címkéi (futball, közmédia…)
     # félrevinnék, ezért ha a lap „podcast” címkét tett rá, Egyéb
-    if any(k.lower() == "podcast" for k in h["kategoriak"]):
+    # (a HVG kivétel: ott a webcím megmondja a podcast rovatát, pl. hvg.hu/gazdasag/…-podcast)
+    if any(k.lower() == "podcast" for k in h["kategoriak"]) and h["forras"] != "hvg":
         return ki("egyeb", 3)
     # lottó, nyerőszámok, szerencsejáték: Vegyes, bárhová tette a lap (a 24.hu pl. a Tech rovatban közli a
     # lottószámokat). Kivétel, ha a lap a Belföld, a Külföld vagy a Gazdaság rovatba tette: az valódi hír
     # (pl. a Szerencsejáték Zrt. eredményei, egy külföldi nyertes története).
-    if (SZERENCSE.search(h["cim"]) or any(SZERENCSE.search(k) for k in h["kategoriak"])) and not any(
+    # A HVG-nél a „szerencsejáték” szó nem elég (pl. egy MI-botrány a Tech rovatban), ott csak a lottóhírek kerülnek ide.
+    if (re.search(r"lottó|nyerőszám", h["cim"], re.I) if h["forras"] == "hvg" else
+            SZERENCSE.search(h["cim"]) or any(SZERENCSE.search(k) for k in h["kategoriak"])) and not any(
             sz in r["utvonal"] for r in ROVATOK if r["id"] in ("belfold", "kulfold", "gazdasag") for sz in szakaszok[:2]):
         return ki("egyeb", 3)
     # a HVG napi nemzetközi lapszemléje (a külföldi sajtó Magyarországról és a világról): mindig Külföld.
@@ -771,6 +816,10 @@ def rovat(h):
             baleset = True
         else:
             return ki("egyeb", 3)
+    if h["forras"] == "hvg" and urlparse(h["link"]).path.startswith("/360/"):
+        r360 = hvg360_rovat(h)
+        if r360:
+            return ki(r360, 2)
     for sz in szakaszok[:3]:
         if baleset:
             break
