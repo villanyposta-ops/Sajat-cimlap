@@ -894,6 +894,9 @@ def rovat(h):
         r360 = hvg360_rovat(h)
         if r360:
             return ki(r360, 2)
+    # a Népszabadság versei, tárcái, novellái a Kultúrába, akkor is, ha a „Kultúra” címke lemaradt róluk
+    if h["forras"] == "nszo" and any(k.strip().lower() in IRODALMI_CIMKEK for k in h["kategoriak"]):
+        return ki("kultura", 2)
     if h["forras"] == "infostart" and szakaszok[:1] == ["interju"]:
         return ki(interju_rovat(h), 2)
     for sz in szakaszok[:3]:
@@ -1025,6 +1028,11 @@ def egyesit(csoportok, hason, T, ablak, V):
 ELO_MIN_RESZ = 3        # ennyi azonos címkéjű cikk egy lapnál már élő sorozat
 ELO_RES_PERC = 90       # két egymást követő rész között legfeljebb ennyi perc telhet el
 ELO_CIMKE_MIN = 3       # csak legalább ennyi címkés cikkeknél (az egycímkés lapoknál, pl. „Belföld”, ez semmit sem jelent)
+# ezek a címkék önálló írást jeleznek, nem egy tudósítás részét (a nyomtatott lapból átvett cikkek egyszerre, azonos
+# címkékkel jelennek meg, pl. a Népszabadság tárcái)
+IRODALMI_CIMKEK = {"tárca", "vers", "versek", "novella", "tárcanovella", "elbeszélés", "próza", "mese"}
+ELO_KIZART_CIMKEK = IRODALMI_CIMKEK | {"a nyomtatott lapból", "vélemény", "publicisztika", "jegyzet", "esszé", "interjú",
+                                       "recenzió", "kritika", "podcast", "hírlevél"}
 ELO_JEL = re.compile(r"élőben|\bélő\b|-elo/|percről percre", re.I)
 
 
@@ -1037,7 +1045,7 @@ def elo_sorozatok(hirek):
     csop = defaultdict(list)
     for h in hirek:
         k = frozenset(x.strip().lower() for x in h["kategoriak"] if x.strip())
-        if len(k) >= ELO_CIMKE_MIN:
+        if len(k) >= ELO_CIMKE_MIN and not k & ELO_KIZART_CIMKEK:
             csop[(h["forras"], k)].append(h)
     ki, uj = set(), []
     for lista in csop.values():
