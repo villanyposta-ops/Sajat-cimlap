@@ -793,10 +793,10 @@ def hvg360_rovat(h):
 # kell, ékezet nélkül. A „hazai” csoport Belföld, de Külföld, ha a címkék vagy a szöveg másik országra utalnak.
 CIMKEK_444 = {
     "tech": {"tortenelem", "regeszet", "oslenytan", "termeszettudomany", "biologia", "fizika", "csillagaszat", "ur", "urkutatas",
-             "napfordulo", "microsoft", "xbox", "playstation", "videojatek", "informatika", "internet"},
-    "kultura": {"szorakozas", "tv2", "rtl", "irodalom", "kepzomuveszet", "celeb"},
-    "eletmod": {"pszichologia", "gasztronomia", "receptek", "utazas"},
-    "hazai": {"bunugy", "kornyezetvedelem", "vizugy", "egeszsegugy", "oktatas", "kozlekedes", "idojaras", "igazsagszolgaltatas"},
+             "napfordulo", "microsoft", "xbox", "playstation", "videojatek", "informatika", "internet", "ai", "mesterseges intelligencia"},
+    "kultura": {"szorakozas", "sorozat", "tv2", "rtl", "irodalom", "kepzomuveszet", "celeb"},
+    "eletmod": {"pszichologia", "gasztronomia", "receptek", "utazas", "unnep"},
+    "hazai": {"bunugy", "kornyezetvedelem", "vizugy", "egeszsegugy", "oktatas", "kozlekedes", "idojaras", "igazsagszolgaltatas", "vallas"},
     "allat": {"allat", "allatok", "allatkert"},          # külföldi történet: Külföld, különben Életmód
 }
 KULFOLDI_CIMKE = re.compile(r"texas|virginia|florida|kalifornia|egyesult allamok|usa$|izland|gronland|ausztria|salzburg|becs$|"
@@ -805,15 +805,19 @@ KULFOLDI_CIMKE = re.compile(r"texas|virginia|florida|kalifornia|egyesult allamok
                             r"torokorszag|gorogorszag|svajc|svedorszag|norvegia|dania|finnorszag|kanada|brazilia|mexiko|egyiptom")
 
 
-def rovat_444(h, pontok):
+def rovat_444(h, pontok, csak_fo_tema=False):
     """A 444 témacímkéi szerinti rovat, vagy None. A pontok: a cím és a bevezető kulcsszavas pontszámai."""
-    cimkek = {ekezet_nelkul(k.lower()).strip() for k in h["kategoriak"]}
-    kulfoldi = any(KULFOLDI_CIMKE.match(k) for k in cimkek) or pontok["kulfold"] > pontok["belfold"]
-    for csoport, szavak_ in CIMKEK_444.items():
-        if cimkek & szavak_:
-            if csoport in ("hazai", "allat") and kulfoldi:
-                return "kulfold"
-            return {"hazai": "belfold", "allat": "eletmod"}.get(csoport, csoport)
+    sor = [ekezet_nelkul(k.lower()).strip() for k in h["kategoriak"]]
+    cimkek = set(sor)
+    kulfoldi = (any(KULFOLDI_CIMKE.match(k) for k in cimkek) or pontok["kulfold"] > pontok["belfold"]
+                or re.search(r"\b(nyugat|eszak|del|kelet)-europa", ekezet_nelkul(h["cim"].lower())))
+    # elsőként a cikk fő témája (az utolsó címke), azután a többi
+    for vizsgalt in ({sor[-1]} if sor else set(),) + (() if csak_fo_tema else (cimkek,)):
+        for csoport, szavak_ in CIMKEK_444.items():
+            if vizsgalt & szavak_:
+                if csoport in ("hazai", "allat") and kulfoldi:
+                    return "kulfold"
+                return {"hazai": "belfold", "allat": "eletmod"}.get(csoport, csoport)
     return None
 
 
@@ -932,6 +936,13 @@ def rovat(h):
         pontok["kulfold"] = pontok.get("kulfold", 0) + idegen
     if baleset:
         return ki("kulfold" if pontok.get("kulfold", 0) > pontok.get("belfold", 0) else "belfold", 1)
+    # a 444 utolsó címkéje a cikk fő témája („irodalom”, „sport”, „bűnügy”…): két ponttal többet ér a többinél, így
+    # egy mellékes „foci” címke nem visz a Sportba egy irodalmi levelezést
+    if h["forras"] == "444" and kat_pont:
+        fo_tema = ekezet_nelkul(h["kategoriak"][-1].lower()).strip()
+        fo_rovat = next((r["id"] for r in ROVATOK if fo_tema in r["utvonal"]), None) or rovat_444(h, pontok, True)
+        if fo_rovat:
+            kat_pont[fo_rovat] = kat_pont.get(fo_rovat, 0) + 2
     if kat_pont:
         # döntetlennél a cím és a bevezető kulcsszavai döntenek, utána a rovatok sorrendje
         sorrend = [r["id"] for r in ROVATOK]
