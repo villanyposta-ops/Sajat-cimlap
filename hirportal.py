@@ -4104,6 +4104,22 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .kereso{width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
 }
 @media print{.nav-kereso{display:none!important}}
+
+/* ════════ Középre zárt lapfej (asztali nézet) ════════
+   Balra a dátum, középen a cím, jobbra az időjárás és a gombok; a rovatsor is középen. 1100 képpont alatt
+   (mobil, álló tablet) a balra zárt elrendezés marad. */
+@media (min-width:1100px){
+.fejsor{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 1.5rem}
+.fejsor .logo-link{grid-column:2;justify-self:center}
+.fej-nemzeti .logo-link{align-items:center}
+.fej-nemzeti .logo-link .logo{height:4rem}
+.fejsor .datum{grid-column:1;border-left:0;padding-left:0}
+.fejsor .fej-gombok{grid-column:3}
+/* az időjárás a négy gomb mellett: a margó a gombsor szélessége és a térköz */
+.fejsor .fej-ido{grid-column:3;grid-row:1;justify-self:end;margin-right:11.4rem;border-left:0;padding-left:0}
+.fej-ido small{max-width:8.2rem;overflow:hidden;text-overflow:ellipsis}
+.nav-belso{justify-content:safe center}
+}
 """
 
 JS = """
