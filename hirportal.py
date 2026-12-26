@@ -4122,17 +4122,18 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 }
 
 /* ════════ A Hetilap lapfeje: fehér cím a napszak színű, lekerekített dobozban, mint a rovatcímkék ════════
-   A betűket a doboz színével húzott körvonal vékonyítja (a logó rajza nem változik). */
-.fej-nepszava .logo-link{color:#fff!important;background:var(--fejszin,#16202f);border-radius:5px;padding:.7rem 1.4rem .75rem}
+   A betűket a doboz színével húzott körvonal vékonyítja (a logó rajza nem változik). A felső belső margó azért kisebb
+   az alsónál, mert a nagybetűk törzse áll középen: az ő ékezete nem számít bele a magasságba. */
+.fej-nepszava .logo-link{color:#fff!important;background:var(--fejszin,#16202f);border-radius:5px;padding:.46rem 1.4rem .99rem}
 .fej-nepszava .logo-link .logo{height:2.6rem;width:auto;max-width:none}
 .fej-nepszava .logo path,:root[data-stilus="hetilap"] .nav-logo path{stroke:var(--fejszin,#16202f);stroke-width:34;stroke-linejoin:round}
 .fej-nepszava .fejsor{padding-top:1rem;padding-bottom:1rem}
 :root[data-stilus="hetilap"] .nav-logo{color:#fff!important;background:var(--fejszin,#16202f);border-radius:4px}
-:root[data-stilus="hetilap"] .fej-elrejtve .nav-logo{padding:.36rem .6rem .4rem}
+:root[data-stilus="hetilap"] .fej-elrejtve .nav-logo{padding:.265rem .6rem .495rem}
 :root[data-stilus="hetilap"] .nav-logo .logo-nepszava{height:1.15rem}
 :root[data-stilus="hetilap"] .nav-belso.szuk .nav-logo .logo-nepszava{height:1.05rem}
 @media (max-width:600px){
-.fej-nepszava .logo-link{justify-self:start;padding:.5rem .8rem .55rem}
+.fej-nepszava .logo-link{justify-self:start;padding:.34rem .8rem .71rem}
 .fej-nepszava .logo-link .logo{height:auto;width:100%;max-width:11rem}
 .fej-nepszava .fejsor{padding-top:.8rem;padding-bottom:.8rem}
 }
