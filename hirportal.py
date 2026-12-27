@@ -3878,15 +3878,17 @@ summary:hover{color:var(--tinta)}
    időcímkék alatt: az elsőnél balra képes hírek, jobbra címlista, a többinél három hasábnyi címsor. Minden vonal
    mindkét végén --hasab-be távolságra megáll. */
 .hasabos{background:var(--felulet);border-bottom:1px solid var(--vonal);padding-bottom:.5rem}
-.hb-fontos{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
+.hb-fontos{display:grid;grid-template-columns:minmax(0,.56fr) minmax(0,1fr)}
 .hb-kiem{min-width:0;display:flex}
 .hb-kiem:last-child{grid-column:1/-1}
 .rovat.ujsag .hb-kiem .doboz.kiemelt{flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:.9rem;border-bottom:0;
   border-top:var(--vonal-v,3px) solid var(--r);padding:1rem 1.2rem}
-.hb-kiem .doboz.kiemelt .kiemelt-kep{order:-1;width:100%;flex:1 1 17rem;min-height:15rem;aspect-ratio:auto;position:relative}
+.hb-kiem .doboz.kiemelt .kiemelt-kep{order:-1;width:100%;flex:1 1 12rem;min-height:12rem;aspect-ratio:auto;position:relative}
 .hb-kiem .doboz.kiemelt .kiemelt-kep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hb-kiem .doboz.kiemelt .szoveg{flex:none}
-.hb-kiem .doboz.kiemelt h3{font-size:1.6rem;line-height:1.18}
+/* a kiemelt maradjon szerényebb a Top vezető hírénél: kisebb kép és cím, hosszabb bevezető */
+.hb-kiem .doboz.kiemelt h3{font-size:1.38rem;line-height:1.2}
+.hb-kiem .doboz.kiemelt .lead{-webkit-line-clamp:6}
 .hb-oldal{min-width:0;display:flex;flex-direction:column}
 .hb-oldal .doboz{flex:1 1 auto}
 .hb-ido{position:relative;padding-top:1.15rem;margin-top:.6rem}
@@ -3898,8 +3900,10 @@ summary:hover{color:var(--tinta)}
 .hb-napszak{columns:3;column-gap:0;column-rule:1px solid var(--vonal);margin:.4rem 0 .7rem}
 .hb-napszak .hb-sor{break-inside:avoid}
 .rovat.ujsag .hasabos .doboz.balkep{position:relative;border-bottom:0}
-.hasabos .doboz.balkep + .doboz.balkep::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:1px;background:var(--vonal)}
-.rovat.ujsag .hasabos .tobblap::before{display:none}
+.hasabos .doboz.balkep + .doboz.balkep:not(.tobblap)::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:1px;background:var(--vonal)}
+/* az összevont hírek jele itt is a doboz tetején futó rovatszínű vonal, a választóvonalak helyén és hosszában */
+.rovat.ujsag:not(.laza) .hasabos .doboz.tobblap::before{top:0;left:1.2rem;right:1.2rem}
+.hasabos .hb-sor.tobblap::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:var(--vonal-v,3px);background:var(--r)}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]) .hasabos .hb-cim{color:color-mix(in srgb,var(--r) 45%,#fff)}
 }
@@ -4027,6 +4031,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .elr-bal-magas .doboz.kiemelt{grid-column:1;grid-row:1/span 2}
 .elr-jobb-magas .doboz.kiemelt{grid-column:2;grid-row:1/span 2}
 .hb-napszak{columns:2}
+.hb-fontos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .hasabos .doboz.balkep{grid-template-columns:5.6rem minmax(0,1fr);column-gap:.8rem}
 }
 @media (min-width:641px) and (max-width:1000px){
@@ -4054,10 +4059,11 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .hb-napszak{columns:1}
 .rovat.ujsag .hb-kiem .doboz.kiemelt{padding:1rem}
 .hb-kiem .doboz.kiemelt .kiemelt-kep{flex:none;min-height:0;aspect-ratio:16/10}
-.hb-kiem .doboz.kiemelt h3{font-size:1.42rem}
+.hb-kiem .doboz.kiemelt h3{font-size:1.3rem}
 .hasabos .hb-cim{padding-left:1rem;padding-right:1rem}
 .hasabos .hb-sor{padding-left:1rem;padding-right:1rem}
-.hasabos .hb-sor + .hb-sor::before,.hb-friss .hb-cimek .hb-sor:first-child::before,.hasabos .doboz.balkep + .doboz.balkep::after{content:"";position:absolute;top:0;left:1rem;right:1rem;height:1px;background:var(--vonal)}
+.hasabos .hb-sor + .hb-sor::before,.hb-friss .hb-cimek .hb-sor:first-child::before,.hasabos .doboz.balkep + .doboz.balkep:not(.tobblap)::after{content:"";position:absolute;top:0;left:1rem;right:1rem;height:1px;background:var(--vonal)}
+.rovat.ujsag:not(.laza) .hasabos .doboz.tobblap::before,.hasabos .hb-sor.tobblap::after{left:1rem;right:1rem}
 .hasabos .doboz.balkep .lefed{clear:both}
 .hasabos .mobil-rejt{display:none!important}
 .hasabos .nyitva .mobil-rejt:not(.rejtett){display:block!important}
