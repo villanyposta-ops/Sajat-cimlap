@@ -4107,8 +4107,6 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .rovat.ujsag:not(.laza) .racs > .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - 1.1rem);
   padding-top:1.25rem;padding-bottom:1.25rem}
 .rovat.helyi .hely .hely-kiemelt .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - .7rem)}
-/* ahol a doboz tetején az összevont hírek színes vonala fut, ott nem kell a szürke elválasztó is */
-.rovat.ujsag:not(.laza) .racs > .doboz.tobblap::after{background:var(--felulet)}
 /* Vegyes: csak felül és alul vonal, oldalt nincs keret; az utolsó sor elválasztója a lista alsó vonalába olvad */
 .vegyes-lista{border-left:0;border-right:0;border-radius:0;padding-bottom:0;overflow:hidden}
 .vegyes-lista li{margin-bottom:-1px}
