@@ -4099,7 +4099,14 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .rovat .racs .doboz.kiemelt.magazin.magazin{--kh:var(--mp)}
 .rovat .racs .doboz.kiemelt.szines{--kh:var(--r)}
 .rovat.ujsag .halom .mini + .mini{background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% 0/calc(100% - 2 * var(--hasab-be)) 1px}
-.rovat.ujsag:not(.laza) .doboz.tobblap::before{left:var(--hasab-be);right:var(--hasab-be)}
+/* az összevont hírek jele a Külföldben, a Gazdaságban és a Helyiben is a rovat színének halvány, szürkés háttere (a
+   Belföldben ld. a kétzónás rovatot): gyengébb, mint a kiemelt dobozé, és nem ér ki a cella széléig, így a szomszédos
+   összevont hírek nem olvadnak össze */
+.rovat{--osszevont:color-mix(in srgb,color-mix(in srgb,var(--r) 75%,#64748b) 7%,var(--felulet))}
+:is(.rovat.ujsag:not(.laza),.rovat.helyi) .doboz.tobblap::before{display:none}
+.rovat.ujsag:not(.laza) .racs > .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - 1.1rem);
+  padding-top:1.25rem;padding-bottom:1.25rem}
+.rovat.helyi .hely .hely-kiemelt .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - .7rem)}
 /* ahol a doboz tetején az összevont hírek színes vonala fut, ott nem kell a szürke elválasztó is */
 .rovat.ujsag:not(.laza) .racs > .doboz.tobblap::after{background:var(--felulet)}
 /* Vegyes: csak felül és alul vonal, oldalt nincs keret; az utolsó sor elválasztója a lista alsó vonalába olvad */
