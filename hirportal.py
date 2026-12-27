@@ -799,17 +799,42 @@ CIMKEK_444 = {
     "hazai": {"bunugy", "kornyezetvedelem", "vizugy", "egeszsegugy", "oktatas", "kozlekedes", "idojaras", "igazsagszolgaltatas", "vallas"},
     "allat": {"allat", "allatok", "allatkert"},          # külföldi történet: Külföld, különben Életmód
 }
-KULFOLDI_CIMKE = re.compile(r"texas|virginia|florida|kalifornia|egyesult allamok|usa$|izland|gronland|ausztria|salzburg|becs$|"
-                            r"nemetorszag|franciaorszag|olaszorszag|spanyolorszag|lengyelorszag|romania|szlovakia|szerbia|"
-                            r"horvatorszag|csehorszag|anglia|nagy-britannia|oroszorszag|ukrajna|kina$|japan|india$|ausztralia|"
-                            r"torokorszag|gorogorszag|svajc|svedorszag|norvegia|dania|finnorszag|kanada|brazilia|mexiko|egyiptom")
+KULFOLDI_CIMKE = re.compile(   # országok, nagyobb térségek, néhány gyakori külföldi hely; a címke elejére illeszkedik
+    # Európa
+    r"ausztria|salzburg|becs$|nemetorszag|franciaorszag|olaszorszag|vatikan|spanyolorszag|katalonia|portugalia|andorra|monaco|"
+    r"lengyelorszag|romania|szekelyfold|erdely$|szlovakia|felvidek|szerbia|vajdasag|horvatorszag|szlovenia|bosznia|montenegro|koszovo|"
+    r"albania|eszak-macedonia|bulgaria|gorogorszag|ciprus|malta$|torokorszag|csehorszag|svajc|liechtenstein|belgium|hollandia|"
+    r"luxemburg|anglia|nagy-britannia|egyesult kiralysag|skocia|wales|irorszag|eszak-irorszag|svedorszag|norvegia|dania|"
+    r"finnorszag|izland|gronland|esztorszag|lettorszag|litvania|oroszorszag|ukrajna|karpatalja|feheroroszorszag|belarusz|moldova|"
+    # Amerika
+    r"egyesult allamok|usa$|texas|virginia|florida|kalifornia|new york|alaszka|hawaii|kanada|mexiko|guatemala|honduras|salvador|"
+    r"nicaragua|costa rica|panama|kuba$|haiti|jamaica|dominikai|puerto rico|kolumbia|venezuela|ecuador|peru$|bolivia|brazilia|"
+    r"paraguay|uruguay|chile$|argentina|guyana|suriname|(?:del|eszak|kozep|latin)-amerika|"
+    # Ázsia, Közel-Kelet
+    r"kina$|hongkong|tajvan|japan|del-korea|eszak-korea|mongolia|india$|pakisztan|banglades|sri lanka|nepal|bhutan|mianmar|"
+    r"thaifold|vietnam|kambodzsa|laosz|malajzia|szingapur|indonezia|bali$|fulop-szigetek|afganisztan|kazahsztan|uzbegisztan|"
+    r"turkmenisztan|kirgizisztan|tadzsikisztan|azerbajdzsan|ormenyorszag|gruzia|iran$|irak$|sziria|libanon|izrael|palesztina|"
+    r"gazai|gaza$|ciszjordania|jordania|szaud-arabia|jemen|oman$|katar$|kuvait|bahrein|egyesult arab|dubaj|azsia$|kozel-kelet|"
+    # Afrika, Óceánia
+    r"egyiptom|libia|tunezia|algeria|marokko|szudan|del-szudan|etiopia|eritrea|szomalia|kenya|uganda|ruanda|burundi|tanzania|"
+    r"kongo|nigeria|niger$|csad$|mali$|burkina|ghana|elefantcsontpart|szenegal|kamerun|gabon|angola|zambia|zimbabwe|mozambik|"
+    r"botswana|namibia|del-afrika|madagaszkar|afrika$|ausztralia|uj-zeland|papua|fidzsi|oceania$|antarktisz")
+
+# hazai helyszín a címkék közt: ilyenkor az ország neve csak mellékszál (pl. egy gödi üzemi balesetnél a „dél-korea”)
+HAZAI_HELY = re.compile(
+    r"(?:magyarorszag|budapest|(?:[ivx]+\.|\d+\.) kerulet|balaton\w*|velencei-to|tisza-to|pest megye|debrecen|szeged|miskolc|pecs|gyor|"
+    r"nyiregyhaza|kecskemet|szekesfehervar|szombathely|szolnok|erd|tatabanya|sopron|kaposvar|bekescsaba|veszprem|zalaegerszeg|eger|"
+    r"nagykanizsa|dunakeszi|hodmezovasarhely|dunaujvaros|szigetszentmiklos|cegled|mosonmagyarovar|baja|vac|salgotarjan|godollo|"
+    r"szekszard|ozd|hajduboszormeny|papa|gyula|gyongyos|kiskunfelegyhaza|ajka|oroshaza|kazincbarcika|komlo|mohacs|paks|siofok|"
+    r"esztergom|szentendre|god|vecses|budaors|torokbalint|komarom|acs|ivancsa|keszthely|tihany|balatonfured|tapolca|csobanka)")
 
 
 def rovat_444(h, pontok, csak_fo_tema=False):
     """A 444 témacímkéi szerinti rovat, vagy None. A pontok: a cím és a bevezető kulcsszavas pontszámai."""
     sor = [ekezet_nelkul(k.lower()).strip() for k in h["kategoriak"]]
     cimkek = set(sor)
-    kulfoldi = (any(KULFOLDI_CIMKE.match(k) for k in cimkek) or pontok["kulfold"] > pontok["belfold"]
+    kulf_cimke = any(KULFOLDI_CIMKE.match(k) for k in cimkek) and not any(HAZAI_HELY.fullmatch(k) for k in cimkek)
+    kulfoldi = (kulf_cimke or pontok["kulfold"] > pontok["belfold"]
                 or re.search(r"\b(nyugat|eszak|del|kelet)-europa", ekezet_nelkul(h["cim"].lower())))
     # elsőként a cikk fő témája (az utolsó címke), azután a többi
     for vizsgalt in ({sor[-1]} if sor else set(),) + (() if csak_fo_tema else (cimkek,)):
@@ -818,6 +843,9 @@ def rovat_444(h, pontok, csak_fo_tema=False):
                 if csoport in ("hazai", "allat") and kulfoldi:
                     return "kulfold"
                 return {"hazai": "belfold", "allat": "eletmod"}.get(csoport, csoport)
+    # nincs ismert témacímke, de külföldi hely igen, és a szövegben sincs belpolitikára utaló szó: Külföld
+    if not csak_fo_tema and kulf_cimke and not pontok["belfold"]:
+        return "kulfold"
     return None
 
 
