@@ -1259,6 +1259,27 @@ def osszevon(hirek, kulcs=None):
 
 
 
+def kiemelt_valaszt(jeloltek, lapok_szerint=True, kepes=False):
+    """A rovat kiemelt híre az összes friss hír közül. A mérce: amelyikről a legtöbb lap írt az utóbbi KIEMELT_ABLAK
+    órában, a legfrissebb cikk korával csökkenő súllyal (KIEMELT_ORA óránként egy lappal kevesebbet ér); így a napközben
+    tovább gördülő téma vezethet, a reggeli, azóta elhalt téma viszont este már nem.
+    lapok_szerint: ha van HASAB_OSSZEVONT_ORA óránál frissebb, több lap által megírt hír, csak azok közül választ (a
+    közéleti rovatokban a kiemelés fontosságot jelent); különben a legfrissebb hír lesz a nyitó.
+    kepes: ha lehet, képes hírt választ (a lazább rovatokban a kiemelt a rovat képes nyitója)."""
+    j = [c for c in jeloltek if not OSSZEFOGLALO.search(c["fo"]["cim"])] or jeloltek
+    if lapok_szerint:
+        j = [c for c in j if friss_lapok(c) >= TOBBLAP and hasab_ora(c) < HASAB_OSSZEVONT_ORA] or j
+    if kepes:
+        j = [c for c in j if c["fo"]["kep"]] or j
+    return max(j, key=kiemelt_ertek)
+
+
+def kiemelt_ertek(c):
+    return (round(friss_lapok(c) - c["kor_ora"] / KIEMELT_ORA
+                  - (0 if c["fo"]["kep"] or (c["fo"].get("lead") or "").strip() else 1.5), 1),
+            bool(c["fo"]["kep"]), c["pont"])
+
+
 def friss_lapok(cs):
     """Hány különböző lap írt a témáról az utóbbi KIEMELT_ABLAK órában (legalább 1)."""
     hatar = MOST - timedelta(hours=KIEMELT_ABLAK)
@@ -2195,6 +2216,8 @@ def doboz(cs, lead=True, kiemelt=False, extra="", magazin=False, laza=False):
     extra += " tobblap" if len(cs["forrasok"]) >= TOBBLAP and not kiemelt else ""
     if kiemelt and not h["kep"] and (h.get("lead") or "").strip():
         extra += " vezer"   # kép nélküli kiemelt: „vezércikk” tipográfia
+    if kiemelt and len(cs["forrasok"]) >= TOBBLAP:
+        extra += " osszevont"   # színes hátteret csak a több lap által megírt kiemelt kap
     kep = kep_html(h, "kiemelt-kep") if kiemelt else kep_html(h, "belyeg")
     return f'''<article class="doboz{' kiemelt' if kiemelt else ''}{extra}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs, lead=lead)}>
   <div class="szoveg">
@@ -2291,18 +2314,12 @@ def hasabos_racs(cs):
     if not friss:
         return "", []
 
-    def ertek(c):
-        # ugyanaz a mérce, mint a többi rovat kiemeltjénél (sok lap, frissen; a régi téma lassan veszít)
-        return (round(friss_lapok(c) - c["kor_ora"] / KIEMELT_ORA
-                      - (0 if c["fo"]["kep"] or (c["fo"].get("lead") or "").strip() else 1.5), 1),
-                bool(c["fo"]["kep"]), c["pont"])
-
     # ── fontos hírek: a kiemelt, mellette a következő összevont hírek fontosság szerint
     jelolt = [c for c in friss if not OSSZEFOGLALO.search(c["fo"]["cim"])] or friss
-    k = max(jelolt, key=ertek)
+    k = kiemelt_valaszt(friss)
     jelolt = [c for c in jelolt if c is not k]
     fontos = sorted((c for c in jelolt if len(c["forrasok"]) >= TOBBLAP and hasab_ora(c) < HASAB_OSSZEVONT_ORA),
-                    key=ertek, reverse=True)[:HASAB_OSSZEVONT_DB]
+                    key=kiemelt_ertek, reverse=True)[:HASAB_OSSZEVONT_DB]
     potlo = [c for c in jelolt if not any(c is x for x in fontos)]
     potlo = [c for c in potlo if c["fo"]["kep"]] + [c for c in potlo if not c["fo"]["kep"]]
     fontos += potlo[:HASAB_OSSZEVONT_DB - len(fontos)]
@@ -2636,13 +2653,12 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
             lista = [c for c in cs if not any(c is x for x in dobozok)]
             kiem = (not r.get("hasabos")) and sum(1 for c in dobozok if not OSSZEFOGLALO.search(c["fo"]["cim"])) >= 3   # van-e kiemelt (dupla) kártya
             if kiem:
-                # kiemelt: amelyikről a legtöbb lap írt az utóbbi KIEMELT_ABLAK órában, a legfrissebb cikk
-                # korával csökkenő súllyal (KIEMELT_ORA óránként egy lappal kevesebbet ér); így a napközben
-                # tovább gördülő téma vezethet, a reggeli, azóta elhalt téma viszont este már nem
-                k = max((c for c in dobozok if not OSSZEFOGLALO.search(c["fo"]["cim"])), key=lambda c: (round(friss_lapok(c) - c["kor_ora"] / KIEMELT_ORA
-                                                      - (0 if c["fo"]["kep"] or (c["fo"].get("lead") or "").strip() else 1.5), 1),
-                                                bool(c["fo"]["kep"]), c["pont"]))
-                dobozok = [k] + [c for c in dobozok if c is not k]
+                # az összes friss hír közül, nem csak a dobozokba férő legfrissebbekből: a sok lap által megírt,
+                # néhány órás téma is a rovat élére kerülhet
+                k = kiemelt_valaszt([c for c in cs if c["kor_ora"] < FRISS_ORA],
+                                    lapok_szerint=r["id"] not in MAGAZIN_ROVATOK, kepes=r["id"] in MAGAZIN_ROVATOK)
+                dobozok = [k] + [c for c in dobozok if c is not k][:len(dobozok) - 1]
+                lista = [c for c in cs if not any(c is x for x in dobozok)]
             elr, szines = "bal-szeles", False
             if ROVAT_VALTOZATOS and kiem and not r.get("hasabos"):
                 # annyi doboz, hogy a három oszlopos rács tele legyen (2, 5, 8 vagy 11); a többi a listába kerül
@@ -4106,6 +4122,15 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 :is(.rovat.ujsag:not(.laza),.rovat.helyi) .doboz.tobblap::before{display:none}
 .rovat.ujsag:not(.laza) .racs > .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - 1.1rem);
   padding-top:1.25rem;padding-bottom:1.25rem}
+/* a kiemelt doboz ugyanebben a rendszerben: levegő és vonalak körülötte, erősebb háttér, de csak ha több lap írt róla;
+   az alsó, lapszínű réteg a doboz közepén áthaladó hasábvonalat takarja, a szélén lévőket látni hagyja */
+.rovat.ujsag:not(.laza) .racs > .doboz.kiemelt{--kiem-hatter:var(--felulet);position:relative;box-shadow:none;padding-top:1.25rem;padding-bottom:1.25rem;
+  background:linear-gradient(var(--kiem-hatter),var(--kiem-hatter)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - 1.1rem),
+    linear-gradient(var(--felulet),var(--felulet)) no-repeat 50% 50%/calc(100% - 4px) calc(100% - 4px)}
+.rovat.ujsag:not(.laza) .racs > .doboz.kiemelt.osszevont{--kiem-hatter:color-mix(in srgb,color-mix(in srgb,var(--r) 75%,#64748b) 12%,var(--felulet))}
+.rovat.ujsag:not(.laza) .racs > .doboz.kiemelt::after{content:"";position:absolute;left:-1px;right:-1px;top:calc(-1 * var(--hasab-be));height:calc(2 * var(--hasab-be));
+  background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% calc(var(--hasab-be) - 1px)/calc(100% + 2px - 2 * var(--hasab-be)) 1px,var(--felulet);
+  z-index:-1;pointer-events:none}
 .rovat.helyi .hely .hely-kiemelt .doboz.tobblap{background:linear-gradient(var(--osszevont),var(--osszevont)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - .7rem)}
 /* Vegyes: csak felül és alul vonal, oldalt nincs keret; az utolsó sor elválasztója a lista alsó vonalába olvad */
 .vegyes-lista{border-left:0;border-right:0;border-radius:0;padding-bottom:0;overflow:hidden}
