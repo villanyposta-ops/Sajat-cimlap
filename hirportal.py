@@ -4144,7 +4144,8 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .rovat.ujsag .racs .doboz.kiemelt{border-radius:0;--kh:color-mix(in srgb,var(--r) 9%,var(--felulet));
   box-shadow:-2px 0 0 var(--kh),2px 0 0 var(--kh)}
 /* a színezett kiemelt doboz mellett ne látszódjon a hasábvonal: a doboz színe 2 px-szel túlnyúlik rajta */
-.rovat .racs .doboz.kiemelt.magazin.magazin{--kh:var(--mp)}
+/* a képes (magazinos) kiemeltnél a lap színével takar: a panel színe a kép szélén csíkként látszana */
+.rovat .racs .doboz.kiemelt.magazin.magazin{--kh:var(--felulet)}
 .rovat .racs .doboz.kiemelt.szines{--kh:var(--r)}
 .rovat.ujsag .halom .mini + .mini{background:linear-gradient(var(--vonal),var(--vonal)) no-repeat 50% 0/calc(100% - 2 * var(--hasab-be)) 1px}
 /* az összevont hírek jele a Külföldben, a Gazdaságban és a Helyiben is a rovat színének halvány, szürkés háttere (a
