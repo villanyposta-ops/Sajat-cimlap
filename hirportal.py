@@ -2273,7 +2273,7 @@ def sor(cs, csak_ora=False, rovid=False):
 # az utóbbi órák hírei ugyanabban a háromhasábos újságos rácsban, mint a többi rovatban; legalul az előző napszakok hírei
 # négyhasábos rövidhír-sávban, elsőbbséggel az összevontak
 HASAB_OSSZEVONT_ORA = 8   # a kiemelt mellé csak az ennél frissebb, több lap által megírt hírek kerülnek …
-HASAB_OSSZEVONT_DB = 3    # … ennyi; ha nincs elég, a legfrissebb képes hírek töltik ki a helyet
+HASAB_OSSZEVONT_DB = 3    # … ennyi; ha nincs elég, a legfrissebb hírek töltik ki a helyet (kép nélküliek is)
 HASAB_FRISS_ORAK = {4: "négy", 5: "öt", 6: "hat", 7: "hét", 8: "nyolc"}   # a második zóna ablaka: négy óra; ha nincs
                           # benne egy sornyi (három) hír (hajnalban, ünnepnapon), óránként tágul
 HASAB_DOBOZ_MAX = 12      # legfeljebb ennyi hír kap dobozt (teljes sorok), elsőbbséggel az összevontak …
@@ -2339,7 +2339,6 @@ def hasabos_racs(cs):
     fontos = sorted((c for c in jelolt if len(c["forrasok"]) >= TOBBLAP and hasab_ora(c) < HASAB_OSSZEVONT_ORA),
                     key=kiemelt_ertek, reverse=True)[:HASAB_OSSZEVONT_DB]
     potlo = [c for c in jelolt if not any(c is x for x in fontos)]
-    potlo = [c for c in potlo if c["fo"]["kep"]] + [c for c in potlo if not c["fo"]["kep"]]
     fontos += potlo[:HASAB_OSSZEVONT_DB - len(fontos)]
     # az összevontak elöl: színes hátteret csak ők kapnak, így az egybefüggő mező, alatta fehéren a pótló hírek
     fontos.sort(key=lambda c: len(c["forrasok"]) < TOBBLAP)
