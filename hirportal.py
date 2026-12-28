@@ -2271,8 +2271,8 @@ def sor(cs, csak_ora=False, rovid=False):
 
 # Kétzónás rovat (Belföld): felül a fontos hírek (balra a kiemelt, mellette egymás alatt három összevont hír), alatta
 # az utóbbi órák hírei ugyanabban a háromhasábos újságos rácsban, mint a többi rovatban; legalul az előző napszakok hírei
-# rövidhír-sávban, elsőbbséggel az összevontak. Mindhárom rész ugyanarra a három hasábra épül (felül a kiemelt egy, a
-# mellette állók két hasábnyi szélesek), így a hasábok szélei végig egy vonalban futnak
+# négyhasábos rövidhír-sávban, elsőbbséggel az összevontak. A friss hírek végig ugyanarra a három hasábra épülnek (felül a
+# kiemelt egy, a mellette állók két hasábnyi szélesek); a négy hasáb itt is, mint a többi rovat alján, a korábbi híreket jelzi
 HASAB_OSSZEVONT_ORA = 8   # a kiemelt mellé csak az ennél frissebb, több lap által megírt hírek kerülnek …
 HASAB_OSSZEVONT_DB = 3    # … ennyi; ha nincs elég, a legfrissebb hírek töltik ki a helyet (kép nélküliek is)
 HASAB_FRISS_ORAK = (4, 5, 6, 7, 8)   # a második zóna ablaka: négy óra; ha nincs
@@ -2388,7 +2388,7 @@ def hasabos_racs(cs):
                 break
             szakok.append(sz)
         keret.append(c)
-    valasztott = sorted(keret, key=lambda c: len(c["forrasok"]) < TOBBLAP)[:min(len(keret) - len(keret) % 3, HASAB_SAV_MAX)]
+    valasztott = sorted(keret, key=lambda c: len(c["forrasok"]) < TOBBLAP)[:min(len(keret) - len(keret) % 4, HASAB_SAV_MAX)]
     regi = [c for c in keret if any(c is x for x in valasztott)]
     szakok = list(dict.fromkeys(napszak(c) for c in regi))   # az alcím a ténylegesen látszó hírekről szóljon
 
@@ -2405,7 +2405,7 @@ def hasabos_racs(cs):
                       + (f'<div class="racs">{racs}</div>' if racs else "")
                       + f'{gomb(sum(len(cella) for cella in cellak[HASAB_MOBIL:]))}{friss_racs(tobbi, hasab=3)}</div>')
     if regi:
-        reszek.append(f'<div class="hb-ido"><h3 class="hb-cim">{napszak_cim(szakok)}</h3>{friss_racs(regi, "", 3)}</div>')
+        reszek.append(f'<div class="hb-ido"><h3 class="hb-cim">{napszak_cim(szakok)}</h3>{friss_racs(regi, "")}</div>')
     return f'<div class="hasabos">{"".join(reszek)}</div>', [k] + fontos + dobozos + tobbi + regi
 
 
@@ -4264,7 +4264,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 @media (prefers-color-scheme:dark){
 :root[data-papir]:not([data-tema]) .hasabos{--sav-alap:var(--felulet)}
 }
-/* a Belföldben három hasáb, a fenti dobozok hasábvonalainak folytatásaként */
+/* a Belföld dobozokba már nem férő friss hírei három hasábban, a fenti dobozok hasábvonalainak folytatásaként */
 @media (min-width:1001px){
 .fs-racs.harom{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fs-racs.harom .fs.fs::before{content:"";position:absolute;left:-1px;top:0;bottom:-.6rem;width:0;height:auto;background:none;border:0;border-left:1px solid var(--vonal)}
