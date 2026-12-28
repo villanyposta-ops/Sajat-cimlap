@@ -3954,7 +3954,6 @@ summary:hover{color:var(--tinta)}
 .hasabos .fs-blokk{margin:.5rem 0 .7rem}
 .hasabos .racs ~ .fs-blokk{margin-top:0;padding-top:.9rem;position:relative}
 .hasabos .racs ~ .fs-blokk::before{content:"";position:absolute;top:0;left:var(--hasab-be);right:var(--hasab-be);height:1px;background:var(--vonal)}
-.hasabos .fs-racs .fs:nth-child(4n+1){padding-left:1.2rem}
 .rovat.ujsag .hasabos .doboz.balkep{position:relative;border-bottom:0}
 .hasabos .doboz.balkep + .doboz.balkep::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:1px;background:var(--vonal)}
 .hb-oldal .doboz.balkep + .doboz.balkep::after{background:color-mix(in srgb,var(--tinta) 18%,var(--felulet))!important}
@@ -4083,7 +4082,6 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .elr-bal-szeles .doboz.kiemelt,.elr-jobb-szeles .doboz.kiemelt{grid-column:1/-1;grid-row:auto}
 .elr-bal-magas .doboz.kiemelt{grid-column:1;grid-row:1/span 2}
 .elr-jobb-magas .doboz.kiemelt{grid-column:2;grid-row:1/span 2}
-.hasabos .fs-racs .fs:nth-child(2n+1){padding-left:1.2rem}
 /* két hasábnál a páratlan utolsó doboz a teljes sort kitölti, és eltakarja a középső hasábvonalat */
 .rovat.ujsag .hb-ido .racs > :last-child:nth-child(odd){grid-column:1/-1;background-color:var(--felulet)}
 .hb-fontos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
@@ -4249,6 +4247,26 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .fejsor .fej-ido{grid-column:3;grid-row:1;justify-self:end;margin-right:11.4rem;border-left:0;padding-left:0}
 .fej-ido small{max-width:8.2rem;overflow:hidden;text-overflow:ellipsis}
 .nav-belso{justify-content:safe center}
+}
+
+/* ════════ A négyhasábos rövidhír-sávok összevont hírei ════════ */
+/* ugyanaz a jel, mint a dobozoknál (halvány rovatszínű háttér), de gyengébb: ezek korábbi hírek. Csak a több lap által
+   megírt hír kapja (több név a data-srcs-ben), ugyanannak a lapnak két cikke nem. */
+.fs-racs{row-gap:.6rem}
+.fs-racs .fs.fs{padding:.6rem 1.2rem .7rem}
+.fs-racs .fs:not(:nth-child(4n+1))::before{top:.7rem}
+.fs-racs .fs[data-srcs*=" "]{background:linear-gradient(var(--sav),var(--sav)) no-repeat 50% 50%/calc(100% - 1.1rem) 100%}
+.fs-racs .fs[data-srcs*=" "]{--sav:color-mix(in srgb,color-mix(in srgb,var(--r) 65%,#64748b) 6%,var(--sav-alap,var(--felulet)))}
+:root[data-papir]:not([data-tema="sotet"]) .hasabos{--sav-alap:#fcfaf5}   /* krémre keverve a kék piszkosszürke lenne */
+@media (prefers-color-scheme:dark){
+:root[data-papir]:not([data-tema]) .hasabos{--sav-alap:var(--felulet)}
+}
+@media (max-width:640px){
+.fs-racs{row-gap:0}
+.fs-racs .fs.fs{padding:.7rem 1rem}
+.fs-racs .fs[data-srcs*=" "]{background-size:calc(100% - 1.1rem) calc(100% - .5rem)}
+.hasabos .fs-racs .fs + .fs::before{top:0}
+.fs-tobb{margin-left:1rem}
 }
 
 /* ════════ A Hetilap lapfeje: fehér cím a napszak színű, lekerekített dobozban, mint a rovatcímkék ════════
