@@ -2341,9 +2341,8 @@ def hasabos_racs(cs):
                     key=kiemelt_ertek, reverse=True)[:HASAB_OSSZEVONT_DB]
     potlo = [c for c in jelolt if not any(c is x for x in fontos)]
     fontos += potlo[:HASAB_OSSZEVONT_DB - len(fontos)]
-    # az összevontak elöl: színes hátteret csak ők kapnak, így az egybefüggő mező, alatta fehéren a pótló hírek
+    # az összevontak elöl: színes hátteret csak ők kapnak, alattuk fehéren a pótló hírek
     fontos.sort(key=lambda c: len(c["forrasok"]) < TOBBLAP)
-    mind = all(len(c["forrasok"]) >= TOBBLAP for c in [k] + fontos)
     maradek = [c for c in friss if c is not k and not any(c is x for x in fontos)]
 
     # ── friss hírek: az utóbbi négy óra (csendes órákban tágabb ablak)
@@ -2396,7 +2395,7 @@ def hasabos_racs(cs):
         return (f'<button type="button" class="hb-tobb" onclick="this.parentNode.classList.add(\'nyitva\');this.remove()">'
                 f'még {n} hír ▾</button>' if n > 0 else "")
 
-    reszek = [f'<div class="hb-fontos{" mind" if mind else ""}"><div class="hb-kiem">{doboz(k, kiemelt=True)}</div>'
+    reszek = [f'<div class="hb-fontos"><div class="hb-kiem">{doboz(k, kiemelt=True)}</div>'
               + (f'<div class="hb-oldal">{"".join(hasab_bal(c) for c in fontos)}</div>' if fontos else "") + "</div>"]
     if uj:
         rejt = lambda i: " mobil-rejt" if i >= HASAB_MOBIL else ""
@@ -3926,14 +3925,13 @@ summary:hover{color:var(--tinta)}
    időcímkék alatt: az elsőnél balra képes hírek, jobbra címlista, a többinél három hasábnyi címsor. Minden vonal
    mindkét végén --hasab-be távolságra megáll. */
 .hasabos{--fontos:color-mix(in srgb,color-mix(in srgb,var(--r) 55%,#64748b) 11%,var(--felulet));--osszevont:var(--fontos);background:var(--felulet);border-bottom:1px solid var(--vonal);padding-bottom:.5rem}
-/* a szürkéskék háttér itt is csak az összevont hírek jele; mivel ők állnak elöl, a hátterük egybefüggő mezővé olvad össze */
+/* a szürkéskék háttér itt is csak az összevont hírek jele; mindegyik külön doboz, levegővel és vonallal köztük, mint a Külföldben */
 .hb-fontos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .hb-kiem{min-width:0;display:flex}
-.hb-kiem:has(> .osszevont:not(.rejtett)),.hb-oldal .doboz.tobblap{background:var(--fontos)}
-.hb-oldal .tobblap + .doboz.balkep.balkep:not(.tobblap)::after{display:none}
+.hb-kiem:has(> .osszevont:not(.rejtett)),.hb-oldal .doboz.tobblap{background:linear-gradient(var(--fontos),var(--fontos)) no-repeat 50% 50%/calc(100% - 1.1rem) calc(100% - 1.1rem)}
 .hb-kiem:last-child{grid-column:1/-1}
 .rovat.ujsag .hb-kiem .doboz.kiemelt{flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:.9rem;border:0;
-  background:none;box-shadow:none;padding:1rem 1.2rem}
+  background:none;box-shadow:none;padding:1.2rem}
 .hb-kiem .doboz.kiemelt .kiemelt-kep{order:-1;width:100%;flex:1 1 12rem;min-height:12rem;aspect-ratio:auto;position:relative}
 .hb-kiem .doboz.kiemelt .kiemelt-kep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hb-kiem .doboz.kiemelt .szoveg{flex:none}
@@ -3957,7 +3955,8 @@ summary:hover{color:var(--tinta)}
 .hasabos .racs ~ .fs-blokk::before{content:"";position:absolute;top:0;left:var(--hasab-be);right:var(--hasab-be);height:1px;background:var(--vonal)}
 .rovat.ujsag .hasabos .doboz.balkep{position:relative;border-bottom:0}
 .hasabos .doboz.balkep + .doboz.balkep::after{content:"";position:absolute;top:0;left:1.2rem;right:1.2rem;height:1px;background:var(--vonal)}
-.hb-oldal .doboz.balkep + .doboz.balkep::after{background:color-mix(in srgb,var(--tinta) 18%,var(--felulet))!important}
+.hasabos .hb-oldal .doboz.balkep + .doboz.balkep::after{left:.63rem;right:.63rem}
+.rovat.ujsag .hasabos .hb-oldal .doboz.balkep{padding-top:1.2rem;padding-bottom:1.2rem}
 .rovat.ujsag:not(.laza) .hasabos .doboz.tobblap::before{display:none}
 
 /* a fontos hírek mezője: ugyanaz a szürkéskék, mint fehér háttéren (krémre keverve piszkosszürke lenne) */
@@ -3965,8 +3964,7 @@ summary:hover{color:var(--tinta)}
 @media (prefers-color-scheme:dark){
 :root[data-papir]:not([data-tema]) .hasabos{--fontos:color-mix(in srgb,color-mix(in srgb,var(--r) 55%,#64748b) 11%,var(--felulet))}
 }
-.hb-fontos.mind + .hb-ido{margin-top:0}
-.hb-fontos.mind + .hb-ido::before{display:none}
+.hb-fontos + .hb-friss{margin-top:0}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]) .hasabos .hb-cim{color:color-mix(in srgb,var(--r) 45%,#fff)}
 }
@@ -4116,7 +4114,9 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .hasabos .fs-racs .fs + .fs::before{display:block!important;content:"";position:absolute;top:0;left:1rem;right:1rem;width:auto;height:1px;background:var(--vonal)}
 .hasabos .fs-tobb{margin-left:1rem}
 .rovat.ujsag .hb-ido .racs > :last-child:nth-child(odd){grid-column:auto}
-.rovat.ujsag .hb-kiem .doboz.kiemelt{padding:1rem}
+.rovat.ujsag .hb-kiem .doboz.kiemelt{padding:1.15rem 1rem}
+.hb-oldal{position:relative}
+.hb-oldal::before{content:"";position:absolute;top:0;left:.63rem;right:.63rem;height:1px;background:var(--vonal)}
 .hb-kiem .doboz.kiemelt .kiemelt-kep{flex:none;min-height:0;aspect-ratio:16/10}
 .hb-kiem .doboz.kiemelt h3{font-size:1.3rem}
 .hasabos .hb-cim{padding-left:1rem;padding-right:1rem}
