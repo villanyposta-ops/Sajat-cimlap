@@ -2275,7 +2275,7 @@ def sor(cs, csak_ora=False, rovid=False):
 # mellette állók két hasábnyi szélesek), így a hasábok szélei végig egy vonalban futnak
 HASAB_OSSZEVONT_ORA = 8   # a kiemelt mellé csak az ennél frissebb, több lap által megírt hírek kerülnek …
 HASAB_OSSZEVONT_DB = 3    # … ennyi; ha nincs elég, a legfrissebb hírek töltik ki a helyet (kép nélküliek is)
-HASAB_FRISS_ORAK = {4: "négy", 5: "öt", 6: "hat", 7: "hét", 8: "nyolc"}   # a második zóna ablaka: négy óra; ha nincs
+HASAB_FRISS_ORAK = (4, 5, 6, 7, 8)   # a második zóna ablaka: négy óra; ha nincs
                           # benne egy sornyi (három) hír (hajnalban, ünnepnapon), óránként tágul
 HASAB_DOBOZ_MAX = 12      # legfeljebb ennyi hír kap dobozt (teljes sorok), elsőbbséggel az összevontak …
 HASAB_SAV_MAX = 12        # … a rövidhír-sávokban legfeljebb ennyi (teljes sorok); a többi a „Korábbi hírek” közé kerül
@@ -2401,7 +2401,7 @@ def hasabos_racs(cs):
     if uj:
         rejt = lambda i: " mobil-rejt" if i >= HASAB_MOBIL else ""
         racs = "".join(halom(cella, rejt(i)) if len(cella) > 1 else doboz(cella[0], extra=rejt(i)) for i, cella in enumerate(cellak))
-        reszek.append(f'<div class="hb-ido"><h3 class="hb-cim">Az elmúlt {HASAB_FRISS_ORAK[ora]} órában</h3>'
+        reszek.append('<div class="hb-ido hb-friss">'
                       + (f'<div class="racs">{racs}</div>' if racs else "")
                       + f'{gomb(sum(len(cella) for cella in cellak[HASAB_MOBIL:]))}{friss_racs(tobbi, hasab=3)}</div>')
     if regi:
@@ -3946,7 +3946,11 @@ summary:hover{color:var(--tinta)}
 .hb-ido::before{content:"";position:absolute;top:0;left:var(--hasab-be);right:var(--hasab-be);height:1px;background:var(--r)}
 .hb-ido:not(:has([data-srcs]:not(.rejtett))){display:none}
 .hasabos .hb-cim{margin:0;padding:0 1.2rem .35rem;font-family:var(--cimbetu);font-weight:var(--cim-suly-nagy,700);font-size:1rem;line-height:1.3;color:var(--r)}
-.rovat.ujsag .hb-ido .racs{border:0;clip-path:inset(2px 0 0)}   /* az első sor fölött ne látsszon a sorelválasztó */
+/* a friss hírek alcím és színes vonal nélkül folytatják a fontosakat: csak a dobozok közti szürke vonal választja el őket,
+   hasábonként megszakítva */
+.rovat.ujsag .hb-ido .racs{border:0;clip-path:inset(2px 0 0)}
+.hb-friss{--hasabok:3;padding-top:.15rem}
+.hb-friss::before{left:0;right:0;background:linear-gradient(90deg,transparent calc(var(--hasab-be) - 2px),var(--vonal) 0,var(--vonal) calc(100% - var(--hasab-be) + 2px),transparent 0) 0 0/calc(100% / var(--hasabok)) 1px}
 /* a négyhasábos rövidhír-sávok itt a rovat dobozainak margójához igazodnak */
 .hasabos .fs-blokk{margin:.5rem 0 .7rem}
 .hasabos .racs ~ .fs-blokk{margin-top:0;padding-top:.9rem;position:relative}
@@ -4082,6 +4086,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 /* két hasábnál a páratlan utolsó doboz a teljes sort kitölti, és eltakarja a középső hasábvonalat */
 .rovat.ujsag .hb-ido .racs > :last-child:nth-child(odd){grid-column:1/-1;background-color:var(--felulet)}
 .hb-fontos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hb-friss{--hasabok:2}
 .hasabos .doboz.balkep{grid-template-columns:5.6rem minmax(0,1fr);column-gap:.8rem}
 }
 @media (min-width:641px) and (max-width:1000px){
@@ -4106,6 +4111,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .racs{grid-template-columns:1fr}
 .racs .doboz.kiemelt{grid-column:auto;grid-row:auto;flex-direction:column}
 .hb-fontos{grid-template-columns:minmax(0,1fr)}
+.hb-friss{--hasabok:1}
 .hasabos .fs-racs .fs.fs{padding:.6rem 1rem;border-top:0;position:relative}
 .hasabos .fs-racs .fs + .fs::before{display:block!important;content:"";position:absolute;top:0;left:1rem;right:1rem;width:auto;height:1px;background:var(--vonal)}
 .hasabos .fs-tobb{margin-left:1rem}
