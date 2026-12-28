@@ -2278,8 +2278,8 @@ HASAB_FRISS_ORAK = {4: "négy", 5: "öt", 6: "hat", 7: "hét", 8: "nyolc"}   # a
                           # benne egy sornyi (három) hír (hajnalban, ünnepnapon), óránként tágul
 HASAB_DOBOZ_MAX = 12      # legfeljebb ennyi hír kap dobozt (teljes sorok), elsőbbséggel az összevontak …
 HASAB_SAV_MAX = 12        # … a négyhasábos sávokban legfeljebb ennyi (teljes sorok); a többi a „Korábbi hírek” közé kerül
-HASAB_SAV_NAPSZAK = 2     # a négy óránál régebbi hírek sávjába a legutóbbi ennyi napszak hírei kerülnek (ha négy hír se
-                          # jön ki belőlük, a megelőzőé is)
+HASAB_SAV_NAPSZAK = 2     # a négy óránál régebbi hírek sávjába a legutóbbi ennyi napszak hírei kerülnek; ha nyolc hír se …
+HASAB_SAV_MIN = 8         # … jön ki belőlük (délelőtt az éjszaka és a reggel), a megelőző napszaké is
 NAPSZAKOK = ((5, "éjszaka"), (9, "reggel"), (12, "délelőtt"), (18, "délután"), (24, "este"))   # (eddig az óráig, név)
 HASAB_MOBIL = 4           # telefonon ennyi hír látszik belőlük, a többi gombnyomásra
 
@@ -2317,7 +2317,7 @@ def napszak_cim(szakok):
         return (("ma " if nap == ma else "tegnap ") if nappal else "") + NAPSZAKOK[i][1]
 
     if len(szakok) > 2:
-        cim = "korábban ma" if all(nap == ma for nap, _ in szakok) else "korábban"
+        cim = nev(*szakok[-1]) + " óta"   # „Tegnap este óta”
     elif len(szakok) == 2:
         uj, regi = szakok
         cim = f"{nev(*regi)} és {nev(*uj, nappal=uj[0] != regi[0])}"
@@ -2352,12 +2352,32 @@ def hasabos_racs(cs):
         if len(uj) >= 3:
             break
     uj = uj if len(uj) >= 3 else []   # az egy-két hajnali hír a lenti, napszakos sávba kerül
+    # teljes hármas sorok: ha a hírek száma nem osztható hárommal, a fölös egy-két hír az utolsó, két-három részre
+    # osztott dobozba kerül (lap, idő, cím), így minden friss hír elfér; ha a dobozok is betelnek, a többi teljes
+    # négyes sorokban a dobozok alá kerül, és az ebből kilógó hírekhez két osztott doboz is lehet
     db = min(len(uj) - len(uj) % 3, HASAB_DOBOZ_MAX)
+    folos = len(uj) - db
+    folos = folos if folos < 3 else folos % 4
+    meretek = {0: [], 1: [2], 2: [3], 3: [3, 2]}[folos]
+    # osztott dobozba csak egycikkes hír való (összevont vagy élő tudósítás nem)
+    if sum(len(c["hirek"]) == 1 and not c["fo"].get("sorozat") for c in uj) < sum(meretek):
+        folos, meretek = 0, []
     # ha nem fér ki mind: az összevont hírek mindenképp dobozt kapnak, mellettük a legfrissebbek – időrendben
-    valasztott = sorted(uj, key=lambda c: len(c["forrasok"]) < TOBBLAP)[:db]
+    valasztott = sorted(uj, key=lambda c: len(c["forrasok"]) < TOBBLAP)[:db + folos]
     dobozos = [c for c in uj if any(c is x for x in valasztott)]
+    egyszeru = [c for c in dobozos if len(c["hirek"]) == 1 and not c["fo"].get("sorozat")]
+    osztott = []
+    for m in meretek if len(egyszeru) >= sum(meretek) else []:
+        osztott.append(egyszeru[-m:])
+        egyszeru = egyszeru[:-m]
+    if len(osztott) < len(meretek):
+        dobozos = dobozos[:db]
+    cellak = [[c] for c in dobozos if not any(c is x for h in osztott for x in h)]
+    if len(osztott) > 1:
+        cellak.insert(6, osztott[1])   # a második osztott doboz a harmadik sor elejére
+    cellak += osztott[:1]
     # a dobozokból kiszorult friss hírek (forgalmas órákban) teljes négyes sorokban a dobozok alatt
-    tobbi = [c for c in uj if not any(c is x for x in valasztott)]
+    tobbi = [c for c in uj if not any(c is x for x in dobozos)]
     tobbi = tobbi[:min(len(tobbi) - len(tobbi) % 4, HASAB_SAV_MAX)]
 
     # ── a négy óránál régebbi hírek: az előző napszakok, hogy az összevont témák ne tűnjenek el a lenyíló listában
@@ -2367,7 +2387,7 @@ def hasabos_racs(cs):
             continue
         sz = napszak(c)
         if sz not in szakok:
-            if len(szakok) >= HASAB_SAV_NAPSZAK and len(keret) >= 4:
+            if len(szakok) >= HASAB_SAV_NAPSZAK and len(keret) >= HASAB_SAV_MIN:
                 break
             szakok.append(sz)
         keret.append(c)
@@ -2382,10 +2402,11 @@ def hasabos_racs(cs):
     reszek = [f'<div class="hb-fontos{" mind" if mind else ""}"><div class="hb-kiem">{doboz(k, kiemelt=True)}</div>'
               + (f'<div class="hb-oldal">{"".join(hasab_bal(c) for c in fontos)}</div>' if fontos else "") + "</div>"]
     if uj:
-        racs = "".join(doboz(c, extra=" mobil-rejt" if i >= HASAB_MOBIL else "") for i, c in enumerate(dobozos))
+        rejt = lambda i: " mobil-rejt" if i >= HASAB_MOBIL else ""
+        racs = "".join(halom(cella, rejt(i)) if len(cella) > 1 else doboz(cella[0], extra=rejt(i)) for i, cella in enumerate(cellak))
         reszek.append(f'<div class="hb-ido"><h3 class="hb-cim">Az elmúlt {HASAB_FRISS_ORAK[ora]} órában</h3>'
                       + (f'<div class="racs">{racs}</div>' if racs else "")
-                      + f'{gomb(len(dobozos) - HASAB_MOBIL)}{friss_racs(tobbi)}</div>')
+                      + f'{gomb(sum(len(cella) for cella in cellak[HASAB_MOBIL:]))}{friss_racs(tobbi)}</div>')
     if regi:
         reszek.append(f'<div class="hb-ido"><h3 class="hb-cim">{napszak_cim(szakok)}</h3>{friss_racs(regi, "")}</div>')
     return f'<div class="hasabos">{"".join(reszek)}</div>', [k] + fontos + dobozos + tobbi + regi
@@ -2430,14 +2451,14 @@ def vegyes_lista(csoportok):
     return f'<ul class="vegyes-lista" style="--sorok:{(len(csoportok) + 2) // 3}">{sorok}</ul>{gomb}'
 
 
-def halom(csoportok):
+def halom(csoportok, extra=""):
     """Egy doboz helyén több kis kártya: lap, idő és cím (bevezető és kép nélkül) – egy lapos, régebbi hírekhez."""
     kartyak = "".join(
         f'<article class="mini" data-srcs="{c["fo"]["forras"]}"><div class="meta">{elo_jel(c["fo"])}{forras_nev(c["fo"]["forras"])}'
         f'<time>{ido_szoveg(c["fo"]["ido"])}</time></div>'
         f'<h4><a href="{e(c["fo"]["link"])}" target="_blank" rel="noopener">{e(c["fo"]["cim"])}</a></h4></article>'
         for c in csoportok)
-    return f'<div class="halom">{kartyak}</div>'
+    return f'<div class="halom{extra}">{kartyak}</div>'
 
 
 def halom_helyek(dobozok, lista, sorok, sors):
@@ -4064,7 +4085,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .elr-jobb-magas .doboz.kiemelt{grid-column:2;grid-row:1/span 2}
 .hasabos .fs-racs .fs:nth-child(2n+1){padding-left:1.2rem}
 /* két hasábnál a páratlan utolsó doboz a teljes sort kitölti, és eltakarja a középső hasábvonalat */
-.rovat.ujsag .hb-ido .racs > .doboz:last-child:nth-child(odd){grid-column:1/-1;background-color:var(--felulet)}
+.rovat.ujsag .hb-ido .racs > :last-child:nth-child(odd){grid-column:1/-1;background-color:var(--felulet)}
 .hb-fontos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .hasabos .doboz.balkep{grid-template-columns:5.6rem minmax(0,1fr);column-gap:.8rem}
 }
@@ -4093,7 +4114,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .hasabos .fs-racs .fs.fs{padding:.6rem 1rem;border-top:0;position:relative}
 .hasabos .fs-racs .fs + .fs::before{display:block!important;content:"";position:absolute;top:0;left:1rem;right:1rem;width:auto;height:1px;background:var(--vonal)}
 .hasabos .fs-tobb{margin-left:1rem}
-.rovat.ujsag .hb-ido .racs > .doboz:last-child:nth-child(odd){grid-column:auto}
+.rovat.ujsag .hb-ido .racs > :last-child:nth-child(odd){grid-column:auto}
 .rovat.ujsag .hb-kiem .doboz.kiemelt{padding:1rem}
 .hb-kiem .doboz.kiemelt .kiemelt-kep{flex:none;min-height:0;aspect-ratio:16/10}
 .hb-kiem .doboz.kiemelt h3{font-size:1.3rem}
