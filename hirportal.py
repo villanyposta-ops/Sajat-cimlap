@@ -3961,11 +3961,6 @@ summary:hover{color:var(--tinta)}
 .rovat.ujsag .hasabos .hb-oldal .doboz.balkep{padding-top:1.2rem;padding-bottom:1.2rem}
 .rovat.ujsag:not(.laza) .hasabos .doboz.tobblap::before{display:none}
 
-/* a fontos hírek mezője: ugyanaz a szürkéskék, mint fehér háttéren (krémre keverve piszkosszürke lenne) */
-:root[data-papir]:not([data-tema="sotet"]) .hasabos{--fontos:color-mix(in srgb,color-mix(in srgb,var(--r) 55%,#64748b) 11%,#fdfcfa)}
-@media (prefers-color-scheme:dark){
-:root[data-papir]:not([data-tema]) .hasabos{--fontos:color-mix(in srgb,color-mix(in srgb,var(--r) 55%,#64748b) 11%,var(--felulet))}
-}
 .hb-fontos + .hb-friss{margin-top:0}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]) .hasabos .hb-cim{color:color-mix(in srgb,var(--r) 45%,#fff)}
@@ -4262,10 +4257,16 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .fs-racs .fs.fs{padding:.6rem 1.2rem .7rem}
 .fs-racs .fs:not(:nth-child(4n+1))::before{top:.7rem}
 .fs-racs .fs[data-srcs*=" "]{background:linear-gradient(var(--sav),var(--sav)) no-repeat 50% 50%/calc(100% - 1.1rem) 100%}
-.fs-racs .fs[data-srcs*=" "]{--sav:color-mix(in srgb,color-mix(in srgb,var(--r) 65%,#64748b) 6%,var(--sav-alap,var(--felulet)))}
-:root[data-papir]:not([data-tema="sotet"]) .hasabos{--sav-alap:#fcfaf5}   /* krémre keverve a kék piszkosszürke lenne */
-@media (prefers-color-scheme:dark){
-:root[data-papir]:not([data-tema]) .hasabos{--sav-alap:var(--felulet)}
+.fs-racs .fs[data-srcs*=" "]{--sav:color-mix(in srgb,color-mix(in srgb,var(--r) 65%,#64748b) 6%,var(--felulet))}
+/* krémszínű háttéren az összevont hírek doboza a lap színének mélyebb árnyalata, minden rovatban ugyanaz: a hideg
+   rovatszínek (kék, zöld) krémre keverve piszkosszürkék. A kiemelté a legerősebb, a rövidhír-sávé a leghalványabb. */
+:root[data-papir][data-tema="vilagos"] .rovat:not(.stadion),:root[data-papir][data-tema="vilagos"] .hasabos{--fontos:#ede5d5;--osszevont:#ede5d5}
+:root[data-papir][data-tema="vilagos"] .rovat.ujsag:not(.laza) .racs > .doboz.kiemelt.osszevont{--kiem-hatter:#ebe2cf}
+:root[data-papir][data-tema="vilagos"] .rovat:not(.stadion) .fs-racs .fs[data-srcs*=" "]{--sav:#f0e9da}
+@media (prefers-color-scheme:light){
+:root[data-papir]:not([data-tema="sotet"]) .rovat:not(.stadion),:root[data-papir]:not([data-tema="sotet"]) .hasabos{--fontos:#ede5d5;--osszevont:#ede5d5}
+:root[data-papir]:not([data-tema="sotet"]) .rovat.ujsag:not(.laza) .racs > .doboz.kiemelt.osszevont{--kiem-hatter:#ebe2cf}
+:root[data-papir]:not([data-tema="sotet"]) .rovat:not(.stadion) .fs-racs .fs[data-srcs*=" "]{--sav:#f0e9da}
 }
 /* a Belföld dobozokba már nem férő friss hírei három hasábban, a fenti dobozok hasábvonalainak folytatásaként */
 @media (min-width:1001px){
