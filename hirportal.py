@@ -64,34 +64,34 @@ CIMBETUK = {
 
 # Országos lapok. Az „alap” rovat akkor számít, ha a cikkről semmi más nem derül ki.
 FORRASOK = [
-    {"id": "telex",  "nev": "Telex",         "szin": "#2563eb", "feeds": ["https://telex.hu/rss"],
+    {"id": "telex",  "nev": "Telex", "feeds": ["https://telex.hu/rss"],
      # a Telex időnként kitiltja a GitHub gépét (403); ilyenkor a Google Hírek Telexre szűrt csatornája
      # pótolja a címeket, a következő sikeres futásnál pedig a teljes (képes) változat lép a helyükre
      "tartalek": "https://news.google.com/rss/search?q=site:telex.hu+when:2d&hl=hu&gl=HU&ceid=HU:hu",
      # a Google-csatornában az al-oldalak a cím elején állnak („G7: …”); ebből a rovat, és a cím előtag nélkül
      "tartalek_elotag": {"After": "kultura", "Karakter": "kultura", "G7": "gazdasag"}},
-    {"id": "444",    "nev": "444",           "szin": "#e11d48", "feeds": ["https://444.hu/feed"]},
-    {"id": "24",     "nev": "24.hu",         "szin": "#ea580c", "feeds": ["https://24.hu/feed/"]},
-    {"id": "hvg",    "nev": "HVG",           "szin": "#7c3aed", "feeds": ["https://hvg.hu/rss"]},
-    {"id": "mhang",  "nev": "Magyar Hang",   "szin": "#0d9488", "feeds": ["https://hang.hu/rss/"],
+    {"id": "444",    "nev": "444", "feeds": ["https://444.hu/feed"]},
+    {"id": "24",     "nev": "24.hu", "feeds": ["https://24.hu/feed/"]},
+    {"id": "hvg",    "nev": "HVG", "feeds": ["https://hvg.hu/rss"]},
+    {"id": "mhang",  "nev": "Magyar Hang", "feeds": ["https://hang.hu/rss/"],
      # csak ezek a rovatok (a webcím első tagja) mennek a „Háttér”-be: hetilapos riportok, interjúk, publicisztikák
      "hatter_rovatok": {"magyar-hang-plusz": "Plusz", "vendegoldal": "Vendégoldal", "budaihang": "Budai Hang",
                         "publicisztika": "Publicisztika",
                         # beszélgetések, podcastok, videóriportok; néhány műsornak saját rovata van a webcímben
                         "musorok": "Műsorok", "kulturtaj": "Kultúrtáj", "mindenkifuggo": "Mindenki függő",
                         "arnyek-podcast": "Árnyék podcast", "celegyenes": "Célegyenes"}},
-    {"id": "atlatszo", "nev": "Átlátszó",    "szin": "#65a30d", "feeds": ["https://atlatszo.hu/feed/"],
+    {"id": "atlatszo", "nev": "Átlátszó", "feeds": ["https://atlatszo.hu/feed/"],
      "hatter": True},            # a „Háttér” rovatba kerül, kimarad a hírversenyből és az összevonásból
-    {"id": "valasz", "nev": "Válasz Online", "rovid": "Válasz", "szin": "#a16207", "feeds": ["https://www.valaszonline.hu/feed/"],
+    {"id": "valasz", "nev": "Válasz Online", "rovid": "Válasz", "feeds": ["https://www.valaszonline.hu/feed/"],
      "hatter": True},
     # Népszava: a hírfolyamban naponta nagyjából egy vélemény- és háttéranyag (Reflektor, Szép Szó, Visszhang)
-    {"id": "nepszv", "nev": "Népszava", "szin": "#d9480f", "feeds": ["https://nepszava.hu/rss"],
+    {"id": "nepszv", "nev": "Népszava", "feeds": ["https://nepszava.hu/rss"],
      "hatter": True},
-    {"id": "nszo",   "nev": "Népszabadság",  "szin": "#991b1b", "feeds": ["https://nszo.hu/feed/"],
+    {"id": "nszo",   "nev": "Népszabadság", "feeds": ["https://nszo.hu/feed/"],
      "kep_oldalrol": True},   # a hírfolyamban többnyire nincs kép: az új cikkeknél a cikkoldalról (og:image) olvassuk ki
-    {"id": "infostart", "nev": "Infostart", "szin": "#4f46e5", "feeds": ["https://infostart.hu/24ora/rss/"],
+    {"id": "infostart", "nev": "Infostart", "feeds": ["https://infostart.hu/24ora/rss/"],
      "cimke_oldalrol": "/interju/"},   # az interjúk témacímkéi csak a cikk oldalán vannak rajta, a hírfolyamban nem
-    {"id": "euronews", "nev": "Euronews",    "szin": "#0369a1",
+    {"id": "euronews", "nev": "Euronews",
      "feeds": ["https://hu.euronews.com/rss?level=theme&name=news"], "alap": "kulfold",
      "alap_elony": 2,    # a kulcsszavas pontozásban ennyi előnnyel indul az alapértelmezett rovat
      # a hírfolyamban nincs címke; a cikkoldal morzsamenüjéből (Hírek › Világ › Magyarország) derül ki,
@@ -99,36 +99,36 @@ FORRASOK = [
      "hely_oldalrol": True},
     # BBC News Magyarul: a BBC World Service nyelvi oldalainak szokásos csatornája; ha nem létezik vagy
     # nem elérhető, a Google Hírek tartaléka lép be (ott nincs bevezető és kép)
-    {"id": "bbc", "nev": "BBC News Magyarul", "rovid": "BBC", "szin": "#a21caf",
+    {"id": "bbc", "nev": "BBC News Magyarul", "rovid": "BBC",
      "feeds": ["https://feeds.bbci.co.uk/magyarul/rss.xml"],
      "tartalek": "https://news.google.com/rss/search?q=site:bbc.com/magyarul+when:2d&hl=hu&gl=HU&ceid=HU:hu",
      "alap": "kulfold", "alap_elony": 1, "hatter": True},
 
     # Helyi lapok: ezek nem kerülnek a fő hírek és az országos rovatok közé,
     # hanem a „Helyi” rovatban jelennek meg, a „hely” szerinti fülekben (új hely: elég új „hely” értéket megadni).
-    {"id": "pecsma",   "nev": "PécsMa",      "szin": "#be123c", "feeds": ["https://www.pecsma.hu/feed/"],
+    {"id": "pecsma",   "nev": "PécsMa", "feeds": ["https://www.pecsma.hu/feed/"],
      "hely": "Pécs"},
-    {"id": "pecsakt",  "nev": "PécsAktuál",  "szin": "#9333ea", "feeds": ["https://pecsaktual.hu/feed/"],
+    {"id": "pecsakt",  "nev": "PécsAktuál", "feeds": ["https://pecsaktual.hu/feed/"],
      "hely": "Pécs"},
-    {"id": "szpecs",   "nev": "Szabad Pécs", "szin": "#047857", "feeds": ["https://szabadpecs.hu/feed/"],
+    {"id": "szpecs",   "nev": "Szabad Pécs", "feeds": ["https://szabadpecs.hu/feed/"],
      "hely": "Pécs"},
-    {"id": "hirbalaton", "nev": "HírBalaton", "szin": "#0284c7", "feeds": ["https://www.hirbalaton.hu/feed/"],
+    {"id": "hirbalaton", "nev": "HírBalaton", "feeds": ["https://www.hirbalaton.hu/feed/"],
      "hely": "Balaton"},
-    {"id": "komlo7300", "nev": "7300.hu",      "szin": "#c2410c", "feeds": ["https://7300.hu/feed/"],
+    {"id": "komlo7300", "nev": "7300.hu", "feeds": ["https://7300.hu/feed/"],
      "hely": "Komló"},
-    {"id": "komloiu",  "nev": "Komlói Újság", "szin": "#4d7c0f", "feeds": ["https://komloiujsag.hu/feed/"],
+    {"id": "komloiu",  "nev": "Komlói Újság", "feeds": ["https://komloiujsag.hu/feed/"],
      "hely": "Komló"},
-    {"id": "kapospont", "nev": "KaposPont",   "szin": "#0e7490", "feeds": ["https://kapos.hu/rss/hirek/legfrissebb_hirek.xml"],
+    {"id": "kapospont", "nev": "KaposPont", "feeds": ["https://kapos.hu/rss/hirek/legfrissebb_hirek.xml"],
      "hely": "Somogy"},
-    {"id": "kapost",   "nev": "Kapos-T",     "szin": "#b91c1c", "feeds": ["https://www.kapost.hu/feed/"],
+    {"id": "kapost",   "nev": "Kapos-T", "feeds": ["https://www.kapost.hu/feed/"],
      "hely": "Somogy"},
-    {"id": "atadhir",  "nev": "Atádhír",     "szin": "#7c3aed", "feeds": ["https://www.atadhir.hu/feed/"],
+    {"id": "atadhir",  "nev": "Atádhír", "feeds": ["https://www.atadhir.hu/feed/"],
      "hely": "Somogy"},
 
     # Az oldal alján, az időjárás-előrejelzés mellett jelenik meg
-    {"id": "idokep", "nev": "Időkép", "szin": "#0284c7", "feeds": ["https://adat.idokep.hu/rss/news.xml"],
+    {"id": "idokep", "nev": "Időkép", "feeds": ["https://adat.idokep.hu/rss/news.xml"],
      "panel": "idojaras", "panel_cim": "Az Időkép hírei"},
-    {"id": "hungaromet", "nev": "HungaroMet", "szin": "#1e40af", "feeds": ["https://met.hu/methu/rss/rss.php"],
+    {"id": "hungaromet", "nev": "HungaroMet", "feeds": ["https://met.hu/methu/rss/rss.php"],
      "panel": "idojaras", "panel_cim": "A HungaroMet hírei",
      "datum_oldalrol": True},   # a hírfolyam minden cikknek a letöltés idejét adja: a valódi dátum a cikkoldalon van
 ]
@@ -2114,16 +2114,15 @@ def ido_szoveg(iso):
 
 
 def forras_nev(fid):
-    f = FN.get(fid, {"nev": fid, "szin": "#666"})
-    return f'<span class="forras" style="--c:{f["szin"]}">{e(f["nev"])}</span>'
+    return f'<span class="forras">{e(FN.get(fid, {"nev": fid})["nev"])}</span>'
 
 
 def lefedettseg(cs):
-    """Pöttyök: hány és melyik lap írt a hírről."""
+    """Pöttyök: hány lap írt a hírről (a nevük a súgóbuborékban és az „Erről írt” sorban)."""
     if len(cs["forrasok"]) < 2:
         return ""
     nevek = ", ".join(FN[f]["nev"] for f in cs["forrasok"])
-    pottyok = "".join(f'<i style="--c:{FN[f]["szin"]}"></i>' for f in cs["forrasok"])
+    pottyok = "<i></i>" * len(cs["forrasok"])
     return f'<span class="lefed" title="{e(nevek)}">{pottyok}{len(cs["forrasok"])} lap írt róla</span>'
 
 
@@ -2158,9 +2157,9 @@ def alt_adat(cs, csak_ora=False, lead=True, kep=True):
         return ""
     lista = []
     for h in lapok(cs):
-        f = FN.get(h["forras"], {"nev": h["forras"], "szin": "#666"})
+        f = FN.get(h["forras"], {"nev": h["forras"]})
         ido = bp(datetime.fromisoformat(h["ido"])).strftime("%H:%M") if csak_ora else ido_szoveg(h["ido"])
-        a = {"f": h["forras"], "n": f["nev"], "s": f["szin"], "c": h["cim"], "l": h["link"], "t": ido}
+        a = {"f": h["forras"], "n": f["nev"], "c": h["cim"], "l": h["link"], "t": ido}
         if lead and h["lead"]:
             a["d"] = h["lead"]
         if kep and h["kep"]:
@@ -2586,9 +2585,9 @@ def hatter_szekcio(cs_lista):
                    f'<ul class="lista">{"".join(sor_(c) for c in regi)}</ul></details>') if regi else ""
         elso = not lapok_
         fulek.append(f'<button type="button" class="hely-ful hatter-ful" data-lap="{f["id"]}" data-srcs="{f["id"]}" '
-                     f'style="--r:{f["szin"]}" aria-selected="{str(elso).lower()}">'
+                     f'aria-selected="{str(elso).lower()}">'
                      f'{e(f.get("rovid", f["nev"]))} <span class="db">{len(cs)}</span></button>')
-        lapok_.append(f'''<div class="hely hatter-lap" data-lap="{f["id"]}" data-srcs="{f["id"]}" style="--r:{f["szin"]}"{"" if elso else " hidden"}>
+        lapok_.append(f'''<div class="hely hatter-lap" data-lap="{f["id"]}" data-srcs="{f["id"]}"{"" if elso else " hidden"}>
   <div class="hely-kiemelt">{"".join(doboz(c) for c in dob)}</div>
   <div class="hely-lista">{f'<ul class="lista">{"".join(sor_(c) for c in lathato)}</ul>' if lathato else ""}{reszlet}</div>
 </div>''')
@@ -2783,7 +2782,7 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
     most = bp(MOST)
     def szuro(f):
         return (f'<label class="szuro"><input type="checkbox" value="{f["id"]}" checked>'
-                f'<i style="--c:{f["szin"]}"></i>{e(f["nev"])}</label>')
+                f'{e(f["nev"])}</label>')
     orsz = "".join(szuro(f) for f in FORRASOK if not f.get("hely") and not f.get("panel"))
     helyi_sz = "".join(szuro(f) for f in FORRASOK if f.get("hely"))
     hiba_html = (f'<details class="hibak"><summary>{len(hibak)} forrás most nem volt elérhető</summary>'
@@ -3240,7 +3239,6 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .szurok{display:flex;flex-wrap:wrap;gap:.35rem}
 .szuro{font-size:.82rem;display:flex;align-items:center;gap:.35rem;padding:.2rem .55rem;border:1px solid var(--vonal);border-radius:99px;cursor:pointer}
 .szuro input{position:absolute;opacity:0;pointer-events:none}
-.szuro i{width:.6rem;height:.6rem;border-radius:50%;background:var(--c)}
 .szuro:has(input:not(:checked)){opacity:.4;text-decoration:line-through}
 .nap-csoport summary:hover{opacity:1}
 .szuro:has(input:focus-visible){outline:2px solid #3b82f6}
@@ -3479,6 +3477,20 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso .fo-racs .nyito{background:var(--felulet)}
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) .kep{margin:1rem 1.1rem 0;border-radius:3px;overflow:hidden}
 .elso .fo-racs .nyito:not(.rairt-kicsi) .kep{margin:1.2rem 0 1.2rem 1.2rem}
+
+/* ════════ Lapnevek és pöttyök színe ════════ */
+/* a lapoknak nincs saját színük: a lapnév (--c), az „x lap írt róla” pöttyei és a lapnév előtti kis négyzet a rovat
+   színét viseli, a Topban a hír saját rovatáét; sötét témán világosabb árnyalatban */
+.rovat,.fo-hir,.ker-adat{--c:var(--r)}
+@media (prefers-color-scheme:dark){
+:root:not([data-tema="vilagos"]) :is(.rovat,.fo-hir,.ker-adat){--c:color-mix(in oklab,var(--r) 50%,#fff)}
+}
+:root[data-tema="sotet"] :is(.rovat,.fo-hir,.ker-adat){--c:color-mix(in oklab,var(--r) 50%,#fff)}
+/* rovatszínű panelen és képen fehér pöttyök */
+.rovat .doboz.szines .lefed i,.rovat .doboz.kiemelt.magazin.magazin .lefed i{background:#fff}
+@media (max-width:640px){
+.elso .fo-hir.nyito.rairt-kicsi .lefed i{background:#fff;box-shadow:none}
+}
 
 /* ════════ Közös szövegelemek és dobozok ════════ */
 /* a Top két alsó sora szikár: cím és adatok, bevezető nélkül */
@@ -3869,7 +3881,7 @@ summary:hover{color:var(--tinta)}
 .rovat.helyi .doboz .belyeg{display:none}
 .rovat.laza .doboz:not(.kiemelt) .meta .forras::before,.rovat.laza .halom .forras::before,
 :is(#belfold,#kulfold,#helyi,#hatter,#gazdasag) :is(.doboz:not(.kiemelt) .meta,.halom) .forras::before{content:"";display:inline-block;width:.55rem;height:.55rem;
-  border-radius:2px;background:var(--r);margin-right:.4rem;vertical-align:.05rem}
+  border-radius:2px;background:var(--c);margin-right:.4rem;vertical-align:.05rem}
 /* helyi rovat és Háttér (füles elrendezés) *//* Háttér: a helyi rovat füles elrendezése; a kártyán nem ismételjük a lap nevét (a fül mutatja) */
 #hatter .doboz .meta .forras{display:none}
 /* itt a kártyákon kép is van (a többi nem újságos rovatban a bélyeg rejtett); kissé nagyobb, fekvő */
@@ -4226,8 +4238,6 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .ker-tobb{display:block;width:100%;font:inherit;font-weight:600;padding:.7rem;border:1px solid var(--vonal);border-radius:5px;background:transparent;color:inherit;cursor:pointer}
 .ker-tobb[hidden]{display:none}
 .ker-tobb:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-tema=vilagos]) .ker-adat b{color:color-mix(in srgb,var(--c) 45%,#fff)}}
-:root[data-tema=sotet] .ker-adat b{color:color-mix(in srgb,var(--c) 45%,#fff)}
 :root[data-stilus="napilap"] .ker-lista a{font-size-adjust:ex-height .5}
 @media (max-width:700px){
 .kereso{width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
@@ -4314,7 +4324,7 @@ function csere(el){
   const alt=JSON.parse(el.dataset.alt), l=alt.filter(a=>!rejtettForras.has(a.f));
   if(!l.length) return;
   const u=l[0];
-  const fs=el.querySelector('.meta .forras, .sor-cim .forras, h4 > .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
+  const fs=el.querySelector('.meta .forras, .sor-cim .forras, h4 > .forras'); if(fs){fs.textContent=u.n;}
   const t=el.querySelector('time'); if(t) t.textContent=u.t;
   const a=el.querySelector('h3 a, .sor-cim a, h4 > a'); if(a){a.textContent=u.c;a.href=u.l;}
   const ld=el.querySelector('.lead'); if(ld){ld.textContent=u.d||'';lat(ld,u.d);}
@@ -4322,7 +4332,7 @@ function csere(el){
   if(img){if(u.k&&img.getAttribute('src')!==u.k)img.src=u.k;lat(img.parentNode,u.k);}
   const lf=el.querySelector('.lefed');
   if(lf){lat(lf,l.length>1);lf.title=l.map(x=>x.n).join(', ');
-    lf.innerHTML=l.map(x=>'<i style="--c:'+esc(x.s)+'"></i>').join('')+l.length+' lap írt róla';}
+    lf.innerHTML='<i></i>'.repeat(l.length)+l.length+' lap írt róla';}
   const tv=el.querySelector('.tovabbi-lapok');
   if(tv){lat(tv.parentNode,l.length>1);
     tv.innerHTML='Erről írt: '+l.map((x,k)=>'<a href="'+esc(x.l)+'" target="_blank" rel="noopener" title="'+esc(x.c)+'"'+(k?'':' class="mutatott"')+'>'+esc(x.n)+'</a>').join(', ');}
@@ -4356,7 +4366,7 @@ function mutat(el,u){
       Object.assign(x.style,{display:'-webkit-box',webkitBoxOrient:'vertical',webkitLineClamp:String(sor),overflow:'hidden',height:mag+'px'});
     });
   }
-  const fs=el.querySelector('.meta .forras, h4 > .forras'); if(fs){fs.textContent=u.n;fs.style.setProperty('--c',u.s);}
+  const fs=el.querySelector('.meta .forras, h4 > .forras'); if(fs){fs.textContent=u.n;}
   const t=el.querySelector('.meta time, h4 > time'); if(t) t.textContent=u.t;
   const h=el.querySelector('h3 a, h4 > a'); if(h){h.textContent=u.c;h.href=u.l;kilogo(h);}
   const ld=el.querySelector('.lead'); if(ld) ld.textContent=u.d||'';
@@ -4718,7 +4728,7 @@ KERESO_JS = r"""(function(){
       : lat.length + ' találat' + (lat.length > latszik ? ', az első ' + latszik + ' látszik' : '');
     lista.replaceChildren.apply(lista, lat.slice(0, latszik).map(function(h){
       var li = elem('li'), f = adat.f[h[4]], a = elem('a'), m = elem('p', 'ker-adat');
-      var n = elem('b', '', f[0]); n.style.setProperty('--c', f[1]);
+      var n = elem('b', '', f[0]); m.style.setProperty('--r', adat.r[h[5]][1]);
       m.append(n, ' ' + adat.r[h[5]][0] + ' · ' + mikor(h[3]));
       a.href = h[1]; a.target = '_blank'; a.rel = 'noopener'; kiemel(a, h[0], h.c);
       li.append(m, a);
@@ -4751,7 +4761,7 @@ def kereso_adat(hirek):
               unicodedata.normalize("NFC", html.unescape(h["lead"] or "")), h["ido"], h["forras"], h["rovat"]]
              for h in sorted(hirek, key=lambda h: h["ido"], reverse=True)
              if h["rovat"] in rovatok and h["link"].startswith(("http://", "https://"))]
-    return {"f": {i: [f["nev"], f["szin"]] for i, f in FN.items()}, "r": rovatok, "h": sorok}
+    return {"f": {i: [f["nev"]] for i, f in FN.items()}, "r": rovatok, "h": sorok}
 
 
 APP_JS = r"""(function(){
