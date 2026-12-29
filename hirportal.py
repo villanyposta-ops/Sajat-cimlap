@@ -2133,7 +2133,7 @@ def tompit(szin, telitettseg=.5, vilagossag=.5):
 
 
 def szemkimelo_css():
-    """A olvasó mód rovatszínei: ahol egy elem --r értéke egy rovat színe, ott a tompított változat lép a helyére."""
+    """Az olvasási mód rovatszínei: ahol egy elem --r értéke egy rovat színe, ott a tompított változat lép a helyére."""
     szinek = dict.fromkeys([r["szin"] for r in ROVATOK] + [HELYI_SZIN, HATTER_SZIN, IDOJARAS_SZIN])
     return "".join(f':root[data-papir] [style*="{sz}"]{{--r:{tompit(sz)}!important}}\n' for sz in szinek) + '''
 :root[data-papir]{--fejszin:color-mix(in oklab,var(--fejszin-nyers,#16202f) 60%,#625c55)!important}
@@ -2871,7 +2871,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
           <button type="button" class="stilus-gomb" role="radio" data-stilus="hirlap"><span class="sm sm-hirlap">Aa</span>
             <span><b>Hírlap</b><small>modern, talpatlan címbetű</small></span></button>
         </div>
-        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Olvasó mód</b></span></label>
+        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Olvasási mód</b></span></label>
         <h4 class="panel-cim">Források</h4>
         <p>A kikapcsolt lapok hírei elrejtődnek. A böngésző megjegyzi a beállítást.</p>
         <h4>Országos</h4><div class="szurok">{orsz}</div>
@@ -2913,7 +2913,7 @@ CSS = """
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bitter",Rockwell,Georgia,serif}
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
-/* a lap alapból fehér; a beállításokban olvasó mód kapcsolható (data-papir, hp_papir): világos témán krémszínű lap
+/* a lap alapból fehér; a beállításokban olvasási mód kapcsolható (data-papir, hp_papir): világos témán krémszínű lap
    és kártyák, mindkét témán meleg tónusú, tompított fekete-fehér képek és visszafogott rovatszínek
    (ez utóbbiak a szemkimelo_css függvényben) */
 :root{--alap-felulet:#fff}
@@ -4306,7 +4306,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .fs-racs .fs:not(:nth-child(4n+1))::before{top:.7rem}
 .fs-racs .fs[data-srcs*=" "]{background:linear-gradient(var(--sav),var(--sav)) no-repeat 50% 50%/calc(100% - 1.1rem) 100%}
 .fs-racs .fs[data-srcs*=" "]{--sav:color-mix(in srgb,color-mix(in srgb,var(--r) 65%,#64748b) 6%,var(--felulet))}
-/* olvasó módban (krémszínű lapon) az összevont hírek doboza a lap színének mélyebb árnyalata, minden rovatban ugyanaz: a hideg
+/* olvasási módban (krémszínű lapon) az összevont hírek doboza a lap színének mélyebb árnyalata, minden rovatban ugyanaz: a hideg
    rovatszínek (kék, zöld) krémre keverve piszkosszürkék. A kiemelté a legerősebb, a rövidhír-sávé a leghalványabb. */
 :root[data-papir][data-tema="vilagos"] .rovat:not(.stadion),:root[data-papir][data-tema="vilagos"] .hasabos{--fontos:#ede5d5;--osszevont:#ede5d5}
 :root[data-papir][data-tema="vilagos"] .rovat.ujsag:not(.laza) .racs > .doboz.kiemelt.osszevont{--kiem-hatter:#ebe2cf}
@@ -4592,7 +4592,7 @@ FEJ_JS = r"""(function(){
   }
   if (B.fix_szin) szin = B.fix_szin;
   document.documentElement.style.setProperty('--fejszin', szin);
-  document.documentElement.style.setProperty('--fejszin-nyers', szin);   // ebből készül a olvasó mód tompított változata
+  document.documentElement.style.setProperty('--fejszin-nyers', szin);   // ebből készül az olvasási mód tompított változata
   // a lap stílusa (Napilap: Nemzeti fejléc, fehér lap, Frank Ruhl Libre; Hetilap: Népszava fejléc, papírszínű lap,
   // Bitter) – a beállításokban választható, a <head> eleji szkript már beállította a data-stilus jelzőt
   var gy = document.documentElement;
