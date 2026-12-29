@@ -896,11 +896,13 @@ def rovat(h):
         return ki("egyeb", 3)
     # podcastadások beharangozói (pl. 444 Borízű hang, Belpol): az adás témáinak címkéi (futball, közmédia…)
     # félrevinnék, ezért ha a lap „podcast” címkét tett rá, Egyéb
-    # (a HVG kivétel: ott a webcím megmondja a podcast rovatát, pl. hvg.hu/gazdasag/…-podcast)
+    # Kivétel, ha a webcím megmondja az adás rovatát (pl. 24.hu/sport/foci/…/ziccer-…, hvg.hu/gazdasag/…-podcast):
+    # akkor az dönt; a HVG-nél a címke önmagában sem elég
     # az Umami a 444 főzős podcastja: Életmód
     if h["forras"] == "444" and any(k.lower() == "umami podcast" for k in h["kategoriak"]):
         return ki("eletmod", 3)
-    if any(k.lower() == "podcast" for k in h["kategoriak"]) and h["forras"] != "hvg":
+    if any(k.lower() == "podcast" for k in h["kategoriak"]) and h["forras"] != "hvg" and not any(
+            sz in r["utvonal"] for r in ROVATOK if r["id"] != "egyeb" for sz in szakaszok[:3]):
         return ki("egyeb", 3)
     # lottó, nyerőszámok, szerencsejáték: Vegyes, bárhová tette a lap (a 24.hu pl. a Tech rovatban közli a
     # lottószámokat). Kivétel, ha a lap a Belföld, a Külföld vagy a Gazdaság rovatba tette: az valódi hír
