@@ -4868,6 +4868,27 @@ def nem_cikk(cim):
     return all(sz[0].isupper() or sz.lower() in ("dr.", "id.", "ifj.", "von", "de") for sz in szavak)
 
 
+def potlas_torles(hirek, letoltott):
+    """A Google Hírek pótcikkei nélküli lista, ahol a lap saját változata már megvan. A cím nem elég a párosításhoz,
+    mert a lap közben átírhatja; ezért törlődik a pótcikk, ha
+    - a lap saját hírfolyama most letöltődött, és visszanyúlik a cikk idejéig (ami ott nincs, az nem cikk, hanem pl. címkeoldal);
+    - vagy a lapnak van saját cikke ugyanabból a percből (a két csatorna ideje legfeljebb néhány másodperccel tér el)."""
+    google = lambda h: "news.google.com" in h["link"]
+    ido = lambda h: datetime.fromisoformat(h["ido"])
+    kezdet, sajat = {}, {}
+    for h in letoltott:
+        if not google(h):
+            kezdet[h["forras"]] = min(ido(h), kezdet.get(h["forras"], ido(h)))
+    for h in hirek:
+        if not google(h):
+            sajat.setdefault(h["forras"], []).append(ido(h))
+
+    def folosleges(h):
+        t, f = ido(h), h["forras"]
+        return (f in kezdet and t >= kezdet[f]) or any(abs((t - x).total_seconds()) <= 60 for x in sajat.get(f, []))
+    return [h for h in hirek if not (google(h) and folosleges(h))]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Személyre szabott hírportál generálása RSS-ből")
     ap.add_argument("-o", "--kimenet", default="index.html")
@@ -4935,6 +4956,7 @@ def main():
             h["cim"], h["elotag_rovat"] = m.group(2), elotagok[m.group(1)]
     # a Google Hírek néha szerzői vagy címkeoldalt is cikknek ad ki (pl. „Dr. Kovács Asztrik”)
     ervenyes = [h for h in ervenyes if not ("news.google.com" in h["link"] and nem_cikk(h["cim"]))]
+    ervenyes = potlas_torles(ervenyes, uj)
     # fizetett tartalom („… (x)”) nem kell
     ervenyes = [h for h in ervenyes if not re.search(r"\(x\)\s*$", h["cim"], re.I)]
     # a lapok angol nyelvű kiadásainak cikkei (pl. telex.hu/english/…) nem kellenek
