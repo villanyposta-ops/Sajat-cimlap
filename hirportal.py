@@ -2113,6 +2113,46 @@ def ido_szoveg(iso):
     return f"{HONAPOK[h.month-1][:3]}. {h.day}. {h:%H:%M}"
 
 
+def tompit(szin, telitettseg=.5, vilagossag=.5):
+    """A szín visszafogott változata: feleakkora telítettség, és legfeljebb közepes világosság (Oklab színtérben), hogy
+    a krémszínű dobozokon is olvasható maradjon."""
+    r, g, b = (((v / 12.92) if v <= .04045 else ((v + .055) / 1.055) ** 2.4)
+               for v in (int(szin[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    l = (.4122214708 * r + .5363325363 * g + .0514459929 * b) ** (1 / 3)
+    m = (.2119034982 * r + .6806995451 * g + .1073969566 * b) ** (1 / 3)
+    s = (.0883024619 * r + .2817188376 * g + .6299787005 * b) ** (1 / 3)
+    L = min(vilagossag, .2104542553 * l + .7936177850 * m - .0040720468 * s)
+    A = telitettseg * (1.9779984951 * l - 2.4285922050 * m + .4505937099 * s)
+    B = telitettseg * (.0259040371 * l + .7827717662 * m - .8086757660 * s)
+    l, m, s = ((L + .3963377774 * A + .2158037573 * B) ** 3, (L - .1055613458 * A - .0638541728 * B) ** 3,
+               (L - .0894841775 * A - 1.2914855480 * B) ** 3)
+    ki = (4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
+          -.0041960863 * l - .7034186147 * m + 1.7076147010 * s)
+    return "#" + "".join(f"{round(255 * min(1, max(0, 12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055))):02x}"
+                         for v in ki)
+
+
+def szemkimelo_css():
+    """A szemkímélő mód rovatszínei: ahol egy elem --r értéke egy rovat színe, ott a tompított változat lép a helyére."""
+    szinek = dict.fromkeys([r["szin"] for r in ROVATOK] + [HELYI_SZIN, HATTER_SZIN, IDOJARAS_SZIN])
+    return "".join(f':root[data-papir] [style*="{sz}"]{{--r:{tompit(sz)}!important}}\n' for sz in szinek) + '''
+:root[data-papir]{--fejszin:color-mix(in oklab,var(--fejszin-nyers,#16202f) 60%,#625c55)!important}
+/* a képek mintha ugyanarra a papírra lennének nyomva; az Időjárás ábrái színesek maradnak, ott a színnek jelentése van */
+:root[data-papir] :is(.kep,.belyeg,.kiemelt-kep) img{filter:grayscale(1) sepia(.22) brightness(.93) contrast(.92)}
+:root[data-papir] .rovat.stadion{--pa:#34503c}
+:root[data-papir] .rovat.idojaras{--eg:#3a5768}
+:root[data-papir] :is(.rovat.stadion,.rovat.idojaras) .rovatfej .csuk{background:#f7f2e8}
+@media (prefers-color-scheme:dark){
+:root[data-papir]:not([data-tema="vilagos"]) :is(.kep,.belyeg,.kiemelt-kep) img{filter:grayscale(1) sepia(.22) brightness(.8) contrast(.92)}
+:root[data-papir]:not([data-tema="vilagos"]) .rovat.stadion{--pa:#1b2c21}
+:root[data-papir]:not([data-tema="vilagos"]) .rovat.idojaras{--eg:#1c2c36}
+}
+:root[data-papir][data-tema="sotet"] :is(.kep,.belyeg,.kiemelt-kep) img{filter:grayscale(1) sepia(.22) brightness(.8) contrast(.92)}
+:root[data-papir][data-tema="sotet"] .rovat.stadion{--pa:#1b2c21}
+:root[data-papir][data-tema="sotet"] .rovat.idojaras{--eg:#1c2c36}
+'''
+
+
 def forras_nev(fid):
     return f'<span class="forras">{e(FN.get(fid, {"nev": fid})["nev"])}</span>'
 
@@ -2800,7 +2840,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
 {IKON_LINKEK.get(kezdo, IKON_HIRLAP)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<style>{CSS}</style></head>
+<style>{CSS}{szemkimelo_css()}</style></head>
 <body>
 <header class="fej fej-{e(kezdo)}" id="fej">
   <div class="fejsor">
@@ -2831,7 +2871,7 @@ if(t==="vilagos"||t==="sotet")d.tema=t;d.stilus=(s==="napilap"||s==="hirlap")?s:
           <button type="button" class="stilus-gomb" role="radio" data-stilus="hirlap"><span class="sm sm-hirlap">Aa</span>
             <span><b>Hírlap</b><small>modern, talpatlan címbetű</small></span></button>
         </div>
-        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Krémszínű háttér</b></span></label>
+        <label class="papir-kapcsolo"><input type="checkbox" id="papir-kapcsolo"> <span><b>Szemkímélő mód</b></span></label>
         <h4 class="panel-cim">Források</h4>
         <p>A kikapcsolt lapok hírei elrejtődnek. A böngésző megjegyzi a beállítást.</p>
         <h4>Országos</h4><div class="szurok">{orsz}</div>
@@ -2873,13 +2913,11 @@ CSS = """
   --sav:#16202f;--sav-szoveg:#f2f5f9;--sav-halvany:#a9b4c4;--sav-lead:#d5dce6;--sav-felulet:#212d3f;
   --cimbetu:"Bitter",Rockwell,Georgia,serif}
 /* Napilap stílus: fehér lap, a fejléc és a menü betűje is a Frank Ruhl Libre */
-/* KÍSÉRLET: mindkét stílus alapból fehér lapon; a beállításokban világos témára krémszínű (meleg törtfehér)
-   háttér kapcsolható – a sötét téma ezt figyelmen kívül hagyja */
+/* a lap alapból fehér; a beállításokban szemkímélő mód kapcsolható (data-papir, hp_papir): világos témán krémszínű lap
+   és kártyák, mindkét témán meleg tónusú, tompított fekete-fehér képek és visszafogott rovatszínek
+   (ez utóbbiak a szemkimelo_css függvényben) */
 :root{--alap-felulet:#fff}
 :root[data-papir]{--lap:#f7f2e8;--felulet:#f7f2e8}
-/* papír háttéren a kártyák is papírszínűek; a saját hátterű Sport és Időjárás rovat kártyái fehérek maradnak
-   (sötét témán az --alap-felulet a sötét kártyaszín) */
-:root[data-papir] main :is(.rovat.stadion,.rovat.idojaras){--felulet:var(--alap-felulet)}
 :root[data-stilus="napilap"]{--cimbetu:"Frank Ruhl Libre",Georgia,"Times New Roman",serif}
 /* Hírlap stílus: a Pesti Hírlap kopfját idéző szögletes fejléc, a címek mindenütt Libre Franklin újsággroteszkkel */
 :root[data-stilus="hirlap"]{--cimbetu:"Libre Franklin","Franklin Gothic Medium",Arial,sans-serif}
@@ -4268,7 +4306,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .fs-racs .fs:not(:nth-child(4n+1))::before{top:.7rem}
 .fs-racs .fs[data-srcs*=" "]{background:linear-gradient(var(--sav),var(--sav)) no-repeat 50% 50%/calc(100% - 1.1rem) 100%}
 .fs-racs .fs[data-srcs*=" "]{--sav:color-mix(in srgb,color-mix(in srgb,var(--r) 65%,#64748b) 6%,var(--felulet))}
-/* krémszínű háttéren az összevont hírek doboza a lap színének mélyebb árnyalata, minden rovatban ugyanaz: a hideg
+/* szemkímélő módban (krémszínű lapon) az összevont hírek doboza a lap színének mélyebb árnyalata, minden rovatban ugyanaz: a hideg
    rovatszínek (kék, zöld) krémre keverve piszkosszürkék. A kiemelté a legerősebb, a rövidhír-sávé a leghalványabb. */
 :root[data-papir][data-tema="vilagos"] .rovat:not(.stadion),:root[data-papir][data-tema="vilagos"] .hasabos{--fontos:#ede5d5;--osszevont:#ede5d5}
 :root[data-papir][data-tema="vilagos"] .rovat.ujsag:not(.laza) .racs > .doboz.kiemelt.osszevont{--kiem-hatter:#ebe2cf}
@@ -4554,6 +4592,7 @@ FEJ_JS = r"""(function(){
   }
   if (B.fix_szin) szin = B.fix_szin;
   document.documentElement.style.setProperty('--fejszin', szin);
+  document.documentElement.style.setProperty('--fejszin-nyers', szin);   // ebből készül a szemkímélő mód tompított változata
   // a lap stílusa (Napilap: Nemzeti fejléc, fehér lap, Frank Ruhl Libre; Hetilap: Népszava fejléc, papírszínű lap,
   // Bitter) – a beállításokban választható, a <head> eleji szkript már beállította a data-stilus jelzőt
   var gy = document.documentElement;
