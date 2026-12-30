@@ -217,9 +217,6 @@ NYITO_MAX_ORA = 3         # a nyitóhír ennél frissebb legyen; ha nincs ilyen,
 FO_TARTALEK_ORA = 12      # ha (pl. hajnalban) nincs elég 8 óránál frissebb hír, legfeljebb eddig nyúl vissza
 FO_STILUS = "arnyalt"     # a kiemelt rész háttere: "arnyalt" (a fejléc színének halvány árnyalata), "vilagos", "sotet"
 FRISS_SAV_ORA = 3         # a dobozokból kiszorult, ennél frissebb hírek a rovat alján, nyitott sávban látszanak
-FRISS_SAV_SZELES = ("belfold", "kulfold")   # ezekben a rovatokban …
-FRISS_SAV_SZELES_ORA = 6  # … ennyi óránál frissebb kiszorult hír látszik nyitva a rovat alján …
-FRISS_SAV_SZELES_MAX = 12 # … legfeljebb ennyi (három négyes sor)
 FRISS_SAV_MAX = 30        # biztonsági felső korlát, rendes napon nem éri el; a többi a „További hírek” közé kerül
 FRISS_ORA = 24            # ennél frissebb hír dobozban, régebbi listában jelenik meg
 HELYI_LISTA = 8           # a helyi oszlopokban a kiemeltek alatt ennyi friss hír látszik; a többi a napokra bontott listában
@@ -258,7 +255,7 @@ ROVATOK = [
      "kulcsszavak": ["kormány", "orbán", "fidesz", "tisza párt", "magyar péter", "parlament", "országgyűlés",
                      "miniszter", "polgármester", "önkormányzat", "választás", "ellenzék", "budapest",
                      "rendőrség", "bíróság", "ügyészség", "kdnp", "mi hazánk", "ügynök", "állambiztonság"]},
-    {"id": "kulfold", "nev": "Külföld", "szin": "#0f766e", "dobozok": 11, "ujsag": True,
+    {"id": "kulfold", "nev": "Külföld", "szin": "#0f766e", "dobozok": 11, "ujsag": True, "hasabos": True,
      "utvonal": ["kulfold", "vilag", "nagyvilag", "europa", "eu", "kulpolitika", "my-europe", "world",
                  "tudositoink"],  # Infostart: a külföldi tudósítók anyagai
      "kulcsszavak": ["!EP", "!EU", "!ENSZ", "!NATO", "európai parlament", "európai bizottság", "emírség", "florida", "texas", "kalifornia", "new york", "ukrajn", "orosz", "putyin", "trump", "amerikai", "európai unió", "brüsszel",
@@ -2310,7 +2307,7 @@ def sor(cs, csak_ora=False, rovid=False):
             f'{elo_jel(h)}{forras_nev(h["forras"])}{cikklista(cs)}</span></li>')
 
 
-# Kétzónás rovat (Belföld): felül a fontos hírek (balra a kiemelt, mellette egymás alatt három összevont hír), alatta
+# Kétzónás rovat (Belföld, Külföld): felül a fontos hírek (balra a kiemelt, mellette egymás alatt három összevont hír), alatta
 # az utóbbi órák hírei ugyanabban a háromhasábos újságos rácsban, mint a többi rovatban; legalul az előző napszakok hírei
 # négyhasábos rövidhír-sávban, elsőbbséggel az összevontak. A friss hírek végig ugyanarra a három hasábra épülnek (felül a
 # kiemelt egy, a mellette állók két hasábnyi szélesek); a négy hasáb itt is, mint a többi rovat alján, a korábbi híreket jelzi
@@ -2761,13 +2758,10 @@ def oldal(orszagos, helyi_cs, hibak, idojaras=None, idokep=None, meresek=None, h
             # a dobozokból kiszorult, néhány óránál frissebb hírek ne tűnjenek el a lenyíló listában
             # (a kiírt cikk saját ideje számít, nem a téma legutóbbi frissülése)
             # (az Egyéb rovatnak nincsenek dobozai: ott az utóbbi egy nap hírei kerülnek a sávba)
-            # a forgalmas rovatokban (Belföld, Külföld) hosszabb az ablak, de legfeljebb három teli sor
-            szeles = r["id"] in FRISS_SAV_SZELES
-            hatar = MOST - timedelta(hours=FRISS_ORA if r.get("egyszeru") else
-                                     FRISS_SAV_SZELES_ORA if szeles else FRISS_SAV_ORA)
+            hatar = MOST - timedelta(hours=FRISS_ORA if r.get("egyszeru") else FRISS_SAV_ORA)
             sav = sorted([c for c in lista if datetime.fromisoformat(c["fo"]["ido"]) >= hatar],
                          key=lambda c: datetime.fromisoformat(c["fo"]["ido"]),
-                         reverse=True)[:FRISS_SAV_SZELES_MAX if szeles else FRISS_SAV_MAX] \
+                         reverse=True)[:FRISS_SAV_MAX] \
                 if dobozok or r.get("egyszeru") else []
             # az újságos rovatok négyhasábos rövidhír-sora ne maradjon csonka: ha megjelenik, a következő
             # legfrissebb hírekkel (akár 3 óránál régebbiekkel) négyesével teli sorokra egészül ki
