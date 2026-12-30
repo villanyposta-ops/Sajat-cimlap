@@ -2951,7 +2951,7 @@ h3{font-weight:var(--cim-suly,650);letter-spacing:var(--cim-ter,-.01em)}
 /* a lapozógombok mindig a doboz jobb alsó sarkában, a dobozhoz rögzítve; a lapsor jobb oldalon helyet hagy nekik */
 article[data-alt]{position:relative}
 /* rovatok */
-main{max-width:1280px;margin:0 auto;padding:.5rem 1.5rem 3rem}
+main{max-width:1280px;margin:0 auto;padding:0 1.5rem 3rem}
 details{margin-top:.9rem}
 summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;width:fit-content}
 
@@ -3301,7 +3301,8 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso-vilagos .nyito h3{font-size:clamp(1.45rem,2vw,1.9rem)}
 .doboz.kiemelt h3{font-size:1.32rem;line-height:1.22;letter-spacing:-.015em}
 .doboz.vezer h3{font-size:1.75rem;line-height:1.15;letter-spacing:-.02em}
-.elso-belso{max-width:1280px;margin:0 auto;padding:1.6rem 1.5rem 2rem}
+/* alul nincs külön hely: a Top és az első rovat között is a rovatok közti távolság (.rovat margója) legyen */
+.elso-belso{max-width:1280px;margin:0 auto;padding:1.6rem 1.5rem 0}
 .elso h2{font-size:1.05rem;font-weight:600;color:var(--sav-halvany);margin-bottom:1rem}
 .fo-racs{display:grid;grid-template-columns:repeat(6,1fr);gap:1.1rem}
 .fo-hir{background:var(--sav-felulet);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
