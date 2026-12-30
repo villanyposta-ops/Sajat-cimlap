@@ -2154,18 +2154,9 @@ def forras_nev(fid):
     return f'<span class="forras">{e(FN.get(fid, {"nev": fid})["nev"])}</span>'
 
 
-def lefedettseg(cs):
-    """Pöttyök: hány lap írt a hírről (a nevük a súgóbuborékban és az „Erről írt” sorban)."""
-    if len(cs["forrasok"]) < 2:
-        return ""
-    nevek = ", ".join(FN[f]["nev"] for f in cs["forrasok"])
-    pottyok = "<i></i>" * len(cs["forrasok"])
-    return f'<span class="lefed" title="{e(nevek)}">{pottyok}{len(cs["forrasok"])} lap írt róla</span>'
-
-
 def lapok(cs):
     """Lapnként egy cikk: elöl a doboz fő cikke, utána a többi lap (a képes, hosszabb bevezetős előrébb).
-    Ugyanez a sorrend az „Erről írt” sorban és a lapozásban."""
+    Ugyanez a sorrend az „x lap írt róla” sorban és a lapozásban."""
     latott, lista = set(), []
     for h in [cs["fo"]] + sorted(cs["hirek"], key=lambda h: (bool(h["kep"]), len(h["lead"])), reverse=True):
         if h["forras"] not in latott:
@@ -2175,14 +2166,16 @@ def lapok(cs):
 
 
 def tovabbi(cs):
-    """„Erről írt: …” – az összes lap linkje (a dobozban látható félkövéren), mellette lapozógombok."""
+    """„5 lap írt róla: …” – a darabszám a rovat színében, utána az összes lap linkje (a dobozban látható cikké
+    aláhúzva), mellette lapozógombok."""
     l = lapok(cs)
     if len(l) < 2:
         return ""
     linkek = ", ".join(f'<a href="{e(h["link"])}" target="_blank" rel="noopener" title="{e(h["cim"])}"'
                        f'{" class=\"mutatott\"" if k == 0 else ""}>{e(FN[h["forras"]]["nev"])}</a>'
                        for k, h in enumerate(l))
-    return (f'<div class="tovabbi"><span class="tovabbi-lapok">Erről írt: {linkek}</span>'
+    return (f'<div class="tovabbi"><span class="tovabbi-lapok"><b class="lap-szam">{len(l)} lap írt róla<i>:</i></b> '
+            f'<span class="lap-nevek">{linkek}</span></span>'
             f'<span class="lapozo"><button type="button" class="lapoz" data-irany="-1" aria-label="Előző lap cikke">‹</button>'
             f'<button type="button" class="lapoz" data-irany="1" aria-label="Következő lap cikke">›</button></span></div>')
 
@@ -2223,10 +2216,10 @@ def fo_doboz(cs, i):
     rairt = " rairt-kicsi" if i == 0 and h["kep"] else ""
     osztaly = tipus + rairt   # a Topban nincs köteg: ott eleve csak sokat megírt témák vannak
     if tipus == "kis":
-        # lapszéli hasáb: színes lapnév a cím előtt, idő a végén; alatta a pöttyök és kicsiben a lapozó
+        # lapszéli hasáb: színes lapnév a cím előtt, idő a végén; alatta a lapok és kicsiben a lapozó
         return f'''<article class="fo-hir kis" style="--r:{rszin}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
   <div class="szoveg"><h3><span class="meta">{elo_jel(h)}{forras_nev(h["forras"])}</span><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a> <span class="meta ido"><time>{ido_szoveg(h["ido"])}</time></span></h3>
-  <div class="szel-alja">{lefedettseg(cs)}{tovabbi(cs)}</div></div>
+  <div class="szel-alja">{tovabbi(cs)}</div></div>
 </article>'''
     if tipus == "masod":
         # a 2×2-es rácsban: balra kis kép, mellette a lap, az idő, a cím és a bevezető; alatta a lapok és a lapozó
@@ -2234,13 +2227,13 @@ def fo_doboz(cs, i):
   {kep}<div class="szoveg">
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
-  {lead}{sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  {lead}{sorozat_html(h)}{tovabbi(cs)}</div>
 </article>'''
     return f'''<article class="fo-hir {osztaly}" style="--r:{rszin}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs)}>
   {kep}<div class="szoveg">
   <div class="meta">{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
-  {lead}{sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  {lead}{sorozat_html(h)}{tovabbi(cs)}</div>
 </article>'''
 
 
@@ -2262,13 +2255,13 @@ def doboz(cs, lead=True, kiemelt=False, extra="", magazin=False, laza=False):
             # fekvő: balra a kép (a doboz teljes magasságában), jobbra a cím, a bevezető, a lapok, a lapozó
             return f'''<article class="doboz kiemelt magazin{extra}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs, lead=lead)}>
   <div class="kb">{kep_html(h, "kiemelt-kep")}</div>
-  <div class="szoveg">{fej}{f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  <div class="szoveg">{fej}{f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}{tovabbi(cs)}</div>
 </article>'''
         return f'''<article class="doboz kiemelt magazin{extra}" data-srcs="{' '.join(cs['forrasok'])}"{alt_adat(cs, lead=lead)}>
   <div class="kb">{kep_html(h, "kiemelt-kep")}<div class="rcim">
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3></div></div>
-  <div class="szoveg">{f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  <div class="szoveg">{f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}{tovabbi(cs)}</div>
 </article>'''
     if laza and not kiemelt and h["kep"] and len(cs["forrasok"]) >= TOBBLAP:
         # a lazább rovatokban az összevont hír képes doboz, a cím a képre írva (a felső vonal helyett)
@@ -2277,7 +2270,7 @@ def doboz(cs, lead=True, kiemelt=False, extra="", magazin=False, laza=False):
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3></div></div>
   {f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}
-  {sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  {sorozat_html(h)}{tovabbi(cs)}</div>
 </article>'''
     # több lap írta: ugyanaz a rovatszínű felső csík, mint a kiemelt dobozon (a köteg helyett)
     extra += " tobblap" if len(cs["forrasok"]) >= TOBBLAP and not kiemelt else ""
@@ -2291,7 +2284,7 @@ def doboz(cs, lead=True, kiemelt=False, extra="", magazin=False, laza=False):
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
   {f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] and lead else ''}
-  {sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  {sorozat_html(h)}{tovabbi(cs)}</div>
   {kep}
 </article>'''
 
@@ -2336,7 +2329,7 @@ def hasab_bal(cs, rejtett=False):
   <div class="meta">{elo_jel(h)}{forras_nev(h["forras"])}<time>{ido_szoveg(h["ido"])}</time></div>
   <h3><a href="{e(h["link"])}" target="_blank" rel="noopener">{e(h["cim"])}</a></h3>
   {f'<p class="lead">{e(h["lead"])}</p>' if h["lead"] else ''}
-  {sorozat_html(h)}{lefedettseg(cs)}{tovabbi(cs)}</div>
+  {sorozat_html(h)}{tovabbi(cs)}</div>
 </article>'''
 
 
@@ -2508,7 +2501,7 @@ def halom_helyek(dobozok, lista, sorok, sors):
             continue
         i = sors.choice(jo)
         # a sor magasságát a szomszéd dobozok adják: ha köztük van több lapos (összevont) téma, annak doboza
-        # a lefedettség, az „Erről írt” sor, a lapozó és a kis kép miatt magas, így három kis kártya fér mellé;
+        # az „x lap írt róla” sor, a lapozó és a kis kép miatt magas, így három kis kártya fér mellé;
         # ha nincs, a szomszédok alacsonyabbak, és kettő kerül ide
         magas = any(len(dobozok[k]["forrasok"]) > 1 for k in sor if k != i and k < len(dobozok))
         db = HALOM_DB if magas else HALOM_DB - 1
@@ -3274,32 +3267,15 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .szuro:has(input:not(:checked)){opacity:.4;text-decoration:line-through}
 .nap-csoport summary:hover{opacity:1}
 .szuro:has(input:focus-visible){outline:2px solid #3b82f6}
-.elso-arnyalt .fo-hir .lefed,.elso-vilagos .fo-hir .lefed{color:var(--tinta)}
-.elso-arnyalt .fo-hir .lefed i,.elso-vilagos .fo-hir .lefed i{box-shadow:0 0 0 1.5px var(--felulet)}
-.fo-hir .lefed{color:var(--sav-szoveg)}
-.lefed{display:inline-flex;align-items:center;gap:.18rem;margin-top:.65rem;font-size:.76rem;font-weight:600}
-.lefed i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--felulet)}
-.fo-hir .lefed i{box-shadow:0 0 0 1.5px var(--sav-felulet)}
-.lefed i:last-of-type{margin-right:.35rem}
-.doboz.szines .lefed i{box-shadow:0 0 0 1.5px var(--r)}
 .halom .mini.rejtett{display:none}
-.rovat .racs .doboz.kiemelt.magazin.magazin .lefed{color:#fff}
-.rovat .racs .doboz.kiemelt.magazin.magazin .lefed i{box-shadow:0 0 0 1.5px rgb(0 0 0/.35)}
 @media (max-width:640px){
-.fo-racs .fo-hir.rairt-kicsi h3 a,.fo-racs .fo-hir.rairt-kicsi .forras,.fo-racs .fo-hir.rairt-kicsi .lefed,.fo-racs .fo-hir.rairt-kicsi .tovabbi a,.fo-racs .fo-hir.rairt-kicsi .tovabbi a.mutatott{color:#fff}
-.fo-racs .fo-hir.rairt-kicsi .lefed i{box-shadow:0 0 0 1.5px rgb(0 0 0/.6)}
-.elso .top-keret .fo-racs .fo-hir.balkep .lefed{clear:both;padding-top:.3rem}
+.fo-racs .fo-hir.rairt-kicsi h3 a,.fo-racs .fo-hir.rairt-kicsi .forras,.fo-racs .fo-hir.rairt-kicsi .tovabbi a,.fo-racs .fo-hir.rairt-kicsi .tovabbi a.mutatott{color:#fff}
+.elso .top-keret .fo-racs .fo-hir.balkep .tovabbi{clear:both}
 }
-.elso .top-keret .fo-racs .nyito.nyito h3,.elso .top-keret .fo-racs .nyito.nyito h3 a,.elso .top-keret .fo-racs .nyito.nyito .lefed{color:#fff}
-.elso .top-keret .fo-racs .nyito.nyito .lefed i{box-shadow:0 0 0 1.5px rgb(0 0 0/.3)}
+.elso .top-keret .fo-racs .nyito.nyito h3,.elso .top-keret .fo-racs .nyito.nyito h3 a{color:#fff}
 @media (min-width:641px){
-.elso .top-keret .fo-racs .nyito.nyito.nyito h3,.elso .top-keret .fo-racs .nyito.nyito.nyito h3 a,.elso .top-keret .fo-racs .nyito.nyito.nyito .lefed{color:var(--tinta)}
-.elso .top-keret .fo-racs .nyito.nyito.nyito .lefed i{box-shadow:none}
+.elso .top-keret .fo-racs .nyito.nyito.nyito h3,.elso .top-keret .fo-racs .nyito.nyito.nyito h3 a{color:var(--tinta)}
 }
-.top-szel .szel-alja .lefed{grid-area:lefed}
-.elso .top-szel .fo-hir.kis .lefed{margin:0;font-size:.72rem;font-weight:500;color:var(--halvany)}
-.elso .top-szel .fo-hir.kis .lefed i{width:.5rem;height:.5rem}
-.elso .fo-racs .fo-hir:not(.rairt-kicsi) .lefed{color:var(--tinta)}
 .elso .hibak summary::-webkit-details-marker{display:none}
 .elso .hibak summary::before{content:"⚠ ";opacity:.8}
 .elso .hibak summary:hover{opacity:1;text-decoration:underline}
@@ -3431,8 +3407,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso .top-keret .fo-racs .fo-hir.balkep .szoveg{padding:0;min-width:0;height:100%;display:flex;flex-direction:column}
 .elso .top-keret .fo-racs .fo-hir.balkep h3{margin:.2rem 0 .35rem;font-size:1.22rem;line-height:1.22}
 .elso .top-keret .fo-racs .fo-hir.balkep .lead{-webkit-line-clamp:3;font-size:.9rem}
-.elso .top-keret .fo-racs .fo-hir.balkep .tovabbi{margin-top:auto}
-/* telefonon a kép balra úszik, a szöveg körbefolyja, a pöttyök és a lapok sora teljes szélességben alatta */
+/* telefonon a kép balra úszik, a szöveg körbefolyja, a lapok sora teljes szélességben alatta */
 @media (max-width:640px){
 .elso .top-keret .fo-racs .fo-hir.balkep{display:block}
 .elso .top-keret .fo-racs .fo-hir.balkep .kep{float:left;width:7.5rem;margin:.15rem .8rem .3rem 0}
@@ -3453,7 +3428,7 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 /* a nyitóhír szövegpanelje: mobilon a képre írt cím alatt a fejléc (napszakonként váltakozó) színe, fehér betűkkel */
 .elso .top-keret .fo-racs .nyito.nyito{background:var(--fejszin,#16202f)}
 .elso .top-keret .fo-racs .nyito.nyito .forras{color:#fff}
-/* a lapnév fehér, mint a képre írt címeknél; csak a pöttyök színesek */
+/* a lapnév fehér, mint a képre írt címeknél */
 .elso .top-keret .fo-racs .nyito.nyito .meta{color:rgb(255 255 255/.75)}
 .elso .top-keret .fo-racs .nyito.nyito .lead{color:rgb(255 255 255/.88)}
 .elso .top-keret .fo-racs .nyito.nyito .tovabbi,.elso .top-keret .fo-racs .nyito.nyito .tovabbi a{color:rgb(255 255 255/.75)}
@@ -3510,19 +3485,14 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .elso .fo-racs .fo-hir:not(.rairt-kicsi) .kep{margin:1rem 1.1rem 0;border-radius:3px;overflow:hidden}
 .elso .fo-racs .nyito:not(.rairt-kicsi) .kep{margin:1.2rem 0 1.2rem 1.2rem}
 
-/* ════════ Lapnevek és pöttyök színe ════════ */
-/* a lapoknak nincs saját színük: a lapnév (--c), az „x lap írt róla” pöttyei és a lapnév előtti kis négyzet a rovat
+/* ════════ A lapnevek színe ════════ */
+/* a lapoknak nincs saját színük: a lapnév (--c), az „x lap írt róla” felirat és a lapnév előtti kis négyzet a rovat
    színét viseli, a Topban a hír saját rovatáét; sötét témán világosabb árnyalatban */
 .rovat,.fo-hir,.ker-adat{--c:var(--r)}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]) :is(.rovat,.fo-hir,.ker-adat){--c:color-mix(in oklab,var(--r) 50%,#fff)}
 }
 :root[data-tema="sotet"] :is(.rovat,.fo-hir,.ker-adat){--c:color-mix(in oklab,var(--r) 50%,#fff)}
-/* rovatszínű panelen és képen fehér pöttyök */
-.rovat .doboz.szines .lefed i,.rovat .doboz.kiemelt.magazin.magazin .lefed i{background:#fff}
-@media (max-width:640px){
-.elso .fo-hir.nyito.rairt-kicsi .lefed i{background:#fff;box-shadow:none}
-}
 
 /* ════════ Közös szövegelemek és dobozok ════════ */
 /* a Top két alsó sora szikár: cím és adatok, bevezető nélkül */
@@ -3531,7 +3501,14 @@ summary{cursor:pointer;color:var(--halvany);font-size:.88rem;font-weight:600;wid
 .meta{display:flex;gap:.55rem;align-items:baseline;font-size:.78rem;color:var(--halvany);margin-bottom:.3rem}
 .forras{font-weight:700;color:var(--c)}
 .lead{margin:.45rem 0 0;font-size:.9rem;line-height:1.45;color:var(--lead);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tovabbi{margin:.35rem 0 0;font-size:.78rem;color:var(--halvany);display:flex;align-items:flex-end;gap:.6rem}
+.lap-szam{font-weight:600;color:var(--c)}
+.lap-szam i{font-style:normal}
+/* rovatszínű panelen és képen fehér */
+.doboz.szines .lap-szam,.doboz.kiemelt.magazin .lap-szam{color:#fff}
+@media (max-width:640px){
+.elso .fo-hir.nyito .lap-szam{color:#fff}
+}
+.tovabbi{margin:.65rem 0 0;font-size:.78rem;color:var(--halvany);display:flex;align-items:flex-end;gap:.6rem}
 .tovabbi-lapok{flex:1;min-width:0}
 .lapozo{display:flex;gap:.3rem;position:absolute;right:1.1rem;bottom:1.1rem}
 article[data-alt] .tovabbi-lapok{padding-right:4.6rem}
@@ -3568,7 +3545,7 @@ article[data-alt] .tovabbi-lapok{padding-right:4.6rem}
 /* KÍSÉRLET: a Top is újságoldal – egy fehér lap, a hírek között vékony vonalak (a rács 1 px-es hézaga) */
 .elso .fo-racs{gap:1px;background:var(--vonal);border:1px solid var(--vonal);border-radius:6px;overflow:hidden}
 .doboz.szines .meta,.doboz.szines .lead,.doboz.szines .tovabbi{color:rgb(255 255 255/.82)}
-.doboz.szines .forras,.doboz.szines .lefed{color:#fff}
+.doboz.szines .forras{color:#fff}
 .rovat.stadion .fs-tobb{color:var(--tinta)}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema="vilagos"]) .elo-jel{color:#f87171}
@@ -3626,7 +3603,7 @@ summary:hover{color:var(--tinta)}
 .fs-racs .cikkek{font-size:.84rem;line-height:1.35;list-style:none;padding:0;margin:.45rem 0 0}
 .friss-sav .lista{margin:0}
 .sorozat .elo-gyujto{display:inline-block;margin:.15rem 0 0 .75rem;font-weight:700;color:#dc2626}
-.top-szel .szel-alja{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lefed lapozo" "lapok lapok";align-items:center;column-gap:.5rem;margin-top:.45rem}
+.top-szel .szel-alja{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lapok lapozo";align-items:end;column-gap:.5rem;margin-top:.45rem}
 .cikkek-gomb:hover{color:inherit;border-color:currentColor}
 .cikkek-gomb .nyil{display:inline-block;transition:transform .15s}
 .lista .cikkek{list-style:none;margin:.45rem 0 .1rem;padding:0 0 0 .7rem;border-left:2px solid var(--vonal)}
@@ -4098,7 +4075,7 @@ main :is(.rovat.stadion,.rovat.idojaras,#egyeb){--cimbetu:"Libre Franklin","Fran
 /* a levágott (sorkorlátos) címeknél is látsszon a kilógó idézőjel: a cím doboza ennyivel balra nyúlik, a szöveg helye marad */
 :is(h3,h4):has(.hq){margin-left:-.4em;padding-left:.4em}
 .idezet{font-style:italic}
-:is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lefed,.mt-pont text){font-variant-numeric:tabular-nums}
+:is(time,.fs-ido,.meres-fok,.ido-orak,.ido-napok,.lap-szam,.mt-pont text){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){
 :root:not([data-tema=vilagos]) :is(.elso,main){--cim-suly:600;--cim-suly-nagy:650}
 :root:not([data-tema=vilagos]) main :is(.rovat.stadion,.rovat.idojaras,#egyeb){--cim-suly:660;--cim-suly-nagy:760}
@@ -4131,7 +4108,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 @media (min-width:641px) and (max-width:1000px){
 /* álló tableten a kiemelt melletti kártyák tömörebbek: kisebb cím, bevezető és lapfelsorolás nélkül */
 .hb-oldal .doboz.balkep.balkep h3{font-size:1.04rem;line-height:1.25}
-.hb-oldal .tobblap .lead,.hb-oldal .tovabbi-lapok{display:none}
+.hb-oldal .tobblap .lead,.hb-oldal .lap-nevek,.hb-oldal .lap-szam i{display:none}
 .hb-oldal .tovabbi{min-height:1.9rem}
 }
 @media (max-width:640px){
@@ -4162,7 +4139,7 @@ footer{text-align:center;color:var(--halvany);font-size:.8rem;padding:1rem 1.5re
 .hb-kiem .doboz.kiemelt h3{font-size:1.3rem}
 .hasabos .hb-cim{padding-left:1rem;padding-right:1rem}
 .hasabos .doboz.balkep + .doboz.balkep::after{content:"";position:absolute;top:0;left:1rem;right:1rem;height:1px;background:var(--vonal)}
-.hasabos .doboz.balkep .lefed{clear:both}
+.hasabos .doboz.balkep .tovabbi{clear:both}
 .hasabos .hb-ido:not(.nyitva) .mobil-rejt{display:none!important}
 .hasabos .hb-tobb{display:block;margin:.4rem 1rem .6rem;background:none;border:1px solid var(--vonal);border-radius:4px;padding:.35rem .8rem;color:var(--halvany);font:inherit;font-size:.85rem;cursor:pointer}
 .kiemelt-kep{width:100%}
@@ -4351,7 +4328,7 @@ const csukott=new Set(tarol.get('hp_csukott',[]));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const lat=(el,v)=>{if(el)el.style.display=v?'':'none';};
 // ha egy többlapos doboz fő cikkének lapja ki van kapcsolva, egy másik lap cikke kerül a helyére,
-// a pöttyök és az „Erről írt még” sor pedig csak a bekapcsolt lapokat mutatja
+// az „x lap írt róla” sor pedig csak a bekapcsolt lapokat mutatja
 function csere(el){
   const alt=JSON.parse(el.dataset.alt), l=alt.filter(a=>!rejtettForras.has(a.f));
   if(!l.length) return;
@@ -4362,12 +4339,9 @@ function csere(el){
   const ld=el.querySelector('.lead'); if(ld){ld.textContent=u.d||'';lat(ld,u.d);}
   const img=el.querySelector('.kep img, .belyeg img, .kiemelt-kep img');
   if(img){if(u.k&&img.getAttribute('src')!==u.k)img.src=u.k;lat(img.parentNode,u.k);}
-  const lf=el.querySelector('.lefed');
-  if(lf){lat(lf,l.length>1);lf.title=l.map(x=>x.n).join(', ');
-    lf.innerHTML='<i></i>'.repeat(l.length)+l.length+' lap írt róla';}
   const tv=el.querySelector('.tovabbi-lapok');
   if(tv){lat(tv.parentNode,l.length>1);
-    tv.innerHTML='Erről írt: '+l.map((x,k)=>'<a href="'+esc(x.l)+'" target="_blank" rel="noopener" title="'+esc(x.c)+'"'+(k?'':' class="mutatott"')+'>'+esc(x.n)+'</a>').join(', ');}
+    tv.innerHTML='<b class="lap-szam">'+l.length+' lap írt róla<i>:</i></b> <span class="lap-nevek">'+l.map((x,k)=>'<a href="'+esc(x.l)+'" target="_blank" rel="noopener" title="'+esc(x.c)+'"'+(k?'':' class="mutatott"')+'>'+esc(x.n)+'</a>').join(', ')+'</span>';}
 }
 // lapozás a többlapos dobozokban: a ‹ › gombokkal a doboz a következő/előző lap cikkét mutatja
 // (lap neve, idő, cím, bevezető, kép); a doboz mérete nem változik, a cím és a bevezető legfeljebb
