@@ -3964,6 +3964,11 @@ summary:hover{color:var(--tinta)}
 .hb-kiem .doboz.kiemelt .lead{-webkit-line-clamp:6}
 .hb-oldal{min-width:0;display:flex;flex-direction:column}
 .hb-oldal .doboz{flex:1 1 auto}
+/* függőleges elválasztó a kiemelt hír és a mellette álló oszlop között; egymás alatt (mobilon) nem kell */
+@media (min-width:641px){
+.hb-oldal{position:relative}
+.hb-kiem + .hb-oldal::after{content:"";position:absolute;left:0;top:var(--hasab-be);bottom:var(--hasab-be);width:1px;background:var(--vonal)}
+}
 .hb-ido{position:relative;padding-top:1.15rem;margin-top:.6rem}
 .hb-ido::before{content:"";position:absolute;top:0;left:var(--hasab-be);right:var(--hasab-be);height:1px;background:var(--r)}
 .hb-ido:not(:has([data-srcs]:not(.rejtett))){display:none}
